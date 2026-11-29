@@ -1,0 +1,49 @@
+name: Close Fixed Issues
+
+# Issues whose fix is merged but not yet released carry a label until a release
+# ships it, then this closes them with a pointer to that release:
+#
+# - `fixed-pending-release`: an app fix, closed when an app release (app-vX.Y.Z)
+#   is published.
+# - `fixed-pending-engine`: an engine fix, closed when a stable Wine Libraries
+#   release (bare vX.Y.Z, not a prerelease) is published.
+#
+# Prereleases close nothing: a beta is something to test, not the fix shipping.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the issues this release fixes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          NAME: ${{ github.event.release.name }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            app-v*) label=fixed-pending-release ;;
+            v[0-9]*) label=fixed-pending-engine ;;
+            *) echo "no label for tag $TAG"; exit 0 ;;
+          esac
+          numbers=$(gh issue list --state open --label "$label" --limit 200 --json number --jq '.[].number')
+          if [ -z "$numbers" ]; then
+            echo "no open issues labeled $label"
+            exit 0
+          fi
+          for n in $numbers; do
+            gh issue close "$n" --reason completed \
+              --comment "Fixed in [$NAME]($URL). If you still see this after updating, comment here and I'll reopen it."
+            gh issue edit "$n" --remove-label "$label"
+            echo "closed #$n" >> "$GITHUB_STEP_SUMMARY"
+          done

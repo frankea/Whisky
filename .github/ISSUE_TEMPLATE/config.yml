@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: 💬 Questions and help
+    url: https://github.com/frankea/Whisky/discussions/categories/q-a
+    about: How do I update, set up a bottle, or get a game running? Ask in Discussions; Issues are for bugs.
   - name: 🔧 Launcher / Steam / Epic / EA App troubleshooting
     url: https://github.com/frankea/Whisky/blob/main/docs/LauncherTroubleshooting.md
     about: Most launcher issues are addressed here before opening a new issue.

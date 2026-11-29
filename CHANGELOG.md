@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Rain World has a Game Configuration that runs it on DXMT. On DXVK the
+  GPU hangs after a few minutes of play ([#427]).
+
 ### Changed
 - Permission prompts are now translated. macOS asks for camera,
   microphone, Terminal, folder and volume access in your language
@@ -1726,6 +1730,7 @@ up to date.
 [#411]: https://github.com/frankea/Whisky/issues/411
 [#413]: https://github.com/frankea/Whisky/issues/413
 [#419]: https://github.com/frankea/Whisky/issues/419
+[#427]: https://github.com/frankea/Whisky/issues/427
 [#429]: https://github.com/frankea/Whisky/issues/429
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek

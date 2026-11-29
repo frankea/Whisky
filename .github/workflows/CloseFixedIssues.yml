@@ -1,0 +1,59 @@
+name: Close Fixed Issues
+
+# Issues whose app fix is merged but not yet released carry the
+# `fixed-pending-release` label. When an app release (app-vX.Y.Z) is released,
+# this closes the ones labeled before the release's tagged commit, with a link
+# to the release. An issue labeled after that commit has a fix the release
+# can't contain, so it stays open for the next one.
+#
+# Engine fixes are closed by hand: an engine release promotes a beta built
+# earlier on the mirror, and nothing on this side knows which fixes that build
+# carried.
+
+on:
+  release:
+    # released, not published: it also fires when a prerelease is edited into a
+    # full release, and never for a prerelease being published
+    types: [released]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'app-v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the issues this release fixes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          NAME: ${{ github.event.release.name }}
+          URL: ${{ github.event.release.html_url }}
+        run: |
+          set -euo pipefail
+          label=fixed-pending-release
+          # when the tagged commit was made; a fix labeled later isn't in it
+          tagged=$(gh api "repos/$GH_REPO/commits/$TAG" --jq '.commit.committer.date')
+          # every matching issue, collected before any is closed; the issues API
+          # pages, so --paginate keeps a long list from being cut short
+          numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=$label&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number')
+          if [ -z "$numbers" ]; then
+            echo "no open issues labeled $label"
+            exit 0
+          fi
+          for n in $numbers; do
+            labeled=$(gh api --paginate "repos/$GH_REPO/issues/$n/events?per_page=100" \
+              --jq ".[] | select(.event == \"labeled\" and .label.name == \"$label\") | .created_at" | tail -1)
+            # ISO 8601 UTC timestamps compare correctly as strings
+            if [[ -z "$labeled" || "$labeled" > "$tagged" ]]; then
+              echo "#$n labeled $labeled, after $TAG's commit ($tagged); left open" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            gh issue close "$n" --reason completed \
+              --comment "Fixed in [$NAME]($URL). If you still see this after updating, comment here and I'll reopen it."
+            gh issue edit "$n" --remove-label "$label"
+            echo "closed #$n" >> "$GITHUB_STEP_SUMMARY"
+          done

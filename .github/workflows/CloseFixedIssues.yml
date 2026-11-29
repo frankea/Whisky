@@ -12,7 +12,9 @@ name: Close Fixed Issues
 
 on:
   release:
-    types: [published]
+    # released, not published: it also fires when a prerelease is edited into a
+    # full release, and never for a prerelease being published
+    types: [released]
 
 permissions:
   issues: write
@@ -36,7 +38,10 @@ jobs:
             v[0-9]*) label=fixed-pending-engine ;;
             *) echo "no label for tag $TAG"; exit 0 ;;
           esac
-          numbers=$(gh issue list --state open --label "$label" --limit 200 --json number --jq '.[].number')
+          # every matching issue, collected before any is closed; the issues API
+          # pages, so --paginate keeps a long list from being cut short
+          numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=open&labels=$label&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | .number')
           if [ -z "$numbers" ]; then
             echo "no open issues labeled $label"
             exit 0

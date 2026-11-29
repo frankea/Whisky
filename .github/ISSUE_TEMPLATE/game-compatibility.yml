@@ -9,6 +9,7 @@ body:
         For non-game bugs (Whisky UI, bottle creation, etc.), use the **Bug Report** template instead.
 
         **Before filing:**
+        - You can write in your own language (中文 / 日本語 / 한국어 / русский / español / français / Deutsch…). The maintainer reads every issue through a translator.
         - Open the **Game Configurations** browser inside Whisky — your game may already have a recommended config.
         - Search [existing issues](https://github.com/frankea/Whisky/issues?q=is%3Aissue+label%3Agame-compatibility).
   - type: input

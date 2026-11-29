@@ -15,6 +15,8 @@
   [![](https://img.shields.io/github/downloads/frankea/Whisky/latest/total?style=for-the-badge&label=Latest)](https://github.com/frankea/Whisky/releases/latest)
   [![](https://img.shields.io/github/issues/frankea/Whisky?style=for-the-badge)](https://github.com/frankea/Whisky/issues)
   [![Documentation](https://img.shields.io/badge/Documentation-DocC-blue?style=for-the-badge)](https://frankea.github.io/Whisky/documentation/whiskykit/)
+
+  **English** · [简体中文](https://frankea.github.io/Whisky/zh-Hans/) · [日本語](https://frankea.github.io/Whisky/ja/) · [한국어](https://frankea.github.io/Whisky/ko/) · [Русский](https://frankea.github.io/Whisky/ru/) · [Español](https://frankea.github.io/Whisky/es/) · [Français](https://frankea.github.io/Whisky/fr/) · [Deutsch](https://frankea.github.io/Whisky/de/)
 </div>
 
 ## Overview

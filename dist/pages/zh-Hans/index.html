@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whisky: 在 macOS 上通过 Wine 运行 Windows 游戏和应用</title>
+<meta name="description" content="Whisky 是一款原生 SwiftUI 的 macOS Wine 封装工具，支持 D3DMetal、DXMT 和 DXVK 图形后端。原 whisky-app/whisky 已归档，这是持续维护的社区分支。适用于 Apple 芯片，已签名并经过公证。">
+<meta name="author" content="Adam Franke">
+<meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://frankea.github.io/Whisky/zh-Hans/">
+<link rel="alternate" hreflang="en" href="https://frankea.github.io/Whisky/">
+<link rel="alternate" hreflang="zh-Hans" href="https://frankea.github.io/Whisky/zh-Hans/">
+<link rel="alternate" hreflang="ja" href="https://frankea.github.io/Whisky/ja/">
+<link rel="alternate" hreflang="ko" href="https://frankea.github.io/Whisky/ko/">
+<link rel="alternate" hreflang="ru" href="https://frankea.github.io/Whisky/ru/">
+<link rel="alternate" hreflang="es" href="https://frankea.github.io/Whisky/es/">
+<link rel="alternate" hreflang="fr" href="https://frankea.github.io/Whisky/fr/">
+<link rel="alternate" hreflang="de" href="https://frankea.github.io/Whisky/de/">
+<link rel="alternate" hreflang="x-default" href="https://frankea.github.io/Whisky/">
+<link rel="icon" href="../favicon.ico">
+<link rel="mask-icon" href="../favicon.svg" color="#333333">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://frankea.github.io/Whisky/zh-Hans/">
+<meta property="og:title" content="Whisky: 在 macOS 上通过 Wine 运行 Windows 游戏和应用">
+<meta property="og:description" content="Whisky 是一款原生 SwiftUI 的 macOS Wine 封装工具，支持 D3DMetal、DXMT 和 DXVK 图形后端。原 whisky-app/whisky 已归档，这是持续维护的社区分支。适用于 Apple 芯片，已签名并经过公证。">
+<meta property="og:locale" content="zh_Hans">
+<meta property="og:image" content="https://raw.githubusercontent.com/frankea/Whisky/main/images/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Whisky: 在 macOS 上通过 Wine 运行 Windows 游戏和应用">
+<meta name="twitter:description" content="Whisky 是一款原生 SwiftUI 的 macOS Wine 封装工具，支持 D3DMetal、DXMT 和 DXVK 图形后端。原 whisky-app/whisky 已归档，这是持续维护的社区分支。适用于 Apple 芯片，已签名并经过公证。">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/frankea/Whisky/main/images/og-card.png">
+<!-- Translated summary of the English page (../index.html). Keep the facts in step with it; long-form detail stays English-only. -->
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfd;
+  --fg: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #ce8b41;
+  --rule: #d2d2d7;
+  --code-bg: #f5f5f7;
+  --link: #0066cc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1d1d1f;
+    --fg: #f5f5f7;
+    --muted: #a1a1a6;
+    --rule: #424245;
+    --code-bg: #2c2c2e;
+    --link: #2997ff;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 740px; margin: 0 auto; padding: 80px 24px; }
+header { margin-bottom: 48px; }
+h1 { font-size: 48px; line-height: 1.05; margin: 0 0 8px 0; letter-spacing: -0.02em; }
+h2 { font-size: 24px; margin: 48px 0 12px 0; letter-spacing: -0.01em; }
+.tagline { font-size: 21px; color: var(--muted); margin: 0; }
+p { margin: 0 0 16px 0; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+pre, code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14.5px;
+}
+pre {
+  background: var(--code-bg);
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; }
+pre code { background: none; padding: 0; }
+.cta {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-weight: 500;
+  margin: 8px 12px 8px 0;
+}
+.cta:hover { text-decoration: none; opacity: 0.9; }
+.cta.secondary {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid var(--rule);
+}
+hr { border: 0; border-top: 1px solid var(--rule); margin: 56px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.notice {
+  background: var(--code-bg);
+  border-left: 3px solid var(--accent);
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin: 16px 0;
+}
+img.screenshot {
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  margin: 16px 0;
+}
+.langs { font-size: 14px; color: var(--muted); margin: 0 0 24px 0; }
+.langs a, .langs strong { margin-right: 10px; display: inline-block; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Whisky</h1>
+  <p class="tagline">在 macOS 上使用 Wine 运行 Windows 游戏和应用程序。</p>
+</header>
+<p class="langs"><a href="../" hreflang="en" lang="en">English</a> <strong lang="zh-Hans">简体中文</strong> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../ko/" hreflang="ko" lang="ko">한국어</a> <a href="../ru/" hreflang="ru" lang="ru">Русский</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a></p>
+
+<p>Whisky 是一款原生 macOS 应用，用简洁的 SwiftUI 界面封装了 Wine。它内置 DXMT（Direct3D 11 转 Metal）和 DXVK（Direct3D 转 Vulkan）图形转译层，并可使用 Apple 的 D3DMetal 运行 DirectX 12 游戏，同时内置对 Steam、Epic、EA App、Battle.net 等启动器的兼容支持。</p>
+
+<div class="notice">
+<strong>活跃的社区分支。</strong>原项目 <a href="https://github.com/whisky-app/whisky">whisky-app/whisky</a> 已于 2025 年 4 月归档。本分支由 <a href="https://github.com/frankea">@frankea</a> 维护并继续开发，与原项目或 getwhisky.app 无关联。
+</div>
+
+<p>
+  <a class="cta" href="https://github.com/frankea/Whisky/releases/latest">下载 macOS 版</a>
+  <a class="cta secondary" href="https://github.com/frankea/Whisky">在 GitHub 上查看</a>
+</p>
+
+<img class="screenshot" src="https://raw.githubusercontent.com/frankea/Whisky/main/images/new-bottle-screenshot.png" alt="" loading="lazy" width="1200">
+
+<h2>通过 Homebrew 安装</h2>
+<pre><code>brew install --cask frankea/whisky/whisky</code></pre>
+<p class="muted">注意：默认的 <code>brew install --cask whisky</code> 安装的仍是已归档的原版。请使用带前缀的 <code>frankea/whisky/whisky</code> 安装本分支。</p>
+
+<h2>系统要求</h2>
+<ul>
+  <li>任意 Apple 芯片 Mac（M 系列，或 MacBook Neo 中的 A18 Pro）</li>
+  <li>macOS Sequoia 15.0 或更高版本</li>
+  <li>约 1.5 GB 磁盘空间用于 Wine 引擎（下载约 480 MB）</li>
+  <li>Rosetta 2（Whisky 会在首次设置时自动安装）</li>
+</ul>
+
+<h2>主要功能</h2>
+<ul>
+  <li>基于 CrossOver 源码构建的 Wine 引擎，可运行 Apple 的 D3DMetal</li>
+  <li>DXMT 和 DXVK 图形转译层，可为每个容器单独选择</li>
+  <li>Steam、Epic、EA App、Battle.net、Rockstar 等启动器的兼容配置</li>
+  <li>稳定性诊断，一键导出崩溃报告</li>
+  <li>内置游戏兼容性数据库，提供预设配置</li>
+  <li>已签名并公证的 DMG，通过 Sparkle 在应用内更新</li>
+</ul>
+
+<p class="muted"><strong>反作弊：</strong>使用内核级反作弊（EAC、BattlEye 等）的游戏通常无法在 macOS 上的任何基于 Wine 的工具中运行，Whisky 也不例外。</p>
+
+<hr>
+<p>更多详情、更新日志和疑难解答请参阅<a href="../">英文页面</a>。</p>
+<p class="muted">发现翻译问题？欢迎在 <a href="https://crowdin.com/project/frankea-whisky">Crowdin</a> 上帮助改进。提交问题时也可以使用中文。</p>
+
+</main>
+</body>
+</html>

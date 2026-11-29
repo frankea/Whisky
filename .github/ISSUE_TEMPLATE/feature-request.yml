@@ -6,6 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to suggest something. Please:
+        - You can write in your own language (中文 / 日本語 / 한국어 / русский / español / français / Deutsch…). The maintainer reads every issue through a translator.
         - Search [existing issues](https://github.com/frankea/Whisky/issues?q=is%3Aissue) to avoid duplicates.
         - Check [docs/AUDIT.md](https://github.com/frankea/Whisky/blob/main/docs/AUDIT.md) — your feature may already be tracked.
   - type: textarea
@@ -41,6 +42,4 @@ body:
       label: Pre-flight checks
       options:
         - label: I searched existing issues and didn't find a duplicate.
-          required: true
-        - label: My request is written in English.
           required: true

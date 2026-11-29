@@ -6,6 +6,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to file a bug. Before submitting, please:
+        - You can write in your own language (中文 / 日本語 / 한국어 / русский / español / français / Deutsch…). The maintainer reads every issue through a translator.
         - Search [existing issues](https://github.com/frankea/Whisky/issues?q=is%3Aissue) — your bug may already be reported.
         - Check the [troubleshooting docs](https://github.com/frankea/Whisky/blob/main/docs/) — many common issues have known fixes.
         - For game-specific compatibility problems, use the **Game Compatibility Report** template instead.
@@ -100,6 +101,4 @@ body:
         - label: I'm running **this fork** (`frankea/Whisky`, confirmed via **Whisky → About Whisky**, version 3.0 or later), not the archived original that the default `brew install --cask whisky` installs.
           required: true
         - label: I confirmed this is **not** a game-specific compatibility issue (use the other template if it is).
-          required: true
-        - label: My issue is written in English so all maintainers can read it.
           required: true

@@ -102,43 +102,58 @@ jobs:
         if: steps.check.outputs.configured == 'true' && github.event_name != 'push'
         run: sudo chown "$(id -u):$(id -g)" Whisky/Localizable.xcstrings Whisky/InfoPlist.xcstrings
 
-      - name: Refuse exports that delete keys
+      - name: Refuse exports that delete keys or translations
         if: steps.check.outputs.configured == 'true' && github.event_name != 'push'
         run: |
           python3 - <<'EOF'
-          import json, subprocess, sys
-          new = json.load(open("Whisky/Localizable.xcstrings"))["strings"]
-          old = json.loads(subprocess.run(
-              ["git", "show", "HEAD:Whisky/Localizable.xcstrings"],
-              capture_output=True, text=True, check=True).stdout)["strings"]
-          missing = sorted(k for k in old if k not in new)
-          if missing:
-              print("Export dropped %d keys that exist on main; refusing to open a PR." % len(missing))
-              print("These keys likely have no translations yet, so the export omits them.")
-              for key in missing[:20]:
-                  print(" -", key)
-              sys.exit(1)
+          import json, os, subprocess, sys
           # en-GB is generated locally by scripts/british-english.py and is
           # restored by the next step, so its absence from the export is fine.
           # A row whose translation is identical to the English source is also
           # fine to lose: Crowdin drops those on import by design, and a
           # missing row falls back to the identical source text at build.
+          # Keys marked shouldTranslate=false (InfoPlist's copyright line) have
+          # nothing for Crowdin to export, so their absence is fine too.
           def value(entry, lang):
               return entry.get("localizations", {}).get(lang, {}).get("stringUnit", {}).get("value")
-          lost_rows = {}
-          for key, entry in old.items():
-              lost = set(entry.get("localizations", {})) \
-                  - set(new[key].get("localizations", {})) - {"en-GB"}
-              lost = {lang for lang in lost if value(entry, lang) != value(entry, "en")}
-              if lost:
-                  lost_rows[key] = sorted(lost)
-          if lost_rows:
-              print("Export dropped language rows for %d keys; refusing to open a PR." % len(lost_rows))
-              print("These translations exist in the repo but not on Crowdin;")
-              print("the push-triggered translation upload should send them up first.")
-              for key in sorted(lost_rows)[:10]:
-                  print(" -", key, lost_rows[key][:5])
-              sys.exit(1)
+          failed = False
+          for path in ("Whisky/Localizable.xcstrings", "Whisky/InfoPlist.xcstrings"):
+              shown = subprocess.run(["git", "show", "HEAD:" + path],
+                                     capture_output=True, text=True)
+              if shown.returncode != 0:
+                  continue  # catalog not on main yet: nothing to protect
+              old = json.loads(shown.stdout)["strings"]
+              if not os.path.exists(path):
+                  print("%s: export deleted the whole catalog; refusing to open a PR." % path)
+                  failed = True
+                  continue
+              new = json.load(open(path))["strings"]
+              missing = sorted(k for k, e in old.items()
+                               if k not in new and e.get("shouldTranslate", True))
+              if missing:
+                  print("%s: export dropped %d keys that exist on main; refusing to open a PR." % (path, len(missing)))
+                  print("These keys likely have no translations yet, so the export omits them.")
+                  for key in missing[:20]:
+                      print(" -", key)
+                  failed = True
+                  continue
+              lost_rows = {}
+              for key, entry in old.items():
+                  if key not in new:
+                      continue
+                  lost = set(entry.get("localizations", {})) \
+                      - set(new[key].get("localizations", {})) - {"en-GB"}
+                  lost = {lang for lang in lost if value(entry, lang) != value(entry, "en")}
+                  if lost:
+                      lost_rows[key] = sorted(lost)
+              if lost_rows:
+                  print("%s: export dropped language rows for %d keys; refusing to open a PR." % (path, len(lost_rows)))
+                  print("These translations exist in the repo but not on Crowdin;")
+                  print("the push-triggered translation upload should send them up first.")
+                  for key in sorted(lost_rows)[:10]:
+                      print(" -", key, lost_rows[key][:5])
+                  failed = True
+          sys.exit(1 if failed else 0)
           EOF
 
       # Crowdin still stores some cells whose value is the key itself

@@ -1,0 +1,684 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs to access Terminal to launch processes in a Terminal window."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky benötigt Zugriff auf das Terminal, um Prozesse in einem Terminalfenster zu starten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky necesita acceder a Terminal para iniciar procesos en una ventana de Terminal."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky doit accéder au Terminal pour lancer des processus dans une fenêtre du Terminal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky deve accedere al Terminale per avviare processi in una finestra del Terminale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky はターミナルウインドウでプロセスを起動するために、ターミナルへのアクセスを必要とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky가 터미널 윈도우에서 프로세스를 실행하려면 터미널에 접근해야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky potrzebuje dostępu do Terminala, aby uruchamiać procesy w oknie Terminala."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Whisky precisa acessar o Terminal para iniciar processos em uma janela do Terminal."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky нужен доступ к Терминалу, чтобы запускать процессы в окне Терминала."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky, işlemleri bir Terminal penceresinde başlatmak için Terminal'e erişmelidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky потрібен доступ до Термінала, щоб запускати процеси у вікні Термінала."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky cần truy cập Terminal để khởi chạy tiến trình trong cửa sổ Terminal."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要访问“终端”，以便在终端窗口中启动进程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要取用「終端機」，以便在終端機視窗中啟動程序。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A Windows application is trying to access the camera."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Windows-Anwendung versucht, auf die Kamera zuzugreifen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una aplicación de Windows está intentando acceder a la cámara."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une application Windows tente d’accéder à la caméra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’applicazione Windows sta cercando di accedere alla fotocamera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows アプリケーションがカメラにアクセスしようとしています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows 응용 프로그램이 카메라에 접근하려고 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja Windows próbuje uzyskać dostęp do kamery."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um aplicativo do Windows está tentando acessar a câmera."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение Windows пытается получить доступ к камере."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Windows uygulaması kameraya erişmeye çalışıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок Windows намагається отримати доступ до камери."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một ứng dụng Windows đang cố truy cập camera."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个 Windows 应用程序正在尝试访问摄像头。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個 Windows 應用程式正在嘗試取用相機。"
+          }
+        }
+      }
+    },
+    "NSDesktopFolderUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to Desktop to create shortcuts for Windows programs."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky benötigt Zugriff auf den Schreibtisch, um Verknüpfungen zu Windows-Programmen anzulegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky necesita acceder al Escritorio para crear accesos directos de programas de Windows."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky doit accéder au Bureau pour créer des raccourcis vers des programmes Windows."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky deve accedere alla Scrivania per creare collegamenti ai programmi Windows."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky は Windows プログラムのショートカットを作成するために、デスクトップへのアクセスを必要とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky가 Windows 프로그램 바로 가기를 만들려면 데스크탑에 접근해야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky potrzebuje dostępu do Biurka, aby tworzyć skróty do programów Windows."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Whisky precisa acessar a Mesa para criar atalhos de programas do Windows."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky нужен доступ к Рабочему столу, чтобы создавать ярлыки программ Windows."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky, Windows programları için kısayol oluşturmak üzere Masaüstü'ne erişmelidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky потрібен доступ до Робочого столу, щоб створювати ярлики програм Windows."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky cần truy cập Màn hình nền để tạo lối tắt cho chương trình Windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要访问“桌面”，以便为 Windows 程序创建快捷方式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要取用「桌面」，以便為 Windows 程式建立捷徑。"
+          }
+        }
+      }
+    },
+    "NSDocumentsFolderUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to this folder to manage Wine bottles and install Windows dependencies."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky benötigt Zugriff auf diesen Ordner, um Wine-Flaschen zu verwalten und Windows-Abhängigkeiten zu installieren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky necesita acceder a esta carpeta para gestionar botellas de Wine e instalar dependencias de Windows."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky doit accéder à ce dossier pour gérer les bouteilles Wine et installer des dépendances Windows."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky deve accedere a questa cartella per gestire le bottiglie Wine e installare le dipendenze di Windows."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky は Wine の Bottleの管理と Windows 依存コンポーネントのインストールのために、このフォルダへのアクセスを必要とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky가 Wine Bottle을 관리하고 Windows 구성 요소를 설치하려면 이 폴더에 접근해야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky potrzebuje dostępu do tego folderu, aby zarządzać butelkami Wine i instalować zależności Windows."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Whisky precisa acessar esta pasta para gerenciar bottles do Wine e instalar dependências do Windows."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky нужен доступ к этой папке, чтобы управлять бутылками Wine и устанавливать компоненты Windows."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky, Wine şişelerini yönetmek ve Windows bağımlılıklarını yüklemek için bu klasöre erişmelidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky потрібен доступ до цієї папки, щоб керувати пляшками Wine та встановлювати залежності Windows."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky cần truy cập thư mục này để quản lý bottle Wine và cài đặt thành phần phụ thuộc của Windows."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要访问此文件夹，以便管理 Wine 容器并安装 Windows 依赖项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 需要取用此檔案夾，以便管理 Wine 容器並安裝 Windows 相依元件。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A Windows application is trying to access the microphone."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Windows-Anwendung versucht, auf das Mikrofon zuzugreifen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una aplicación de Windows está intentando acceder al micrófono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une application Windows tente d’accéder au micro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’applicazione Windows sta cercando di accedere al microfono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows アプリケーションがマイクにアクセスしようとしています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows 응용 프로그램이 마이크에 접근하려고 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja Windows próbuje uzyskać dostęp do mikrofonu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um aplicativo do Windows está tentando acessar o microfone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение Windows пытается получить доступ к микрофону."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Windows uygulaması mikrofona erişmeye çalışıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок Windows намагається отримати доступ до мікрофона."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một ứng dụng Windows đang cố truy cập micrô."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个 Windows 应用程序正在尝试访问麦克风。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個 Windows 應用程式正在嘗試取用麥克風。"
+          }
+        }
+      }
+    },
+    "NSNetworkVolumesUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to network volumes when bottles are stored on network drives."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky benötigt Zugriff auf Netzwerkvolumes, wenn Flaschen auf Netzlaufwerken gespeichert sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky necesita acceder a volúmenes de red cuando las botellas están en unidades de red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky doit accéder aux volumes réseau lorsque les bouteilles sont stockées sur des disques réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky deve accedere ai volumi di rete quando le bottiglie si trovano su unità di rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle がネットワークドライブに保存されている場合、Whisky はネットワークボリュームへのアクセスを必要とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle이 네트워크 드라이브에 저장된 경우 Whisky가 네트워크 볼륨에 접근해야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky potrzebuje dostępu do woluminów sieciowych, gdy butelki są przechowywane na dyskach sieciowych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Whisky precisa acessar volumes de rede quando os bottles estão em unidades de rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky нужен доступ к сетевым томам, если бутылки хранятся на сетевых дисках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şişeler ağ sürücülerinde saklandığında Whisky'nin ağ birimlerine erişmesi gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky потрібен доступ до мережевих томів, коли пляшки зберігаються на мережевих дисках."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky cần truy cập ổ đĩa mạng khi bottle được lưu trên ổ mạng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当容器存放在网络驱动器上时，Whisky 需要访问网络宗卷。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當容器存放在網路磁碟上時，Whisky 需要取用網路卷宗。"
+          }
+        }
+      }
+    },
+    "NSRemovableVolumesUsageDescription" : {
+      "comment" : "Permission prompt shown by macOS",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to removable volumes when bottles are stored on external drives."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky benötigt Zugriff auf Wechselmedien, wenn Flaschen auf externen Laufwerken gespeichert sind."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky necesita acceder a volúmenes extraíbles cuando las botellas están en unidades externas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky doit accéder aux volumes amovibles lorsque les bouteilles sont stockées sur des disques externes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky deve accedere ai volumi rimovibili quando le bottiglie si trovano su unità esterne."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle が外部ドライブに保存されている場合、Whisky はリムーバブルボリュームへのアクセスを必要とします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle이 외장 드라이브에 저장된 경우 Whisky가 이동식 볼륨에 접근해야 합니다."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky potrzebuje dostępu do woluminów wymiennych, gdy butelki są przechowywane na dyskach zewnętrznych."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Whisky precisa acessar volumes removíveis quando os bottles estão em unidades externas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky нужен доступ к съёмным томам, если бутылки хранятся на внешних дисках."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şişeler harici sürücülerde saklandığında Whisky'nin çıkarılabilir birimlere erişmesi gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky потрібен доступ до знімних томів, коли пляшки зберігаються на зовнішніх дисках."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky cần truy cập ổ đĩa di động khi bottle được lưu trên ổ ngoài."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当容器存放在外置驱动器上时，Whisky 需要访问可移除宗卷。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當容器存放在外接磁碟上時，Whisky 需要取用可移除式卷宗。"
+          }
+        }
+      }
+    },
+    "NSHumanReadableCopyright" : {
+      "shouldTranslate" : false
+    },
+    "CFBundleName" : {
+      "shouldTranslate" : false
+    }
+  },
+  "version" : "1.0"
+}

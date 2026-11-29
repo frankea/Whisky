@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Permission prompts are now translated. macOS asks for camera,
+  microphone, Terminal, folder and volume access in your language
+  instead of always in English ([#429]).
+
 ## [3.10.4] - 2026-11-26 (App)
 
 ### Added
@@ -1721,6 +1726,7 @@ up to date.
 [#411]: https://github.com/frankea/Whisky/issues/411
 [#413]: https://github.com/frankea/Whisky/issues/413
 [#419]: https://github.com/frankea/Whisky/issues/419
+[#429]: https://github.com/frankea/Whisky/issues/429
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

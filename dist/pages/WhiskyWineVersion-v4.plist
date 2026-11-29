@@ -9,7 +9,7 @@
 	<key>gptkCapable</key>
 	<true/>
 	<key>sha256</key>
-	<string>60c0c393aa40cb697877676e6289efd4b55e032ad0778c2cd313865f6b5fad56</string>
+	<string>c0255fda329db7feaf5e6bf1bca4a80236a2f12cd8a48f470517c4162114c372</string>
 	<key>version</key>
 	<dict>
 		<key>major</key>
@@ -17,7 +17,7 @@
 		<key>minor</key>
 		<integer>8</integer>
 		<key>patch</key>
-		<integer>6</integer>
+		<integer>7</integer>
 	</dict>
 </dict>
 </plist>

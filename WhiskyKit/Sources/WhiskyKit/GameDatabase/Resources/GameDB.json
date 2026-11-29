@@ -3626,6 +3626,76 @@
       }
     },
     {
+      "id": "rain-world",
+      "title": "Rain World",
+      "aliases": [],
+      "subtitle": "Videocult / Akupara Games",
+      "store": "steam",
+      "steamAppId": 312520,
+      "rating": "playable",
+      "exeNames": [
+        "RainWorld.exe"
+      ],
+      "pathPatterns": [
+        "rain world"
+      ],
+      "antiCheat": null,
+      "constraints": {
+        "cpuArchitectures": [
+          "arm64"
+        ],
+        "minMacOSVersion": "15.0.0",
+        "minWineVersion": "11.0"
+      },
+      "variants": [
+        {
+          "id": "dxmt",
+          "label": "DXMT",
+          "isDefault": true,
+          "whenToUse": "Recommended configuration",
+          "rationale": [
+            "Direct3D 11 (Unity); runs on DXMT",
+            "On DXVK the GPU hangs after a few minutes of play (MoltenVK reports a lost device: GPU hang, then a GPU page fault)"
+          ],
+          "settings": {
+            "graphicsBackend": "dxmt",
+            "dxvk": false,
+            "dxvkAsync": false,
+            "enhancedSync": "msync",
+            "shaderCacheEnabled": true,
+            "avxEnabled": false,
+            "sequoiaCompatMode": false
+          },
+          "environmentVariables": {},
+          "dllOverrides": [],
+          "winetricksVerbs": [],
+          "testedWith": {
+            "lastTestedAt": "2026-11-28T00:00:00Z",
+            "macOSVersion": "15.6.1",
+            "wineVersion": "11.19",
+            "whiskyVersion": "3.10.4",
+            "cpuArchitecture": "arm64"
+          }
+        }
+      ],
+      "notes": [
+        "Tested on a MacBook Pro M4 Pro (24 GB) in a fresh Windows 10 bottle"
+      ],
+      "knownIssues": [
+        {
+          "description": "DXVK hangs the GPU after a few minutes of play",
+          "severity": "major",
+          "workaround": "Use DXMT, as this configuration does"
+        }
+      ],
+      "provenance": {
+        "source": "community-reference",
+        "author": "SoberingRealityCheck",
+        "lastUpdated": "2026-11-28T00:00:00Z",
+        "referenceURL": "https://github.com/frankea/Whisky/issues/427"
+      }
+    },
+    {
       "id": "ready-or-not",
       "title": "Ready Or Not",
       "aliases": [],

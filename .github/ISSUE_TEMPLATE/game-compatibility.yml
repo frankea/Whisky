@@ -133,5 +133,3 @@ body:
           required: true
         - label: I searched existing issues for this game.
           required: true
-        - label: My issue is written in English.
-          required: true

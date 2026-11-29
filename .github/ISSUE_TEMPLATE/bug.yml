@@ -102,5 +102,3 @@ body:
           required: true
         - label: I confirmed this is **not** a game-specific compatibility issue (use the other template if it is).
           required: true
-        - label: My issue is written in English so all maintainers can read it.
-          required: true

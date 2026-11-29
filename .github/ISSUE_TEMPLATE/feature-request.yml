@@ -43,5 +43,3 @@ body:
       options:
         - label: I searched existing issues and didn't find a duplicate.
           required: true
-        - label: My request is written in English.
-          required: true

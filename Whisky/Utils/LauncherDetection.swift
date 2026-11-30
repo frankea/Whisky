@@ -104,7 +104,8 @@ enum LauncherDetection {
         // Auto keeps the EA, Epic, and Battle.net presets' en_US, so only an
         // explicit other locale can trip those launchers' web views. Steam's
         // web helper runs under any locale, so it gets no locale warning (#330).
-        let nonEnglishLocale = ![.english, .auto].contains(bottle.settings.launcherLocale)
+        // A custom locale counts as English when it is an English one (#383).
+        let nonEnglishLocale = bottle.settings.effectiveLauncherLocale.map { !$0.hasPrefix("en_") } ?? false
 
         switch launcher {
         case .steam:
@@ -163,7 +164,7 @@ enum LauncherDetection {
         var summary = "Configuration for \(launcher.rawValue):\n\n"
 
         summary += "Compatibility Mode: \(bottle.settings.launcherCompatibilityMode ? "✅ Enabled" : "❌ Disabled")\n"
-        summary += "Locale: \(bottle.settings.launcherLocale.pretty())\n"
+        summary += "Locale: \(bottle.settings.launcherLocaleDisplayName)\n"
         summary += "DXVK: \(bottle.settings.deploysDXVK(whenLaunching: launcher) ? "✅ Enabled" : "❌ Disabled")\n"
         let gpuStatus = bottle.settings.gpuSpoofing
             ? "✅ Enabled (\(bottle.settings.gpuVendor.rawValue))"

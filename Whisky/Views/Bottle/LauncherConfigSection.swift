@@ -212,20 +212,19 @@ extension LauncherConfigSection {
 
     private var localeControls: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Picker("Locale Override:", selection: $bottle.settings.launcherLocale) {
-                ForEach(Locales.allCases, id: \.self) { locale in
-                    Text(locale.pretty()).tag(locale)
-                }
-            }
+            LocaleOverridePicker(
+                title: "Locale Override:",
+                value: $bottle.settings.launcherLocaleOverride
+            )
             .help("""
             Sets the Windows locale for every program in this bottle, including games a launcher starts. \
             Auto keeps the launcher's default: US English for EA App, Epic Games, Battle.net and Rockstar, \
             and the Mac's own language and region otherwise.
             """)
 
-            if bottle.settings.launcherLocale != .auto {
+            if bottle.settings.effectiveLauncherLocale != nil {
                 Text("""
-                Programs in this bottle, the launcher included, use \(bottle.settings.launcherLocale.pretty()). \
+                Programs in this bottle, the launcher included, use \(bottle.settings.launcherLocaleDisplayName). \
                 If the launcher's window stops working, set this back to Auto.
                 """)
                 .font(.caption)

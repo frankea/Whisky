@@ -147,7 +147,7 @@ enum LauncherDiagnostics {
         } else {
             config += "Detected Launcher: None\n"
         }
-        config += "Launcher Locale: \(bottle.settings.launcherLocale.pretty())\n"
+        config += "Launcher Locale: \(bottle.settings.launcherLocaleDisplayName)\n"
         config += "GPU Spoofing: \(bottle.settings.gpuSpoofing ? "✅ Enabled" : "❌ Disabled")\n"
         if bottle.settings.gpuSpoofing {
             config += "GPU Vendor: \(bottle.settings.gpuVendor.rawValue)\n"

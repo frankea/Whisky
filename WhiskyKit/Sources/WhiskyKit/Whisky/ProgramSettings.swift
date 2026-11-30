@@ -126,7 +126,39 @@ public struct ProgramSettings: Codable {
     ///
     /// Setting a specific locale can help with character encoding
     /// and localized content in games.
-    public var locale: Locales = .auto
+    ///
+    /// Assigning it leaves Custom: ``customLocale`` is cleared, so a list
+    /// choice made anywhere wins over a custom identifier typed earlier.
+    public var locale: Locales = .auto {
+        didSet { customLocale = nil }
+    }
+
+    /// A locale identifier the user typed, for one ``Locales`` doesn't list.
+    ///
+    /// `nil` means the program uses ``locale``. Any other value, empty
+    /// included, means the user picked Custom, and it wins over ``locale``
+    /// (which stays on Auto so older versions read the program as Auto).
+    /// See ``CustomLocale``.
+    public var customLocale: String?
+    /// ``locale`` and ``customLocale`` together, for changing both in one write.
+    public var localeOverride: LocaleOverride {
+        get { LocaleOverride(preset: locale, custom: customLocale) }
+        set {
+            locale = newValue.preset
+            customLocale = newValue.custom
+        }
+    }
+
+    /// The locale as a diagnostics export shows it. See ``CustomLocale/diagnosticValue(preset:custom:)``.
+    public var diagnosticLocale: String {
+        CustomLocale.diagnosticValue(preset: locale, custom: customLocale)
+    }
+
+    /// The value Whisky sets `LC_ALL` to for this program, or `nil` for Auto.
+    public var effectiveLocale: String? {
+        CustomLocale.resolve(preset: locale, custom: customLocale)
+    }
+
     /// Custom environment variables for this program.
     ///
     /// These variables are added to the Wine environment when the
@@ -179,6 +211,8 @@ public struct ProgramSettings: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.locale = container.decodeLenientIfPresent(Locales.self, forKey: .locale) ?? .auto
+        // A wrong-typed value is dropped rather than failing the whole file.
+        self.customLocale = (try? container.decodeIfPresent(String.self, forKey: .customLocale)) ?? nil
         self.environment = try container.decodeIfPresent(
             [String: String].self,
             forKey: .environment

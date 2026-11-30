@@ -611,7 +611,40 @@ public struct BottleSettings: Codable, Equatable {
     /// as Steam's does (#330). Any other choice wins over the preset.
     public var launcherLocale: Locales {
         get { launcherConfig.launcherLocale }
-        set { launcherConfig.launcherLocale = newValue }
+        set {
+            // A list choice made anywhere leaves Custom (#383).
+            launcherConfig.launcherLocale = newValue
+            launcherConfig.customLauncherLocale = nil
+        }
+    }
+
+    /// A locale identifier the user typed in place of ``launcherLocale``.
+    ///
+    /// `nil` means the list choice applies. Any other value, empty included,
+    /// means Custom is picked, and it wins over ``launcherLocale`` (#383).
+    public var customLauncherLocale: String? {
+        get { launcherConfig.customLauncherLocale }
+        set { launcherConfig.customLauncherLocale = newValue }
+    }
+
+    /// ``launcherLocale`` and ``customLauncherLocale`` together, for changing
+    /// both in one write.
+    public var launcherLocaleOverride: LocaleOverride {
+        get { LocaleOverride(preset: launcherLocale, custom: customLauncherLocale) }
+        set {
+            launcherConfig.launcherLocale = newValue.preset
+            launcherConfig.customLauncherLocale = newValue.custom
+        }
+    }
+
+    /// The bottle's Locale Override as a value for `LC_ALL`, or `nil` for Auto.
+    public var effectiveLauncherLocale: String? {
+        CustomLocale.resolve(preset: launcherLocale, custom: customLauncherLocale)
+    }
+
+    /// The name of the bottle's Locale Override, for display.
+    public var launcherLocaleDisplayName: String {
+        CustomLocale.displayName(preset: launcherLocale, custom: customLauncherLocale)
     }
 
     /// Whether to enable GPU spoofing for launcher compatibility.
@@ -1113,13 +1146,14 @@ public struct BottleSettings: Codable, Equatable {
         // launcher starts inherits it, and a game that takes its region or
         // language from the Windows locale needs the user's choice (#330).
         // Auto keeps the preset's value, or the Mac's when there is none.
-        // The rawValue check keeps LC_ALL/LANG from ever being set to "".
-        if launcherLocale != .auto, !launcherLocale.rawValue.isEmpty {
+        // effectiveLauncherLocale is nil for "", so LC_ALL/LANG are never empty.
+        // A custom locale counts the same way; a malformed one counts as Auto.
+        if let locale = effectiveLauncherLocale {
             // The reason replaces the preset's, which would otherwise stay
             // attached to the overridden value in provenance.
             let reason = "Set by the bottle's Locale Override"
-            builder.set("LC_ALL", launcherLocale.rawValue, layer: .launcherManaged, reason: reason)
-            builder.set("LANG", launcherLocale.rawValue, layer: .launcherManaged, reason: reason)
+            builder.set("LC_ALL", locale, layer: .launcherManaged, reason: reason)
+            builder.set("LANG", locale, layer: .launcherManaged, reason: reason)
             // Force C locale for date/time parsing to avoid ICU issues
             builder.set("LC_TIME", "C", layer: .launcherManaged)
             builder.set("LC_NUMERIC", "C", layer: .launcherManaged)

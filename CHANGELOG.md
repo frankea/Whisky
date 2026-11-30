@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   microphone, Terminal, folder and volume access in your language
   instead of always in English ([#429]).
 
+### Fixed
+- Launching a program through Steam no longer shows "Crash detected".
+  Steam's `gldriverquery.exe` helper fails to load `SDL2.dll` on every
+  launch, which is harmless, and diagnostics now ignore it ([#434]).
+- Guided Troubleshooting no longer offers to install DXVK with
+  winetricks. Whisky manages DXVK itself through the bottle's graphics
+  backend setting ([#435]).
+
 ## [3.10.4] - 2026-11-26 (App)
 
 ### Added
@@ -1732,6 +1740,8 @@ up to date.
 [#419]: https://github.com/frankea/Whisky/issues/419
 [#427]: https://github.com/frankea/Whisky/issues/427
 [#429]: https://github.com/frankea/Whisky/issues/429
+[#434]: https://github.com/frankea/Whisky/issues/434
+[#435]: https://github.com/frankea/Whisky/issues/435
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

@@ -138,6 +138,28 @@ final class EngineArchiveFetcherTests: XCTestCase {
         XCTAssertEqual(mirrorRequest?.value(forHTTPHeaderField: "Range"), "bytes=20000-")
     }
 
+    func testBadInheritedBytesGetACleanRetry() async throws {
+        let payload = payload
+        var corrupted = payload
+        corrupted[100] ^= 0xFF
+        let bad = corrupted
+        HTTPStubProtocol.handler = { request in
+            if request.url?.host() == "mirror.example" {
+                var stub = Self.serve(bad, request: request)
+                stub.deliverOnly = 20_000
+                return stub
+            }
+            return Self.serve(payload, request: request)
+        }
+        let source = try await makeFetcher().fetch(sources: [mirror, github], expectedSHA256: digest, to: destination)
+        XCTAssertEqual(source, github)
+        XCTAssertEqual(try Data(contentsOf: destination), payload)
+        let githubRequests = HTTPStubProtocol.requests.filter { $0.url?.host() == "github.example" }
+        XCTAssertEqual(githubRequests.count, 2)
+        XCTAssertEqual(githubRequests.first?.value(forHTTPHeaderField: "Range"), "bytes=20000-")
+        XCTAssertNil(githubRequests.last?.value(forHTTPHeaderField: "Range"))
+    }
+
     func testVerificationFailureOnLastSourceKeepsFile() async throws {
         let junk = Data("<html>blocked</html>".utf8)
         HTTPStubProtocol.handler = { request in Self.serve(junk, request: request) }

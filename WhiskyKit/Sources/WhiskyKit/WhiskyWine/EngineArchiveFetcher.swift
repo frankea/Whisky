@@ -62,14 +62,23 @@ public struct EngineArchiveFetcher: Sendable {
             let isLast = index == sources.count - 1
             let host = source.url.host() ?? "unknown host"
             onEvent("Downloading from \(source.kind.rawValue) (\(host)), source \(index + 1) of \(sources.count)")
+            // Bytes an earlier source left behind, which this source resumes from.
+            let inheritsBytes = index > 0 && Self.hasPartial(at: destination)
+            let attempt = Attempt(
+                downloader: downloader, source: source, destination: destination,
+                resumeIdentity: resumeIdentity, expectedSHA256: expectedSHA256,
+                onEvent: onEvent, progress: progress
+            )
+            var failure: String?
             do {
-                try await downloader.download(
-                    from: source.url,
-                    to: destination,
-                    resumeIdentity: resumeIdentity,
-                    onEvent: onEvent,
-                    progress: progress
-                )
+                failure = try await attempt.run()
+                if failure != nil, inheritsBytes {
+                    // The inherited bytes may be what's wrong. Give this source one clean try.
+                    onEvent("Archive failed its integrity check after resuming another source's bytes;"
+                        + " downloading it from \(host) from the start")
+                    ResumableDownloader.discardArtifacts(at: destination)
+                    failure = try await attempt.run()
+                }
             } catch {
                 try Task.checkCancellation()
                 if let urlError = error as? URLError, urlError.code == .cancelled {
@@ -82,29 +91,58 @@ public struct EngineArchiveFetcher: Sendable {
                 continue
             }
 
-            guard let expectedSHA256 else { return source }
-            onEvent("Verifying runtime archive (SHA-256)")
-            // Hashed off the caller's actor: the archive is hundreds of megabytes.
-            let result = await Task.detached {
-                WhiskyWineInstaller.integrityResult(forFileAt: destination, expectedSHA256: expectedSHA256)
-            }.value
-            let detail: String
-            switch result {
-            case .match:
-                onEvent("Integrity check passed")
-                return source
-            case let .mismatch(actual):
-                detail = "expected \(expectedSHA256), got \(actual)"
-            case .unreadable:
-                detail = "expected \(expectedSHA256), archive unreadable"
-            }
+            guard let failure else { return source }
             if isLast {
-                throw EngineArchiveFetchError.verification(detail: detail, source: source)
+                throw EngineArchiveFetchError.verification(detail: failure, source: source)
             }
-            onEvent("Archive from \(host) failed its integrity check (\(detail)); trying the next source")
+            onEvent("Archive from \(host) failed its integrity check (\(failure)); trying the next source")
             // Start the next source clean: these bytes are not the archive.
             ResumableDownloader.discardArtifacts(at: destination)
         }
         preconditionFailure("unreachable: the last source always returns or throws")
+    }
+
+    static func hasPartial(at destination: URL) -> Bool {
+        let path = ResumableDownloader.partialURL(for: destination).path(percentEncoded: false)
+        let size = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? Int64) ?? 0
+        return size > 0
+    }
+
+    /// One download from one source, then the check against the digest.
+    private struct Attempt {
+        let downloader: ResumableDownloader
+        let source: EngineDownloadSource
+        let destination: URL
+        let resumeIdentity: String?
+        let expectedSHA256: String?
+        let onEvent: @Sendable (String) -> Void
+        let progress: @Sendable (ResumableDownloadProgress) -> Void
+
+        /// - Returns: `nil` when the archive is accepted, otherwise why it failed the check.
+        func run() async throws -> String? {
+            try await downloader.download(
+                from: source.url,
+                to: destination,
+                resumeIdentity: resumeIdentity,
+                onEvent: onEvent,
+                progress: progress
+            )
+            guard let expectedSHA256 else { return nil }
+            onEvent("Verifying runtime archive (SHA-256)")
+            // Hashed off the caller's actor: the archive is hundreds of megabytes.
+            let destination = destination
+            let result = await Task.detached {
+                WhiskyWineInstaller.integrityResult(forFileAt: destination, expectedSHA256: expectedSHA256)
+            }.value
+            switch result {
+            case .match:
+                onEvent("Integrity check passed")
+                return nil
+            case let .mismatch(actual):
+                return "expected \(expectedSHA256), got \(actual)"
+            case .unreadable:
+                return "expected \(expectedSHA256), archive unreadable"
+            }
+        }
     }
 }

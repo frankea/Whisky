@@ -218,10 +218,10 @@ extension WhiskyWineDownloadView {
     private func fetchVersionAndDownload() async {
         if let release {
             expectedSHA256 = release.sha256
-            mirrorTemplates = await EngineDownloadSources.feedMirrorTemplates()
             diagnostics.record("Resolved release \(release.tag)")
             diagnostics.downloadURL = release.downloadURL.absoluteString
             if await !reuseExistingArchiveIfValid() {
+                mirrorTemplates = await EngineDownloadSources.feedMirrorTemplates()
                 startDownload(from: release.downloadURL, tag: release.tag)
             }
             return

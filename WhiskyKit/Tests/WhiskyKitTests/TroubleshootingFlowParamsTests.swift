@@ -185,6 +185,36 @@ final class TroubleshootingFlowParamsTests: XCTestCase {
 
         XCTAssertEqual(WinetricksVerbCheck.missingVerbs(in: result), ["vcrun2019", "dotnet48", "d3dx9"])
         XCTAssertEqual(WinetricksVerbCheck.missingVerbs(in: CheckResult(outcome: .alreadyConfigured, summary: "x")), [])
-        XCTAssertEqual(WinetricksVerbCheck.verbs(in: " d3dx9 , ,dxvk"), ["d3dx9", "dxvk"])
+        XCTAssertEqual(WinetricksVerbCheck.verbs(in: " d3dx9 , ,vcrun2019"), ["d3dx9", "vcrun2019"])
+    }
+
+    func testBackendManagedVerbsAreNeverCheckedOrInstalled() async throws {
+        // winetricks dxvk writes upstream DXVK over the files Whisky switches
+        // per backend (#435), so a flow or a check result naming it must not
+        // turn into an install
+        XCTAssertEqual(WinetricksVerbCheck.verbs(in: "d3dx9, dxvk, DXVK1103, vkd3d, vcrun2019"), ["d3dx9", "vcrun2019"])
+        let leftover = CheckResult(outcome: .fail, evidence: ["missing": "dxvk, dotnet48"], summary: "x")
+        XCTAssertEqual(WinetricksVerbCheck.missingVerbs(in: leftover), ["dotnet48"])
+
+        let context = preflightContext()
+        try FileManager.default.createDirectory(at: context.bottleURL, withIntermediateDirectories: true)
+        try WinetricksVerbCache.save(WinetricksVerbCache(installedVerbs: ["vcrun2019"]), to: context.bottleURL)
+        defer { try? FileManager.default.removeItem(at: context.bottleURL) }
+        let result = await WinetricksVerbCheck().run(params: ["verbs": "vcrun2019,dxvk"], context: context)
+        XCTAssertEqual(result.outcome, .alreadyConfigured)
+    }
+
+    func testNoFlowChecksForABackendManagedVerb() {
+        let flows = FlowLoader.loadAllFlows().merging(FlowLoader.loadFragments()) { first, _ in first }
+        for (name, flow) in flows {
+            for node in flow.nodes.values {
+                guard let verbs = node.params?["verbs"] ?? node.params?["verb"] else { continue }
+                let named = verbs.flowParamList
+                XCTAssertFalse(
+                    named.contains(where: WinetricksVerbCheck.isBackendManaged),
+                    "\(name) node \(node.id) names a backend-managed verb: \(verbs)"
+                )
+            }
+        }
     }
 }

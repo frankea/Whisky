@@ -43,9 +43,7 @@ public struct WinetricksVerbCheck: TroubleshootingCheck {
             )
         }
 
-        let expectedVerbs = verbsParam.split(separator: ",").map {
-            $0.trimmingCharacters(in: .whitespaces)
-        }
+        let expectedVerbs = Self.verbs(in: verbsParam)
 
         let cache = WinetricksVerbCache.load(from: context.bottleURL)
         let installedVerbs = cache?.installedVerbs ?? []
@@ -76,12 +74,26 @@ public struct WinetricksVerbCheck: TroubleshootingCheck {
     }
 
     /// The verbs in a comma-separated list, as flows and this check's
-    /// evidence write them (`"vcrun2019, dotnet48"`).
+    /// evidence write them (`"vcrun2019, dotnet48"`), without the ones that
+    /// replace graphics DLLs Whisky manages itself.
     ///
     /// - Parameter list: The comma-separated verbs.
-    /// - Returns: Each verb, trimmed, in order.
+    /// - Returns: Each verb, trimmed, in order, minus backend-managed ones.
     public static func verbs(in list: String) -> [String] {
-        list.flowParamList
+        list.flowParamList.filter { !isBackendManaged($0) }
+    }
+
+    /// Whether a winetricks verb installs graphics DLLs that Whisky switches
+    /// itself. `winetricks dxvk` writes upstream DXVK into system32 with its
+    /// own overrides, over the DXVK and DXMT files Whisky swaps per backend,
+    /// and can break the backend the bottle is set to (#435). Troubleshooting
+    /// never checks for or installs these; the graphics backend setting does.
+    ///
+    /// - Parameter verb: A winetricks verb name.
+    /// - Returns: `true` for DXVK and VKD3D verbs.
+    static func isBackendManaged(_ verb: String) -> Bool {
+        let name = verb.lowercased()
+        return name.hasPrefix("dxvk") || name.hasPrefix("vkd3d")
     }
 
     /// The verbs a result from this check found missing.

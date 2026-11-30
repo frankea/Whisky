@@ -655,14 +655,11 @@ extension DiagnosticExporter {
     }
 
     /// Converts a [String: String] dictionary to a pretty-printed JSON string.
-    fileprivate static func dictionaryToJSON(_ dict: [String: String]) -> String {
+    static func dictionaryToJSON(_ dict: [String: String]) -> String {
         let sorted = dict.sorted { $0.key < $1.key }
         var json = "{\n"
         for (index, pair) in sorted.enumerated() {
-            let escapedValue = pair.value
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-            json += "  \"\(pair.key)\": \"\(escapedValue)\""
+            json += "  \"\(jsonEscaped(pair.key))\": \"\(jsonEscaped(pair.value))\""
             if index < sorted.count - 1 {
                 json += ","
             }
@@ -670,6 +667,27 @@ extension DiagnosticExporter {
         }
         json += "}"
         return json
+    }
+
+    /// Escapes a string for a JSON string literal, control characters
+    /// included, so a value with a newline (a launch argument, say) can't
+    /// make the exported file unreadable.
+    static func jsonEscaped(_ value: String) -> String {
+        var escaped = ""
+        for scalar in value.unicodeScalars {
+            switch scalar {
+            case "\\": escaped += "\\\\"
+            case "\"": escaped += "\\\""
+            case "\n": escaped += "\\n"
+            case "\r": escaped += "\\r"
+            case "\t": escaped += "\\t"
+            case _ where scalar.value < 0x20:
+                escaped += String(format: "\\u%04x", scalar.value)
+            default:
+                escaped.unicodeScalars.append(scalar)
+            }
+        }
+        return escaped
     }
 }
 

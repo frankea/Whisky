@@ -172,4 +172,31 @@ struct CustomLocaleTests {
         #expect(CustomLocale.diagnosticValue(preset: .auto, custom: "my password") == "custom (not a valid locale)")
         #expect(CustomLocale.diagnosticValue(preset: .japanese, custom: nil) == "japanese")
     }
+
+    @Test("Assigning a listed locale directly leaves Custom")
+    func presetAssignmentClearsCustom() {
+        var settings = ProgramSettings()
+        settings.localeOverride = LocaleOverride(preset: .auto, custom: "en_IN.UTF-8")
+        settings.locale = .german
+        #expect(settings.customLocale == nil)
+        #expect(settings.effectiveLocale == "de_DE.UTF-8")
+
+        var bottle = BottleSettings()
+        bottle.launcherLocaleOverride = LocaleOverride(preset: .auto, custom: "en_IN.UTF-8")
+        bottle.launcherLocale = .korean
+        #expect(bottle.customLauncherLocale == nil)
+        #expect(bottle.effectiveLauncherLocale == "ko_KR.UTF-8")
+    }
+
+    @Test("Diagnostic JSON stays parseable with control characters in a value")
+    func diagnosticJSONEscapesControlCharacters() throws {
+        let json = DiagnosticExporter.dictionaryToJSON([
+            "arguments": "-a \"quoted\"\n-b\tc\r\u{01}\\end", "locale": "en_IN.UTF-8"
+        ])
+        let parsed = try #require(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: String]
+        )
+        #expect(parsed["arguments"] == "-a \"quoted\"\n-b\tc\r\u{01}\\end")
+        #expect(parsed["locale"] == "en_IN.UTF-8")
+    }
 }

@@ -126,7 +126,13 @@ public struct ProgramSettings: Codable {
     ///
     /// Setting a specific locale can help with character encoding
     /// and localized content in games.
-    public var locale: Locales = .auto
+    ///
+    /// Assigning it leaves Custom: ``customLocale`` is cleared, so a list
+    /// choice made anywhere wins over a custom identifier typed earlier.
+    public var locale: Locales = .auto {
+        didSet { customLocale = nil }
+    }
+
     /// A locale identifier the user typed, for one ``Locales`` doesn't list.
     ///
     /// `nil` means the program uses ``locale``. Any other value, empty

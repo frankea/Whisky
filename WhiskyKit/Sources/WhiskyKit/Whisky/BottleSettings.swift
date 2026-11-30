@@ -611,7 +611,11 @@ public struct BottleSettings: Codable, Equatable {
     /// as Steam's does (#330). Any other choice wins over the preset.
     public var launcherLocale: Locales {
         get { launcherConfig.launcherLocale }
-        set { launcherConfig.launcherLocale = newValue }
+        set {
+            // A list choice made anywhere leaves Custom (#383).
+            launcherConfig.launcherLocale = newValue
+            launcherConfig.customLauncherLocale = nil
+        }
     }
 
     /// A locale identifier the user typed in place of ``launcherLocale``.

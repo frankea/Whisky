@@ -40,5 +40,16 @@ final class CrashClassifierHelperProcessTests: XCTestCase {
             log: #"0024:err:module:import_dll Library SDL2.dll (which is needed by L"C:\\Games\\game.exe") not found"#
         )
         XCTAssertEqual(game.matches.first { $0.pattern.id == "dll-load-failure" }?.captures.first, "SDL2.dll")
+
+        // only the helper's own basename is skipped
+        let lookalike = classifier.classify(
+            log: #"0024:err:module:import_dll Library SDL2.dll (which is needed by "#
+                + #"L"C:\\Games\\mygldriverquery.exe") not found"#
+        )
+        XCTAssertTrue(lookalike.matches.contains { $0.pattern.id == "dll-load-failure" })
+        let bare = classifier.classify(
+            log: #"0024:err:module:import_dll Library SDL2.dll (which is needed by L"gldriverquery.exe") not found"#
+        )
+        XCTAssertFalse(bare.matches.contains { $0.pattern.id == "dll-load-failure" })
     }
 }

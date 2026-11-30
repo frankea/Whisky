@@ -7,7 +7,7 @@
       "severity": "error",
       "confidence": 0.9,
       "substringPrefilter": "import_dll",
-      "regex": "err:module:import_dll Library (\\S+\\.dll)(?!.*(?i:gldriverquery)(?:64)?\\.exe).*not found",
+      "regex": "err:module:import_dll Library (\\S+\\.dll)(?!.*[\\\\\"](?i:gldriverquery)(?:64)?\\.exe\").*not found",
       "tags": ["dll", "missing-dependency"],
       "captureGroups": ["dllName"],
       "remediationActionIds": ["install-vcredist", "install-dotnet"]

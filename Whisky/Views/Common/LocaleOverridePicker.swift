@@ -45,9 +45,14 @@ struct LocaleOverridePicker: View {
 
         if let custom {
             VStack(alignment: .leading, spacing: 4) {
-                TextField("locale.custom.field", text: customText, prompt: Text(verbatim: "en_IN.UTF-8"))
-                    .font(.system(.body, design: .monospaced))
-                    .autocorrectionDisabled()
+                LabeledContent("locale.custom.field") {
+                    // Monospaced for the identifier only; on the TextField itself
+                    // the font would reach the Form's row label too.
+                    TextField("locale.custom.field", text: customText, prompt: Text(verbatim: "en_IN.UTF-8"))
+                        .labelsHidden()
+                        .font(.system(.body, design: .monospaced))
+                        .autocorrectionDisabled()
+                }
                 if let message = validationMessage(for: custom) {
                     Text(message)
                         .font(.caption)

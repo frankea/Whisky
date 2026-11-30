@@ -37,13 +37,8 @@ public extension Wine {
     ///   - root: The folder wineservers keep their sockets in.
     /// - Returns: The socket's creation date, or `nil` when there is no socket or it can't be read.
     static func wineserverStartDate(forPrefix prefixURL: URL, root: URL = wineserverRoot) -> Date? {
-        var info = stat()
-        // stat, not lstat: Wine names the folder after the prefix it resolves to.
-        guard stat(prefixURL.path(percentEncoded: false), &info) == 0 else { return nil }
-        // Wine prints both as `%llx` of the values widened to 64 bits.
-        let device = UInt64(bitPattern: Int64(info.st_dev))
-        let folder = "server-\(String(device, radix: 16))-\(String(UInt64(info.st_ino), radix: 16))"
-        let socket = root.appending(path: folder).appending(path: "socket")
+        guard let folder = StrandedWineProcesses.serverFolder(forPrefix: prefixURL, root: root) else { return nil }
+        let socket = folder.appending(path: "socket")
         return try? socket.resourceValues(forKeys: [.creationDateKey]).creationDate
     }
 }

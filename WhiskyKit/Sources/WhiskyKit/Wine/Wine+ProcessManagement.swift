@@ -311,15 +311,19 @@ extension Wine {
     /// Something has to look: the sidebar only probes the bottles it shows, and
     /// a session left open would keep its launches counted, and the display
     /// awake, after the game is gone. One loop per bottle; a launch while it
-    /// runs only moves the session's start.
+    /// runs only moves the session's start. When the session ends, any Wine
+    /// process its wineserver left behind is stopped (``StrandedWineProcesses``).
     @MainActor
     static func watchSession(for bottle: Bottle, interval: Duration = .seconds(30)) {
         guard watchedSessions.insert(bottle.url).inserted else { return }
         Task { @MainActor in
-            defer { watchedSessions.remove(bottle.url) }
             repeat {
                 try? await Task.sleep(for: interval)
             } while await runState(for: bottle).isRunning
+            // Released before the sweep's await, so a launch during it starts a watcher of its own.
+            watchedSessions.remove(bottle.url)
+            let prefix = bottle.url
+            await Task.detached(priority: .utility) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
         }
     }
 }

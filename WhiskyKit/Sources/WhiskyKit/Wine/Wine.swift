@@ -1111,6 +1111,10 @@ public class Wine {
         } catch {
             Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
         }
+        // `-k` reaches only processes a running wineserver knows. Ones a dead
+        // server left behind are stopped here, or they outlive every Stop.
+        let prefix = bottle.url
+        await Task.detached(priority: .userInitiated) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
         ProcessRegistry.shared.postChange(for: bottle.url)
     }
 
@@ -1122,6 +1126,8 @@ public class Wine {
     /// on quit whatever the kill-on-quit setting said.
     @MainActor
     public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) {
+        // Also when wineserver can't be started: the sweep doesn't need it.
+        defer { StrandedWineProcesses.stop(inPrefix: bottle.url) }
         let process = Process()
         process.executableURL = wineserverBinary
         process.arguments = ["-k"]

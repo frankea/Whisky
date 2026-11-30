@@ -54,6 +54,14 @@ final class StrandedWineProcessesTests: XCTestCase {
         XCTAssertFalse(StrandedWineProcesses.serverHoldsLock(in: tempDir))
     }
 
+    func testUnreadableLockFileCountsAsServer() throws {
+        let lock = tempDir.appending(path: "lock")
+        try Data().write(to: lock)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: lock.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: lock.path) }
+        XCTAssertTrue(StrandedWineProcesses.serverHoldsLock(in: tempDir))
+    }
+
     func testUnlockedLockFileMeansNoServer() throws {
         try Data().write(to: tempDir.appending(path: "lock"))
         XCTAssertFalse(StrandedWineProcesses.serverHoldsLock(in: tempDir))

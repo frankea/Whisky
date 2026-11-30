@@ -56,10 +56,12 @@ public enum StrandedWineProcesses {
     /// A wineserver takes a write lock on `lock` when it starts and keeps it
     /// until it exits; `wineserver -k` finds the server to kill the same way.
     /// The lock goes away with the process however it ends, even on SIGKILL.
-    /// A missing `lock` file means no server.
+    /// A missing `lock` file means no server. Anything that can't be checked
+    /// counts as a running server, so nothing is stopped on a guess.
     public static func serverHoldsLock(in folder: URL) -> Bool {
         let lockFile = open(folder.appending(path: "lock").path(percentEncoded: false), O_RDONLY)
-        guard lockFile >= 0 else { return false }
+        // Only a missing lock file means no server; any other failure is unknown, so assume one runs.
+        guard lockFile >= 0 else { return errno != ENOENT }
         defer { close(lockFile) }
         var query = flock()
         query.l_type = Int16(F_WRLCK)

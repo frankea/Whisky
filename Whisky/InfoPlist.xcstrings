@@ -5,16 +5,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Whisky needs to access Terminal to launch processes in a Terminal window."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky benötigt Zugriff auf das Terminal, um Prozesse in einem Terminalfenster zu starten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs to access Terminal to launch processes in a Terminal window."
           }
         },
         "es" : {
@@ -101,16 +101,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A Windows application is trying to access the camera."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Windows-Anwendung versucht, auf die Kamera zuzugreifen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A Windows application is trying to access the camera."
           }
         },
         "es" : {
@@ -197,16 +197,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Whisky needs access to Desktop to create shortcuts for Windows programs."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky benötigt Zugriff auf den Schreibtisch, um Verknüpfungen zu Windows-Programmen anzulegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to Desktop to create shortcuts for Windows programs."
           }
         },
         "es" : {
@@ -293,16 +293,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Whisky needs access to this folder to manage Wine bottles and install Windows dependencies."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky benötigt Zugriff auf diesen Ordner, um Wine-Flaschen zu verwalten und Windows-Abhängigkeiten zu installieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to this folder to manage Wine bottles and install Windows dependencies."
           }
         },
         "es" : {
@@ -389,16 +389,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A Windows application is trying to access the microphone."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Windows-Anwendung versucht, auf das Mikrofon zuzugreifen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A Windows application is trying to access the microphone."
           }
         },
         "es" : {
@@ -485,16 +485,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Whisky needs access to network volumes when bottles are stored on network drives."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky benötigt Zugriff auf Netzwerkvolumes, wenn Flaschen auf Netzlaufwerken gespeichert sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to network volumes when bottles are stored on network drives."
           }
         },
         "es" : {
@@ -581,16 +581,16 @@
       "comment" : "Permission prompt shown by macOS",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Whisky needs access to removable volumes when bottles are stored on external drives."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky benötigt Zugriff auf Wechselmedien, wenn Flaschen auf externen Laufwerken gespeichert sind."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Whisky needs access to removable volumes when bottles are stored on external drives."
           }
         },
         "es" : {

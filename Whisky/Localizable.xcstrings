@@ -963,6 +963,12 @@
     },
     "Apply" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1007,6 +1013,12 @@
     },
     "Audio" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1035,12 @@
     },
     "Audio Troubleshooting…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépannage audio…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3223,6 +3241,12 @@
     },
     "Details" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5799,6 +5823,12 @@
     },
     "Import Selected" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer la sélection"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6303,6 +6333,12 @@
     },
     "Installing…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation en cours…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6319,6 +6355,12 @@
     },
     "Install…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6477,6 +6519,12 @@
     },
     "Last refreshed: %@ ago" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière mise à jour : il y a %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8042,6 +8090,12 @@
     },
     "Not supported" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non pris en charge"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8058,6 +8112,12 @@
     },
     "Not supported on macOS" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non pris en charge sur macOS"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9534,6 +9594,12 @@
     },
     "Select All" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10880,6 +10946,12 @@
     },
     "Undo: %@" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11622,6 +11694,12 @@
     },
     "Whisky" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11632,6 +11710,12 @@
     },
     "Why" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11642,6 +11726,12 @@
     },
     "Why this diagnosis" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi ce diagnostic"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13023,6 +13113,12 @@
             "value" : "Unknown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13404,6 +13500,12 @@
             "value" : "Audio is disabled in Wine"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'audio est désactivé dans Wine"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13471,6 +13573,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bluetooth audio device detected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Périphérique audio Bluetooth détecté"
           }
         },
         "zh-Hans" : {
@@ -14994,6 +15102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to launch audio test"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer le test audio"
           }
         },
         "zh-Hans" : {

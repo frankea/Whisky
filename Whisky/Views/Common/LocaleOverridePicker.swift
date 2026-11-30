@@ -23,11 +23,11 @@ import WhiskyKit
 /// any locale identifier (#383).
 ///
 /// Picking Custom puts the list choice on Auto and keeps the identifier in
-/// its own field, so older versions read the setting as Auto.
+/// its own field, so older versions read the setting as Auto. Both fields
+/// change through one ``LocaleOverride`` assignment.
 struct LocaleOverridePicker: View {
     let title: LocalizedStringKey
-    @Binding var preset: Locales
-    @Binding var custom: String?
+    @Binding var value: LocaleOverride
 
     private enum Choice: Hashable {
         case preset(Locales)
@@ -43,7 +43,7 @@ struct LocaleOverridePicker: View {
             Text("locale.custom").tag(Choice.custom)
         }
 
-        if let custom {
+        if let custom = value.custom {
             VStack(alignment: .leading, spacing: 4) {
                 LabeledContent("locale.custom.field") {
                     // Monospaced for the identifier only; on the TextField itself
@@ -62,27 +62,27 @@ struct LocaleOverridePicker: View {
         }
     }
 
+    // Each change sets both fields in one assignment, so the settings are
+    // saved once and never with only one of them changed.
     private var choice: Binding<Choice> {
         Binding {
-            custom != nil ? .custom : .preset(preset)
+            value.custom != nil ? .custom : .preset(value.preset)
         } set: { newValue in
             switch newValue {
             case let .preset(locale):
-                custom = nil
-                preset = locale
+                value = LocaleOverride(preset: locale, custom: nil)
             case .custom:
-                guard custom == nil else { return }
-                custom = ""
-                preset = .auto
+                guard value.custom == nil else { return }
+                value = LocaleOverride(preset: .auto, custom: "")
             }
         }
     }
 
     private var customText: Binding<String> {
         Binding {
-            custom ?? ""
+            value.custom ?? ""
         } set: { newValue in
-            custom = newValue
+            value.custom = newValue
         }
     }
 
@@ -100,21 +100,17 @@ struct LocaleOverridePicker: View {
 
 #Preview {
     struct Harness: View {
-        @State var listChoice = Locales.japanese
-        @State var noCustom: String?
-        @State var validChoice = Locales.auto
-        @State var valid: String? = "en_IN.UTF-8"
-        @State var malformedChoice = Locales.auto
-        @State var malformed: String? = "english"
-        @State var missingChoice = Locales.auto
-        @State var missing: String? = "xx_XX.UTF-8"
+        @State var listChoice = LocaleOverride(preset: .japanese, custom: nil)
+        @State var valid = LocaleOverride(preset: .auto, custom: "en_IN.UTF-8")
+        @State var malformed = LocaleOverride(preset: .auto, custom: "english")
+        @State var missing = LocaleOverride(preset: .auto, custom: "xx_XX.UTF-8")
 
         var body: some View {
             Form {
-                LocaleOverridePicker(title: "locale.title", preset: $listChoice, custom: $noCustom)
-                LocaleOverridePicker(title: "locale.title", preset: $validChoice, custom: $valid)
-                LocaleOverridePicker(title: "locale.title", preset: $malformedChoice, custom: $malformed)
-                LocaleOverridePicker(title: "locale.title", preset: $missingChoice, custom: $missing)
+                LocaleOverridePicker(title: "locale.title", value: $listChoice)
+                LocaleOverridePicker(title: "locale.title", value: $valid)
+                LocaleOverridePicker(title: "locale.title", value: $malformed)
+                LocaleOverridePicker(title: "locale.title", value: $missing)
             }
             .formStyle(.grouped)
             .frame(width: 520)

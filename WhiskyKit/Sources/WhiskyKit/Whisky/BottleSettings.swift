@@ -623,6 +623,16 @@ public struct BottleSettings: Codable, Equatable {
         set { launcherConfig.customLauncherLocale = newValue }
     }
 
+    /// ``launcherLocale`` and ``customLauncherLocale`` together, for changing
+    /// both in one write.
+    public var launcherLocaleOverride: LocaleOverride {
+        get { LocaleOverride(preset: launcherLocale, custom: customLauncherLocale) }
+        set {
+            launcherConfig.launcherLocale = newValue.preset
+            launcherConfig.customLauncherLocale = newValue.custom
+        }
+    }
+
     /// The bottle's Locale Override as a value for `LC_ALL`, or `nil` for Auto.
     public var effectiveLauncherLocale: String? {
         CustomLocale.resolve(preset: launcherLocale, custom: customLauncherLocale)

@@ -134,6 +134,20 @@ public struct ProgramSettings: Codable {
     /// (which stays on Auto so older versions read the program as Auto).
     /// See ``CustomLocale``.
     public var customLocale: String?
+    /// ``locale`` and ``customLocale`` together, for changing both in one write.
+    public var localeOverride: LocaleOverride {
+        get { LocaleOverride(preset: locale, custom: customLocale) }
+        set {
+            locale = newValue.preset
+            customLocale = newValue.custom
+        }
+    }
+
+    /// The locale as a diagnostics export shows it. See ``CustomLocale/diagnosticValue(preset:custom:)``.
+    public var diagnosticLocale: String {
+        CustomLocale.diagnosticValue(preset: locale, custom: customLocale)
+    }
+
     /// The value Whisky sets `LC_ALL` to for this program, or `nil` for Auto.
     public var effectiveLocale: String? {
         CustomLocale.resolve(preset: locale, custom: customLocale)
@@ -191,7 +205,8 @@ public struct ProgramSettings: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.locale = container.decodeLenientIfPresent(Locales.self, forKey: .locale) ?? .auto
-        self.customLocale = try container.decodeIfPresent(String.self, forKey: .customLocale)
+        // A wrong-typed value is dropped rather than failing the whole file.
+        self.customLocale = (try? container.decodeIfPresent(String.self, forKey: .customLocale)) ?? nil
         self.environment = try container.decodeIfPresent(
             [String: String].self,
             forKey: .environment

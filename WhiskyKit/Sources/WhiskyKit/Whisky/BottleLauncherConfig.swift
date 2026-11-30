@@ -128,7 +128,8 @@ public struct BottleLauncherConfig: Codable, Equatable {
         self.launcherMode = container.decodeLenientIfPresent(LauncherMode.self, forKey: .launcherMode) ?? .auto
         self.detectedLauncher = container.decodeLenientIfPresent(LauncherType.self, forKey: .detectedLauncher)
         self.launcherLocale = container.decodeLenientIfPresent(Locales.self, forKey: .launcherLocale) ?? .auto
-        self.customLauncherLocale = try container.decodeIfPresent(String.self, forKey: .customLauncherLocale)
+        // A wrong-typed value is dropped rather than failing the whole file.
+        self.customLauncherLocale = (try? container.decodeIfPresent(String.self, forKey: .customLauncherLocale)) ?? nil
         self.gpuSpoofing = try container.decodeIfPresent(Bool.self, forKey: .gpuSpoofing) ?? true
         self.gpuVendor = container.decodeLenientIfPresent(GPUVendor.self, forKey: .gpuVendor) ?? .nvidia
         self.autoEnableDXVK = try container.decodeIfPresent(Bool.self, forKey: .autoEnableDXVK) ?? true

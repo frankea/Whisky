@@ -47,8 +47,7 @@ struct ProgramView: View {
             Section("program.config", isExpanded: $configSectionExpanded) {
                 LocaleOverridePicker(
                     title: "locale.title",
-                    preset: $program.settings.locale,
-                    custom: $program.settings.customLocale
+                    value: $program.settings.localeOverride
                 )
                 VStack {
                     HStack {

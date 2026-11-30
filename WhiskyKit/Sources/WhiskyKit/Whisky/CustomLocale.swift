@@ -69,6 +69,15 @@ public enum CustomLocale {
         return preset == .auto || preset.rawValue.isEmpty ? nil : preset.rawValue
     }
 
+    /// The locale for a diagnostics export: the list choice, the custom
+    /// identifier when it is well-formed, and a placeholder otherwise, so
+    /// whatever text was typed into the field never leaves the Mac.
+    public static func diagnosticValue(preset: Locales, custom: String?) -> String {
+        guard let custom else { return "\(preset)" }
+        let name = normalized(custom)
+        return isValid(name) ? name : "custom (not a valid locale)"
+    }
+
     /// The name to show for the locale a program or bottle uses.
     public static func displayName(preset: Locales, custom: String?) -> String {
         if let custom {
@@ -76,5 +85,20 @@ public enum CustomLocale {
             return isValid(name) ? name : Locales.auto.pretty()
         }
         return preset.pretty()
+    }
+}
+
+/// A Locale Override as the pair the settings store: the list choice and the
+/// custom identifier. Changing both through this value is one write to the
+/// settings, so a save never lands with only one of them changed.
+public struct LocaleOverride: Equatable, Sendable {
+    /// The list choice; Auto while ``custom`` is set.
+    public var preset: Locales
+    /// The typed identifier, or `nil` when the list choice applies.
+    public var custom: String?
+
+    public init(preset: Locales, custom: String?) {
+        self.preset = preset
+        self.custom = custom
     }
 }

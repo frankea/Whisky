@@ -214,8 +214,7 @@ extension LauncherConfigSection {
         VStack(alignment: .leading, spacing: 4) {
             LocaleOverridePicker(
                 title: "Locale Override:",
-                preset: $bottle.settings.launcherLocale,
-                custom: $bottle.settings.customLauncherLocale
+                value: $bottle.settings.launcherLocaleOverride
             )
             .help("""
             Sets the Windows locale for every program in this bottle, including games a launcher starts. \

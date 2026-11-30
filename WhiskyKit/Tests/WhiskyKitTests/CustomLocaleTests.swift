@@ -139,4 +139,37 @@ struct CustomLocaleTests {
         #expect(decoded.customLauncherLocale == "en_IN")
         #expect(decoded.launcherLocale == .auto)
     }
+
+    @Test("A wrong-typed custom locale is dropped without losing the rest of the settings")
+    func wrongTypedKeyIsLenient() throws {
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: ["locale": "ja_JP.UTF-8", "customLocale": 42, "arguments": "-windowed"],
+            format: .xml, options: 0
+        )
+        let decoded = try PropertyListDecoder().decode(ProgramSettings.self, from: data)
+        #expect(decoded.customLocale == nil)
+        #expect(decoded.locale == .japanese)
+        #expect(decoded.arguments == "-windowed")
+    }
+
+    @Test("Setting the override changes both fields in one assignment")
+    func overrideSetsBoth() {
+        var settings = ProgramSettings()
+        settings.locale = .german
+        settings.localeOverride = LocaleOverride(preset: .auto, custom: "en_IN")
+        #expect(settings.locale == .auto)
+        #expect(settings.customLocale == "en_IN")
+
+        var bottle = BottleSettings()
+        bottle.launcherLocaleOverride = LocaleOverride(preset: .korean, custom: nil)
+        #expect(bottle.launcherLocale == .korean)
+        #expect(bottle.customLauncherLocale == nil)
+    }
+
+    @Test("Diagnostics export a valid custom locale, and never the raw text of an invalid one")
+    func diagnosticValue() {
+        #expect(CustomLocale.diagnosticValue(preset: .auto, custom: "en_IN.UTF-8\n") == "en_IN.UTF-8")
+        #expect(CustomLocale.diagnosticValue(preset: .auto, custom: "my password") == "custom (not a valid locale)")
+        #expect(CustomLocale.diagnosticValue(preset: .japanese, custom: nil) == "japanese")
+    }
 }

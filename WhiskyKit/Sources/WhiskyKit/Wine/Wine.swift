@@ -1126,6 +1126,8 @@ public class Wine {
     /// on quit whatever the kill-on-quit setting said.
     @MainActor
     public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) {
+        // Also when wineserver can't be started: the sweep doesn't need it.
+        defer { StrandedWineProcesses.stop(inPrefix: bottle.url) }
         let process = Process()
         process.executableURL = wineserverBinary
         process.arguments = ["-k"]
@@ -1143,7 +1145,6 @@ public class Wine {
         while process.isRunning, Date() < deadline {
             Thread.sleep(forTimeInterval: 0.05)
         }
-        StrandedWineProcesses.stop(inPrefix: bottle.url)
     }
 
     /// Installs DXVK libraries into a bottle's Windows system directories.

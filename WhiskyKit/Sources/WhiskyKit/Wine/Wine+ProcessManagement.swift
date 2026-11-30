@@ -317,10 +317,11 @@ extension Wine {
     static func watchSession(for bottle: Bottle, interval: Duration = .seconds(30)) {
         guard watchedSessions.insert(bottle.url).inserted else { return }
         Task { @MainActor in
-            defer { watchedSessions.remove(bottle.url) }
             repeat {
                 try? await Task.sleep(for: interval)
             } while await runState(for: bottle).isRunning
+            // Released before the sweep's await, so a launch during it starts a watcher of its own.
+            watchedSessions.remove(bottle.url)
             let prefix = bottle.url
             await Task.detached(priority: .utility) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
         }

@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Permission prompts are now translated. macOS asks for camera,
   microphone, Terminal, folder and volume access in your language
   instead of always in English ([#429]).
+- The French translation covers more of the app, including the audio
+  troubleshooting screens. Thanks to the community translators on Crowdin
+  ([#444]).
 
 ### Fixed
 - Launching a program through Steam no longer shows "Crash detected".
@@ -1759,6 +1762,7 @@ up to date.
 [#435]: https://github.com/frankea/Whisky/issues/435
 [#440]: https://github.com/frankea/Whisky/issues/440
 [#441]: https://github.com/frankea/Whisky/issues/441
+[#444]: https://github.com/frankea/Whisky/issues/444
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

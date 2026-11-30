@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Rain World has a Game Configuration that runs it on DXMT. On DXVK the
   GPU hangs after a few minutes of play ([#427]).
+- Locale Override, in a program's settings and in a bottle's launcher
+  settings, has a Custom… entry for any locale identifier, such as
+  `en_IN.UTF-8` for games that take their region from the Windows locale.
+  Whisky checks the format and says when macOS has no locale by that name
+  ([#383]).
 
 ### Changed
 - The Wine engine download falls back to mirrors when GitHub is slow or
@@ -1734,6 +1739,7 @@ up to date.
 [#380]: https://github.com/frankea/Whisky/issues/380
 [#381]: https://github.com/frankea/Whisky/issues/381
 [#382]: https://github.com/frankea/Whisky/issues/382
+[#383]: https://github.com/frankea/Whisky/issues/383
 [#384]: https://github.com/frankea/Whisky/issues/384
 [#385]: https://github.com/frankea/Whisky/issues/385
 [#389]: https://github.com/frankea/Whisky/issues/389

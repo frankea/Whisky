@@ -183,15 +183,19 @@ struct WhiskyWineInstallView: View {
         }
     }
 
+    private var archiveSource: Telemetry.ArchiveSource? {
+        diagnostics.archiveSource.flatMap(Telemetry.ArchiveSource.init(rawValue:))
+    }
+
     /// Reports the funnel event and sets the user-facing error state.
     @MainActor
     private func applyInstallOutcome(_ outcome: InstallOutcome) {
         switch outcome {
         case .success:
-            Telemetry.capture(.runtimeInstallSucceeded)
+            Telemetry.capture(.runtimeInstallSucceeded(source: archiveSource))
             installError = nil
         case let .failure(reason, message, _):
-            Telemetry.capture(.runtimeInstallFailed(reason: reason))
+            Telemetry.capture(.runtimeInstallFailed(reason: reason, source: archiveSource))
             if let message {
                 installError = String(
                     format: String(localized: "setup.whiskywine.error.installFailed.detail"),

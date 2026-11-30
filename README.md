@@ -136,8 +136,8 @@ funnel, so the maintainer can see where new installs fail:
 | Event | Properties |
 | --- | --- |
 | `runtime_install_started` | — |
-| `runtime_install_succeeded` | — |
-| `runtime_install_failed` | `reason`: one of `download_failed`, `verify_failed`, `tarball_missing`, `extract_failed`, `runtime_incomplete`, `network_blocked` |
+| `runtime_install_succeeded` | `source` (when known): `github`, `mirror` or `cached` |
+| `runtime_install_failed` | `reason`: one of `download_failed`, `verify_failed`, `tarball_missing`, `extract_failed`, `runtime_incomplete`, `network_blocked`; `source` (when known): `github`, `mirror` or `cached` |
 | `first_bottle_created` | — |
 | `first_program_launch_attempted` | — |
 

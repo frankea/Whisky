@@ -39,6 +39,8 @@ struct WhiskyWineDownloadView: View {
     /// Expected SHA-256 of the runtime archive, from the version plist. `nil`
     /// when no hash is advertised, in which case verification is skipped.
     @State private var expectedSHA256: String?
+    /// The feed's mirror templates, tried alongside GitHub when a digest is known.
+    @State private var mirrorTemplates: [String] = []
     /// Guards the once-per-setup-attempt `runtime_install_started` capture against
     /// repeated `onAppear` calls from NavigationStack (mirrors the install view).
     @State private var hasStartedDownload: Bool = false
@@ -58,17 +60,15 @@ struct WhiskyWineDownloadView: View {
         .appending(path: "RuntimeDownload")
         .appending(path: "Libraries.tar.gz")
 
-    /// Downloader that resumes interrupted transfers and retries transient
-    /// failures with backoff. The session survives transient connectivity loss
-    /// (Wi-Fi/Ethernet switches, VPN reconnects) and applies bounded
-    /// request/resource timeouts so a stalled download surfaces an error
-    /// instead of hanging forever.
-    private static let downloader: ResumableDownloader = {
+    /// Resumes interrupted transfers and retries transient failures, across
+    /// GitHub and the feed's mirrors. A stall surfaces through the 60 second
+    /// idle timeout; the per-attempt cap fits the ~480 MB archive at ~70 KB/s.
+    private static let fetcher: EngineArchiveFetcher = {
         let config = URLSessionConfiguration.ephemeral
         config.waitsForConnectivity = true
         config.timeoutIntervalForRequest = 60
-        config.timeoutIntervalForResource = 600
-        return ResumableDownloader(sessionConfiguration: config)
+        config.timeoutIntervalForResource = 2 * 60 * 60
+        return EngineArchiveFetcher(downloader: ResumableDownloader(sessionConfiguration: config))
     }()
 
     var body: some View {
@@ -218,10 +218,11 @@ extension WhiskyWineDownloadView {
     private func fetchVersionAndDownload() async {
         if let release {
             expectedSHA256 = release.sha256
+            mirrorTemplates = await EngineDownloadSources.feedMirrorTemplates()
             diagnostics.record("Resolved release \(release.tag)")
             diagnostics.downloadURL = release.downloadURL.absoluteString
             if await !reuseExistingArchiveIfValid() {
-                startDownload(from: release.downloadURL)
+                startDownload(from: release.downloadURL, tag: release.tag)
             }
             return
         }
@@ -247,6 +248,7 @@ extension WhiskyWineDownloadView {
             guard let versionInfo = try decodeVersionPlist(data, response: response, requestedURL: versionURL)
             else { return }
             expectedSHA256 = versionInfo.sha256
+            mirrorTemplates = versionInfo.mirrors ?? []
 
             let version = versionInfo.version
             let versionString = "\(version.major).\(version.minor).\(version.patch)"
@@ -262,7 +264,7 @@ extension WhiskyWineDownloadView {
             if await reuseExistingArchiveIfValid() {
                 return
             }
-            startDownload(from: downloadURL)
+            startDownload(from: downloadURL, tag: "v\(versionString)")
         } catch {
             let errorMessage = error.localizedDescription
             diagnostics.record("Version fetch failed: \(errorMessage)")
@@ -293,22 +295,34 @@ extension WhiskyWineDownloadView {
             return false
         }
         diagnostics.record("Previous archive verified; skipping download")
+        diagnostics.archiveSource = Telemetry.ArchiveSource.cached.rawValue
         tarLocation = destination
         proceed()
         return true
     }
 
+    /// Downloads from GitHub, or from the feed's mirrors too when the archive's
+    /// digest is known (see ``EngineDownloadSources``), then moves on to install.
     @MainActor
-    private func startDownload(from url: URL) {
+    private func startDownload(from githubURL: URL, tag: String) {
+        let sources = EngineDownloadSources.ordered(
+            githubURL: githubURL,
+            tag: tag,
+            mirrorTemplates: mirrorTemplates,
+            expectedSHA256: expectedSHA256,
+            preferMirrors: EngineDownloadSources.prefersMirrors()
+        )
         diagnostics.downloadStartedAt = Date()
-        diagnostics.record("Starting download")
+        diagnostics.record("Starting download (\(sources.count) source(s))")
         startTime = Date()
         sessionBaselineBytes = nil
         let destination = archiveURL
+        let expected = expectedSHA256
         downloadTask = Task { @MainActor in
             do {
-                try await Self.downloader.download(
-                    from: url,
+                let source = try await Self.fetcher.fetch(
+                    sources: sources,
+                    expectedSHA256: expected,
                     to: destination,
                     onEvent: { message in
                         Task { @MainActor in diagnostics.record(message) }
@@ -318,61 +332,47 @@ extension WhiskyWineDownloadView {
                     }
                 )
                 diagnostics.downloadFinishedAt = Date()
-                diagnostics.record("Download completed")
-                await verifyThenProceed(fileURL: destination)
+                diagnostics.downloadURL = source.url.absoluteString
+                diagnostics.archiveSource = source.kind.rawValue
+                diagnostics.record("Download completed from \(source.kind.rawValue)")
+                tarLocation = destination
+                proceed()
             } catch is CancellationError {
                 // Cancelled by retry or quit; partial data stays for resume.
-            } catch let urlError as URLError where urlError.code == .cancelled {
-                // Same as above, surfaced through URLSession.
+            } catch let EngineArchiveFetchError.verification(detail, source) {
+                diagnostics.downloadFinishedAt = Date()
+                diagnostics.archiveSource = source.kind.rawValue
+                failVerification(fileURL: destination, detail: detail, source: archiveSource(source))
+            } catch let EngineArchiveFetchError.download(underlying, source) {
+                diagnostics.archiveSource = source.kind.rawValue
+                handleDownloadError(underlying, source: archiveSource(source))
             } catch {
-                handleDownloadError(error)
+                handleDownloadError(error, source: nil)
             }
         }
     }
 
+    private func archiveSource(_ source: EngineDownloadSource) -> Telemetry.ArchiveSource {
+        source.kind == .github ? .github : .mirror
+    }
+
     @MainActor
-    private func handleDownloadError(_ error: Error) {
+    private func handleDownloadError(_ error: Error, source: Telemetry.ArchiveSource?) {
         diagnostics.downloadFinishedAt = Date()
         if case let ResumableDownloadError.httpStatus(statusCode) = error {
             diagnostics.downloadHTTPStatus = statusCode
             diagnostics.record("Download HTTP \(statusCode)")
-            setDownloadFailure(formatHTTPError(statusCode: statusCode))
+            setDownloadFailure(formatHTTPError(statusCode: statusCode), source: source)
             return
         }
         diagnostics.record("Download failed: \(error.localizedDescription)")
-        setDownloadFailure(String(
-            format: String(localized: "setup.whiskywine.error.downloadFailed"),
-            error.localizedDescription
-        ))
-    }
-
-    /// Verifies the downloaded archive against the advertised SHA-256, then
-    /// continues to the install stage. Fails closed on a mismatch (deletes the
-    /// archive, surfaces an error) rather than installing unverified bytes. When
-    /// no hash is advertised, verification is skipped so older runtime metadata
-    /// still installs.
-    @MainActor
-    private func verifyThenProceed(fileURL: URL) async {
-        if let expected = expectedSHA256 {
-            diagnostics.record("Verifying runtime archive (SHA-256)")
-            // Hashed off the main actor — the archive is hundreds of megabytes.
-            let result = await Task.detached {
-                WhiskyWineInstaller.integrityResult(forFileAt: fileURL, expectedSHA256: expected)
-            }.value
-            let failure: String? = switch result {
-            case .match: nil
-            case let .mismatch(actual): "expected \(expected), got \(actual)"
-            case .unreadable: "expected \(expected), archive unreadable"
-            }
-            if let failure {
-                failVerification(fileURL: fileURL, detail: failure)
-                return
-            }
-            diagnostics.record("Integrity check passed")
-        }
-
-        tarLocation = fileURL
-        proceed()
+        setDownloadFailure(
+            String(
+                format: String(localized: "setup.whiskywine.error.downloadFailed"),
+                error.localizedDescription
+            ),
+            source: source
+        )
     }
 
     @MainActor

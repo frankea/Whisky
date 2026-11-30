@@ -267,11 +267,25 @@ is no assembly step:
    the SHA-256 of the exact published asset), the 4.x table in [`DEPENDENCIES.md`](DEPENDENCIES.md),
    and `WINE_PINNED` in `.github/workflows/RuntimeTrack.yml`, set to the upstream dappermint/winecx-gptk
    `runtime-v*` tag whose tree the engine was built from (not Whisky's engine version).
+   Leave the `mirrors` list in place (see below).
 6. Commit and push. The Documentation workflow republishes Pages, and apps on 3.10.0 or later prompt to
    update on their next engine check. Confirm the run succeeded and that
    `curl -fsS https://frankea.github.io/Whisky/WhiskyWineVersion-v4.plist` serves the new version and
    digest before relying on it (an app release that needs it, or a smoke test of the update path).
    Also update the engine facts on the website (`dist/pages/index.html`) and in `README.md`.
+
+**Download mirrors.** The feed's `mirrors` array names fallback sources for the archive, as URL
+templates: `{url}` is the full GitHub download URL (for GitHub download proxies such as
+`https://gh-proxy.com/{url}`), `{tag}` the release tag and `{version}` the tag without its `v` (for a
+self-hosted copy). Apps in mainland China (region CN or a China time zone) try the mirrors first,
+since GitHub Releases downloads there are slow enough that many installs failed; everyone else tries
+GitHub first and the mirrors only if it fails. Opt-in betas use the same list. A mirror is only used
+when the feed carries a valid `sha256`, and the archive must match it whichever source served it, so a
+mirror can't substitute its own build: a mismatch is discarded and the next source is tried. Only
+`https` templates are accepted. To drop a dead proxy or add one, edit the list and push; no app
+release is needed. Check a new proxy first:
+`curl -fsS -r 0-99 -o /dev/null -w '%{http_code}\n' 'https://<proxy>/https://github.com/frankea/Whisky/releases/download/vX.Y.Z/Libraries.tar.gz'`
+must print `206` (byte ranges are how interrupted downloads resume).
 
 **Rolling back.** The feed can't take an engine back: apps only update when the feed's version is
 higher than the installed one, so lowering `WhiskyWineVersion-v4.plist` changes only fresh installs.

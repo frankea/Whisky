@@ -58,10 +58,19 @@ enum Telemetry {
         case networkBlocked = "network_blocked"
     }
 
+    /// Where the runtime archive came from. Coarse on purpose: never the URL
+    /// or the mirror's host.
+    enum ArchiveSource: String {
+        case github
+        case mirror
+        /// An archive already on disk from an earlier attempt.
+        case cached
+    }
+
     enum Event {
         case runtimeInstallStarted
-        case runtimeInstallSucceeded
-        case runtimeInstallFailed(reason: InstallFailureReason)
+        case runtimeInstallSucceeded(source: ArchiveSource? = nil)
+        case runtimeInstallFailed(reason: InstallFailureReason, source: ArchiveSource? = nil)
         case firstBottleCreated
         case firstProgramLaunchAttempted
 
@@ -83,10 +92,15 @@ enum Telemetry {
         /// `setup.telemetry.consent.help` string at the same time.
         var properties: [String: Any] {
             switch self {
-            case let .runtimeInstallFailed(reason): ["reason": reason.rawValue]
-            case .runtimeInstallStarted, .runtimeInstallSucceeded,
-                 .firstBottleCreated, .firstProgramLaunchAttempted: [:]
+            case let .runtimeInstallFailed(reason, source):
+                ["reason": reason.rawValue].merging(Self.sourceProperty(source)) { $1 }
+            case let .runtimeInstallSucceeded(source): Self.sourceProperty(source)
+            case .runtimeInstallStarted, .firstBottleCreated, .firstProgramLaunchAttempted: [:]
             }
+        }
+
+        private static func sourceProperty(_ source: ArchiveSource?) -> [String: String] {
+            source.map { ["source": $0.rawValue] } ?? [:]
         }
 
         /// "First ever" funnel steps are only reported once per install.

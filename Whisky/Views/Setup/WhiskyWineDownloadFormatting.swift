@@ -82,9 +82,13 @@ extension WhiskyWineDownloadView {
     /// sequential main-actor statements), so the reported reason always matches
     /// the surfaced message.
     @MainActor
-    func setDownloadFailure(_ message: String, reason: Telemetry.InstallFailureReason = .downloadFailed) {
+    func setDownloadFailure(
+        _ message: String,
+        reason: Telemetry.InstallFailureReason = .downloadFailed,
+        source: Telemetry.ArchiveSource? = nil
+    ) {
         downloadFailure = DownloadFailure(message: message, reason: reason)
-        Telemetry.capture(.runtimeInstallFailed(reason: reason))
+        Telemetry.capture(.runtimeInstallFailed(reason: reason, source: source))
     }
 
     /// Decodes the version plist. When the body isn't one, records what came
@@ -109,7 +113,7 @@ extension WhiskyWineDownloadView {
     /// A web page in place of the archive gets the blocked-network message,
     /// since retrying on the same network fetches the same page.
     @MainActor
-    func failVerification(fileURL: URL, detail: String) {
+    func failVerification(fileURL: URL, detail: String, source: Telemetry.ArchiveSource? = nil) {
         diagnostics.record("Integrity check FAILED: \(detail)")
         // Inspect before discarding: the file is the only evidence of what came back.
         let summary = DownloadResponseSummary(fileAt: fileURL)
@@ -119,7 +123,9 @@ extension WhiskyWineDownloadView {
         if let summary, summary.isWebPage {
             diagnostics.downloadResponse = summary
             diagnostics.record("Downloaded file is a web page: \(summary.diagnosticDescription)")
-            setDownloadFailure(String(localized: "setup.whiskywine.error.blockedByNetwork"), reason: .networkBlocked)
+            setDownloadFailure(
+                String(localized: "setup.whiskywine.error.blockedByNetwork"), reason: .networkBlocked, source: source
+            )
             return
         }
         setDownloadFailure(
@@ -130,7 +136,8 @@ extension WhiskyWineDownloadView {
                 This usually means the download was corrupted. Please try again.
                 """
             ),
-            reason: .verifyFailed
+            reason: .verifyFailed,
+            source: source
         )
     }
 }

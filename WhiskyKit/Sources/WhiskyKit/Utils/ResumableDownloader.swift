@@ -92,19 +92,29 @@ public final class ResumableDownloader: @unchecked Sendable {
     /// - Parameters:
     ///   - url: The source URL.
     ///   - destination: The final location for the completed file.
+    ///   - resumeIdentity: What a partial download is resumed by. Defaults to
+    ///     the URL, so a partial is only resumed from the same URL. Callers that
+    ///     fetch one verified file from several sources pass something that names
+    ///     the file itself (such as its expected digest), so bytes fetched from
+    ///     one source carry over to the next. The caller must then verify the
+    ///     finished file, since its bytes may come from more than one server.
     ///   - onEvent: Diagnostic callback for notable transport events (resume
     ///     offsets, retries). Messages are developer-facing, not localized.
     ///   - progress: Called as bytes reach disk.
     public func download(
         from url: URL,
         to destination: URL,
+        resumeIdentity: String? = nil,
         onEvent: @escaping @Sendable (String) -> Void = { _ in },
         progress: @escaping @Sendable (ResumableDownloadProgress) -> Void = { _ in }
     ) async throws {
+        let identity = resumeIdentity ?? url.absoluteString
         var attempt = 1
         while true {
             do {
-                try await performAttempt(url: url, destination: destination, onEvent: onEvent, progress: progress)
+                try await performAttempt(
+                    url: url, identity: identity, destination: destination, onEvent: onEvent, progress: progress
+                )
                 return
             } catch {
                 // A cancelled URLSession task surfaces as URLError.cancelled;
@@ -156,6 +166,7 @@ public final class ResumableDownloader: @unchecked Sendable {
     /// Inputs threaded through one attempt.
     private struct AttemptContext {
         let url: URL
+        let identity: String
         let destination: URL
         let partialURL: URL
         let stateURL: URL
@@ -166,6 +177,7 @@ public final class ResumableDownloader: @unchecked Sendable {
 
     private func performAttempt(
         url: URL,
+        identity: String,
         destination: URL,
         onEvent: @escaping @Sendable (String) -> Void,
         progress: @escaping @Sendable (ResumableDownloadProgress) -> Void
@@ -177,12 +189,13 @@ public final class ResumableDownloader: @unchecked Sendable {
             at: destination.deletingLastPathComponent(), withIntermediateDirectories: true
         )
 
-        // Resume only when the recorded state matches this URL and partial
-        // bytes actually exist; otherwise clear leftovers and start clean.
+        // Resume only when the recorded state matches this download's identity
+        // (its URL unless the caller named one) and partial bytes actually
+        // exist; otherwise clear leftovers and start clean.
         var resumeOffset: Int64 = 0
         var validator: String?
         if let state = ResumeState.load(from: stateURL),
-           state.urlString == url.absoluteString,
+           state.urlString == identity,
            let partialSize = Self.fileSize(at: partialURL),
            partialSize > 0 {
             resumeOffset = partialSize
@@ -202,6 +215,7 @@ public final class ResumableDownloader: @unchecked Sendable {
 
         let context = AttemptContext(
             url: url,
+            identity: identity,
             destination: destination,
             partialURL: partialURL,
             stateURL: stateURL,
@@ -269,7 +283,7 @@ public final class ResumableDownloader: @unchecked Sendable {
                 // Record resume state as soon as headers arrive, so a partial
                 // left by a crash or quit is resumable on the next launch.
                 ResumeState(
-                    urlString: context.url.absoluteString,
+                    urlString: context.identity,
                     validator: HTTPRangeSupport.validator(from: http),
                     expectedBytes: expectedTotal
                 ).save(to: context.stateURL)

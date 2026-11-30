@@ -185,6 +185,22 @@ final class EngineArchiveFetcherTests: XCTestCase {
         }
     }
 
+    func testCancelledFetchNeverReturnsAnArchive() async throws {
+        let payload = payload
+        HTTPStubProtocol.handler = { request in Self.serve(payload, request: request) }
+        let fetcher = makeFetcher()
+        let (github, digest) = (github, digest)
+        let destination = try XCTUnwrap(destination)
+        let task = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await fetcher.fetch(sources: [github], expectedSHA256: digest, to: destination)
+        }
+        do {
+            _ = try await task.value
+            XCTFail("a cancelled fetch returned a source")
+        } catch is CancellationError {}
+    }
+
     func testWithoutDigestAcceptsSingleSourceUnchecked() async throws {
         let payload = payload
         HTTPStubProtocol.handler = { request in Self.serve(payload, request: request) }

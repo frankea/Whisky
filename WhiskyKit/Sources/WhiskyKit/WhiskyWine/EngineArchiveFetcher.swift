@@ -127,6 +127,8 @@ public struct EngineArchiveFetcher: Sendable {
                 onEvent: onEvent,
                 progress: progress
             )
+            // A retry or quit that lands now must not let the archive through to install.
+            try Task.checkCancellation()
             guard let expectedSHA256 else { return nil }
             onEvent("Verifying runtime archive (SHA-256)")
             // Hashed off the caller's actor: the archive is hundreds of megabytes.
@@ -134,6 +136,7 @@ public struct EngineArchiveFetcher: Sendable {
             let result = await Task.detached {
                 WhiskyWineInstaller.integrityResult(forFileAt: destination, expectedSHA256: expectedSHA256)
             }.value
+            try Task.checkCancellation()
             switch result {
             case .match:
                 onEvent("Integrity check passed")

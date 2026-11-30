@@ -103,7 +103,7 @@ struct SteamClientOrchestratorProcessTests {
         let driver = FakeSteamClientDriver(script: [[]])
         var timing = Fixture.patient
         // Longer than `eventually` waits, so only the stop can clear the phase in time.
-        timing.clientReadyTimeout = 60
+        timing.clientReadyTimeout = 600
         let orchestrator = SteamClientOrchestrator(bottle: bottle, driver: driver, timing: timing)
 
         orchestrator.launch(games[0])

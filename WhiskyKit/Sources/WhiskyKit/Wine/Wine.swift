@@ -1111,6 +1111,10 @@ public class Wine {
         } catch {
             Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
         }
+        // `-k` reaches only processes a running wineserver knows. Ones a dead
+        // server left behind are stopped here, or they outlive every Stop.
+        let prefix = bottle.url
+        await Task.detached(priority: .userInitiated) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
         ProcessRegistry.shared.postChange(for: bottle.url)
     }
 
@@ -1139,6 +1143,7 @@ public class Wine {
         while process.isRunning, Date() < deadline {
             Thread.sleep(forTimeInterval: 0.05)
         }
+        StrandedWineProcesses.stop(inPrefix: bottle.url)
     }
 
     /// Installs DXVK libraries into a bottle's Windows system directories.

@@ -68,6 +68,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Stop what a crashed or force-quit previous run left running
         Task {
+            await self.sweepStrandedProcesses()
             await self.sweepOrphanProcesses()
         }
     }
@@ -191,6 +192,24 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return url.path.contains("Xcode") || url.path.contains(expectedUrl.path)
         }
         return false
+    }
+
+    /// Stops Wine processes whose wineserver has exited, in every bottle.
+    ///
+    /// Unlike ``sweepOrphanProcesses()`` this doesn't depend on how the last run
+    /// ended: a process like that can never run anything again, whoever
+    /// started it, and some spin a core until they are killed.
+    @MainActor
+    private func sweepStrandedProcesses() async {
+        await waitForBottles()
+        let prefixes = BottleVM.shared.bottles.map(\.url)
+        let stopped = await Task.detached(priority: .utility) {
+            prefixes.reduce(0) { $0 + StrandedWineProcesses.stop(inPrefix: $1).count }
+        }.value
+        if stopped > 0 {
+            // No toast: the bottles already read as idle, and the leftovers toast is about the last run.
+            logger.info("Stopped \(stopped) Wine process(es) left behind by a wineserver that had exited")
+        }
     }
 
     /// Stops what the previous run left running when it crashed or was force-quit.

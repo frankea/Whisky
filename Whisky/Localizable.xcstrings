@@ -61289,6 +61289,70 @@
         }
       }
     },
+    "locale.custom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        }
+      }
+    },
+    "locale.custom.field" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale Identifier"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale Identifier"
+          }
+        }
+      }
+    },
+    "locale.custom.invalid" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
+          }
+        }
+      }
+    },
+    "locale.custom.notInstalled %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        }
+      }
+    },
     "locale.title" : {
       "localizations" : {
         "ar" : {

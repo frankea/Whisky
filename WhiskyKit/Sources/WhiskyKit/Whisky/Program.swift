@@ -325,8 +325,8 @@ public final class Program: ObservableObject, Equatable, Hashable, Identifiable 
     /// - Returns: A dictionary of environment variable names to values.
     public func generateEnvironment() -> [String: String] {
         var environment = settings.environment
-        if settings.locale != .auto {
-            environment["LC_ALL"] = settings.locale.rawValue
+        if let locale = settings.effectiveLocale {
+            environment["LC_ALL"] = locale
         }
         return environment
     }

@@ -353,7 +353,7 @@ public enum DiagnosticExporter {
         var info: [String: String] = [:]
         info["name"] = program.name
         info["path"] = Redactor.redactHomePaths(program.url.path(percentEncoded: false))
-        info["locale"] = "\(program.settings.locale)"
+        info["locale"] = program.settings.customLocale ?? "\(program.settings.locale)"
         info["arguments"] = options.includeSensitiveDetails
             ? program.settings.arguments
             : Redactor.redactLogText(program.settings.arguments)

@@ -66,6 +66,10 @@ public struct BottleLauncherConfig: Codable, Equatable {
     /// sets none (Steam's sets none, #330).
     var launcherLocale: Locales = .auto
 
+    /// A locale identifier the user typed in place of ``launcherLocale``;
+    /// `nil` when they picked from the list (#383). See ``CustomLocale``.
+    var customLauncherLocale: String?
+
     /// Whether to enable GPU spoofing for launcher compatibility checks.
     ///
     /// Helps launchers pass "GPU not supported" checks by reporting
@@ -124,6 +128,7 @@ public struct BottleLauncherConfig: Codable, Equatable {
         self.launcherMode = container.decodeLenientIfPresent(LauncherMode.self, forKey: .launcherMode) ?? .auto
         self.detectedLauncher = container.decodeLenientIfPresent(LauncherType.self, forKey: .detectedLauncher)
         self.launcherLocale = container.decodeLenientIfPresent(Locales.self, forKey: .launcherLocale) ?? .auto
+        self.customLauncherLocale = try container.decodeIfPresent(String.self, forKey: .customLauncherLocale)
         self.gpuSpoofing = try container.decodeIfPresent(Bool.self, forKey: .gpuSpoofing) ?? true
         self.gpuVendor = container.decodeLenientIfPresent(GPUVendor.self, forKey: .gpuVendor) ?? .nvidia
         self.autoEnableDXVK = try container.decodeIfPresent(Bool.self, forKey: .autoEnableDXVK) ?? true

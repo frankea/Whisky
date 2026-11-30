@@ -127,6 +127,18 @@ public struct ProgramSettings: Codable {
     /// Setting a specific locale can help with character encoding
     /// and localized content in games.
     public var locale: Locales = .auto
+    /// A locale identifier the user typed, for one ``Locales`` doesn't list.
+    ///
+    /// `nil` means the program uses ``locale``. Any other value, empty
+    /// included, means the user picked Custom, and it wins over ``locale``
+    /// (which stays on Auto so older versions read the program as Auto).
+    /// See ``CustomLocale``.
+    public var customLocale: String?
+    /// The value Whisky sets `LC_ALL` to for this program, or `nil` for Auto.
+    public var effectiveLocale: String? {
+        CustomLocale.resolve(preset: locale, custom: customLocale)
+    }
+
     /// Custom environment variables for this program.
     ///
     /// These variables are added to the Wine environment when the
@@ -179,6 +191,7 @@ public struct ProgramSettings: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.locale = container.decodeLenientIfPresent(Locales.self, forKey: .locale) ?? .auto
+        self.customLocale = try container.decodeIfPresent(String.self, forKey: .customLocale)
         self.environment = try container.decodeIfPresent(
             [String: String].self,
             forKey: .environment

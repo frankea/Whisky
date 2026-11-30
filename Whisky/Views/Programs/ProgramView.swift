@@ -45,11 +45,11 @@ struct ProgramView: View {
                 }
             }
             Section("program.config", isExpanded: $configSectionExpanded) {
-                Picker("locale.title", selection: $program.settings.locale) {
-                    ForEach(Locales.allCases, id: \.self) { locale in
-                        Text(locale.pretty()).id(locale)
-                    }
-                }
+                LocaleOverridePicker(
+                    title: "locale.title",
+                    preset: $program.settings.locale,
+                    custom: $program.settings.customLocale
+                )
                 VStack {
                     HStack {
                         Text("program.args")

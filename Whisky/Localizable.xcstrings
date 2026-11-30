@@ -6522,7 +6522,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dernière mise à jour : il y a %@ an(s)"
+            "value" : "Dernière mise à jour : il y a %@"
           }
         },
         "pl" : {

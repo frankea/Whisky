@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   GPU hangs after a few minutes of play ([#427]).
 
 ### Changed
+- The Wine engine download falls back to mirrors when GitHub is slow or
+  unreachable, and Macs set to mainland China try the mirrors first. Every
+  download is still checked against the engine's published hash, whichever
+  server sent it. A single download attempt also no longer stops after 10
+  minutes, which cut off slow connections part way ([#441]).
 - Permission prompts are now translated. macOS asks for camera,
   microphone, Terminal, folder and volume access in your language
   instead of always in English ([#429]).
@@ -23,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guided Troubleshooting no longer offers to install DXVK with
   winetricks. Whisky manages DXVK itself through the bottle's graphics
   backend setting ([#435]).
+- Stopping a bottle now also stops Wine programs whose wineserver had
+  already exited. Whisky couldn't see or stop them before, and some kept
+  a CPU core busy until logout; Whisky also cleans them up at launch
+  ([#440]).
 
 ## [3.10.4] - 2026-11-26 (App)
 
@@ -1742,6 +1751,8 @@ up to date.
 [#429]: https://github.com/frankea/Whisky/issues/429
 [#434]: https://github.com/frankea/Whisky/issues/434
 [#435]: https://github.com/frankea/Whisky/issues/435
+[#440]: https://github.com/frankea/Whisky/issues/440
+[#441]: https://github.com/frankea/Whisky/issues/441
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

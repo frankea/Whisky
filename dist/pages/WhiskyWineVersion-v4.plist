@@ -8,6 +8,11 @@
 	<string>1.10.3</string>
 	<key>gptkCapable</key>
 	<true/>
+	<key>mirrors</key>
+	<array>
+		<string>https://gh-proxy.com/{url}</string>
+		<string>https://ghfast.top/{url}</string>
+	</array>
 	<key>sha256</key>
 	<string>c0255fda329db7feaf5e6bf1bca4a80236a2f12cd8a48f470517c4162114c372</string>
 	<key>version</key>

@@ -93,8 +93,11 @@ public enum ResumableDownloadError: LocalizedError, Equatable {
 /// Sidecar record persisted next to a partial download so a later attempt, or
 /// a fresh app launch, can resume it safely.
 struct ResumeState: Codable, Equatable {
-    /// The absolute source URL. A partial is only ever resumed for the same
-    /// URL; a different runtime release downloads to a clean slate.
+    /// The download's resume identity: the absolute source URL, or what the
+    /// caller named instead (such as the expected digest). A partial is only
+    /// ever resumed for the same identity; a different runtime release
+    /// downloads to a clean slate. The key keeps its old name so partials left
+    /// by earlier versions still resume.
     var urlString: String
 
     /// The server's validator for the entity the partial belongs to (a strong

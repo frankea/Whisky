@@ -77,6 +77,12 @@ public struct WhiskyWineVersion: Codable {
     /// `ntdll.so` and `wineserver` and look for `WINEMSYNC` and `WINEESYNC`.
     public var msyncCapable: Bool?
 
+    /// Mirrors to download the archive from when GitHub Releases is slow or
+    /// unreachable, as templates for ``EngineDownloadSources/expand(template:githubURL:tag:)``.
+    /// Only the version feed sets this. Mirrors are used only alongside a
+    /// valid ``sha256``, which the archive must match whichever source served it.
+    public var mirrors: [String]?
+
     /// Whether the Enhanced Sync setting changes how this runtime's Wine
     /// synchronizes threads, rather than only how D3DMetal behaves.
     ///
@@ -98,6 +104,7 @@ public struct WhiskyWineVersion: Codable {
         case sha256
         case gptkCapable
         case msyncCapable
+        case mirrors
     }
 
     public init(
@@ -106,7 +113,8 @@ public struct WhiskyWineVersion: Codable {
         dxmtVersion: String? = nil,
         sha256: String? = nil,
         gptkCapable: Bool? = nil,
-        msyncCapable: Bool? = nil
+        msyncCapable: Bool? = nil,
+        mirrors: [String]? = nil
     ) {
         self.version = version
         self.dxvkVersion = Self.normalized(dxvkVersion)
@@ -114,6 +122,7 @@ public struct WhiskyWineVersion: Codable {
         self.sha256 = Self.normalizedDigest(sha256)
         self.gptkCapable = gptkCapable
         self.msyncCapable = msyncCapable
+        self.mirrors = mirrors
     }
 
     public init(from decoder: Decoder) throws {
@@ -128,6 +137,9 @@ public struct WhiskyWineVersion: Codable {
         sha256 = try Self.normalizedDigest(container.decodeIfPresent(String.self, forKey: .sha256))
         gptkCapable = try container.decodeIfPresent(Bool.self, forKey: .gptkCapable)
         msyncCapable = try container.decodeIfPresent(Bool.self, forKey: .msyncCapable)
+        // Lenient: a malformed mirror list must not stop the feed from decoding,
+        // or a publishing slip would break every install instead of only the mirrors.
+        mirrors = (try? container.decodeIfPresent([String].self, forKey: .mirrors)) ?? nil
     }
 
     /// Collapses an empty string to `nil` so "absent" and "blank" map to the
@@ -167,6 +179,7 @@ public struct WhiskyWineVersion: Codable {
         try container.encodeIfPresent(sha256, forKey: .sha256)
         try container.encodeIfPresent(gptkCapable, forKey: .gptkCapable)
         try container.encodeIfPresent(msyncCapable, forKey: .msyncCapable)
+        try container.encodeIfPresent(mirrors, forKey: .mirrors)
     }
 
     private enum VersionKeys: String, CodingKey {

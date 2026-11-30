@@ -77,8 +77,9 @@ events: `runtime_install_started`, `runtime_install_succeeded`,
 `runtime_incomplete` / `network_blocked`), `first_bottle_created`, and
 `first_program_launch_attempted`. `runtime_install_started` fires once per setup
 pass; `runtime_install_succeeded` / `runtime_install_failed` are per install
-attempt (so retries are counted); the two `first_…` events fire at most once per
-install.
+attempt (so retries are counted), and both carry a coarse `source` property when
+the engine archive's origin is known (`github` / `mirror` / `cached`, never a URL
+or host); the two `first_…` events fire at most once per install.
 
 Events carry a random per-install anonymous ID and never include personal data,
 file names, paths, or raw error text. Every event Whisky can send is the list

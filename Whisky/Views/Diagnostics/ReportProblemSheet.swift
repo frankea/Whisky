@@ -347,7 +347,7 @@ extension ReportProblemSheet {
         if selectedProgram?.url == initial.program?.url, let url = initial.logFileURL {
             return url
         }
-        return DiagnosticExporter.reportLogFileURL(for: selectedProgram)
+        return DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
     }
 
     func rebuildReport() async {

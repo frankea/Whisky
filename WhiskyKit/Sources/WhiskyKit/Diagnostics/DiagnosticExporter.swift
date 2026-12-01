@@ -43,13 +43,18 @@ public struct ExportOptions: Sendable {
     /// (`~/Library/Logs/DiagnosticReports/Whisky*.ips`) when it is recent.
     public var includeAppCrashReport: Bool
 
+    /// The crash report to include, when the caller already showed the
+    /// reporter which one. `nil` takes the newest recent one at export time.
+    public var appCrashReportURL: URL?
+
     public init(
         includeSensitiveDetails: Bool = false,
         includeRemediationHistory: Bool = true,
         includeFullLog: Bool = true,
         tailLineCount: Int = 500,
         redactedNames: [String] = [],
-        includeAppCrashReport: Bool = false
+        includeAppCrashReport: Bool = false,
+        appCrashReportURL: URL? = nil
     ) {
         self.includeSensitiveDetails = includeSensitiveDetails
         self.includeRemediationHistory = includeRemediationHistory
@@ -57,6 +62,7 @@ public struct ExportOptions: Sendable {
         self.tailLineCount = tailLineCount
         self.redactedNames = redactedNames
         self.includeAppCrashReport = includeAppCrashReport
+        self.appCrashReportURL = appCrashReportURL
     }
 }
 
@@ -218,7 +224,7 @@ public enum DiagnosticExporter {
         }
         if let diagnosis {
             markdown += generateDiagnosisSummarySection(diagnosis: diagnosis)
-            markdown += generateMatchedPatternsSection(diagnosis: diagnosis)
+            markdown += generateMatchedPatternsSection(diagnosis: diagnosis, options: options)
             markdown += generateSuggestedRemediationsSection(diagnosis: diagnosis)
         }
         markdown += generateRemediationHistorySection(timeline: timeline, options: options)
@@ -283,7 +289,7 @@ public enum DiagnosticExporter {
     }
 
     @MainActor
-    private static func generateMatchedPatternsSection(diagnosis: CrashDiagnosis) -> String {
+    private static func generateMatchedPatternsSection(diagnosis: CrashDiagnosis, options: ExportOptions) -> String {
         guard !diagnosis.matches.isEmpty else { return "" }
         var section = "### Matched Patterns\n\n"
         for diagMatch in diagnosis.matches.prefix(5) {
@@ -291,7 +297,10 @@ public enum DiagnosticExporter {
             section += "- **\(diagMatch.pattern.id)** [\(diagMatch.pattern.category.exportName)]"
             section += " (\(conf) confidence)\n"
             if !diagMatch.captures.isEmpty {
-                section += "  - Captures: \(diagMatch.captures.joined(separator: ", "))\n"
+                // Captures are log text (a DLL's full path, say), so they get the log's redaction.
+                let captures = diagMatch.captures.joined(separator: ", ")
+                let shown = options.includeSensitiveDetails ? captures : Redactor.redactLogText(captures)
+                section += "  - Captures: \(shown)\n"
             }
         }
         section += "\n"
@@ -480,16 +489,7 @@ extension DiagnosticExporter {
             )
 
             if let diagnosis = context.diagnosis {
-                let crashEncoder = JSONEncoder()
-                crashEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-                crashEncoder.dateEncodingStrategy = .iso8601
-                let crashData = try crashEncoder.encode(CrashDiagnosisCodableWrapper(diagnosis))
-                let crashJSON = String(data: crashData, encoding: .utf8) ?? ""
-                try scrub(crashJSON, options: context.options).write(
-                    to: contentDir.appendingPathComponent("crash.json"),
-                    atomically: true,
-                    encoding: .utf8
-                )
+                try writeCrashJSON(diagnosis, contentDir: contentDir, options: context.options)
             }
 
             let optionalFiles: [(String, String?)] = [
@@ -526,6 +526,29 @@ extension DiagnosticExporter {
         } catch {
             // Best effort
         }
+    }
+
+    /// Writes `crash.json`. Captures are redacted before encoding: JSON
+    /// escapes the slashes in a path, which the path redaction would no
+    /// longer recognise afterwards.
+    fileprivate static func writeCrashJSON(
+        _ diagnosis: CrashDiagnosis,
+        contentDir: URL,
+        options: ExportOptions
+    ) throws {
+        let crashEncoder = JSONEncoder()
+        crashEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        crashEncoder.dateEncodingStrategy = .iso8601
+        let redactCapture: (String) -> String = options.includeSensitiveDetails ? { $0 } : {
+            scrub(Redactor.redactLogText($0), options: options)
+        }
+        let crashData = try crashEncoder.encode(CrashDiagnosisCodableWrapper(diagnosis, capture: redactCapture))
+        let crashJSON = String(data: crashData, encoding: .utf8) ?? ""
+        try scrub(crashJSON, options: options).write(
+            to: contentDir.appendingPathComponent("crash.json"),
+            atomically: true,
+            encoding: .utf8
+        )
     }
 
     /// The timeline as it goes into an export: before and after values pass
@@ -746,7 +769,10 @@ struct CrashDiagnosisCodableWrapper: Codable {
         let captures: [String]
     }
 
-    init(_ diagnosis: CrashDiagnosis) {
+    /// - Parameters:
+    ///   - diagnosis: The diagnosis to encode.
+    ///   - capture: Applied to each capture, which is text out of the log.
+    init(_ diagnosis: CrashDiagnosis, capture: (String) -> String = { $0 }) {
         self.primaryCategory = diagnosis.primaryCategory?.rawValue
         self.primaryConfidence = diagnosis.primaryConfidence?.rawValue
         self.headline = diagnosis.headline
@@ -763,7 +789,7 @@ struct CrashDiagnosisCodableWrapper: Codable {
                 confidence: diagMatch.pattern.confidence,
                 severity: diagMatch.pattern.severity.rawValue,
                 lineIndex: diagMatch.lineIndex,
-                captures: diagMatch.captures
+                captures: diagMatch.captures.map(capture)
             )
         }
     }

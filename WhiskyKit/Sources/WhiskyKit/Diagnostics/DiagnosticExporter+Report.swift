@@ -65,7 +65,7 @@ extension DiagnosticExporter {
 
     /// Copies Whisky's newest recent crash report into the archive, redacted.
     static func writeAppCrashReport(contentDir: URL, options: ExportOptions) {
-        guard let report = newestAppCrashReport(in: diagnosticReportsFolder),
+        guard let report = options.appCrashReportURL ?? newestAppCrashReport(in: diagnosticReportsFolder),
               let text = try? String(contentsOf: report, encoding: .utf8)
         else { return }
         let shown = options.includeSensitiveDetails ? text : scrub(Redactor.redactLogText(text), options: options)
@@ -104,20 +104,52 @@ extension DiagnosticExporter {
     }
 
     /// The log a report should quote: the program's last run for a report
-    /// about a program, or the newest log Whisky wrote when none is picked.
+    /// about a program, the bottle's newest log for a report about a bottle,
+    /// or the newest log Whisky wrote when neither is picked.
     ///
     /// A program's recorded log is used only while it is still a `.log` file
     /// in Whisky's logs folder. The path comes from the program's settings
     /// file, which travels with the bottle, so a bottle from somewhere else
     /// must not be able to point a report at any other file.
     @MainActor
-    public static func reportLogFileURL(for program: Program?) -> URL? {
+    public static func reportLogFileURL(for program: Program?, in bottle: Bottle? = nil) -> URL? {
         if let program {
             // No fallback to the newest log here: it may come from another
             // program or bottle, whose names "leave names out" would not cover.
             return program.settings.lastLogFileURL.flatMap { isWhiskyLog($0, in: Wine.logsFolder) ? $0 : nil }
         }
+        if let bottle {
+            return newestLog(in: Wine.logsFolder, forBottleAt: bottle.url)
+        }
         return newestLog(in: Wine.logsFolder)
+    }
+
+    /// The newest `.log` in `folder` whose header says it ran in the bottle
+    /// at `bottleURL`, so a report about one bottle never quotes another's.
+    static func newestLog(in folder: URL, forBottleAt bottleURL: URL) -> URL? {
+        let marker = "Bottle URL: \(bottleURL.path)\n"
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .contentModificationDateKey, .creationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles]
+        )
+        else { return nil }
+        let logs = urls
+            .filter { $0.pathExtension.lowercased() == "log" }
+            .map { url -> (URL, Date) in
+                let values = try? url.resourceValues(forKeys: keys)
+                return (url, values?.contentModificationDate ?? values?.creationDate ?? .distantPast)
+            }
+            .sorted { $0.1 > $1.1 }
+        for (url, _) in logs {
+            guard let handle = try? FileHandle(forReadingFrom: url) else { continue }
+            defer { try? handle.close() }
+            if let data = try? handle.read(upToCount: 4 * 1_024),
+               String(bytes: data, encoding: .utf8)?.contains(marker) == true
+               || String(bytes: data, encoding: .isoLatin1)?.contains(marker) == true {
+                return url
+            }
+        }
+        return nil
     }
 
     /// Whether `url` is a regular `.log` file directly inside `folder`, once

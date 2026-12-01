@@ -80,7 +80,9 @@ extension ReportProblemSheet {
             options: ExportOptions(
                 includeFullLog: includeLog,
                 redactedNames: report.redactedNames,
-                includeAppCrashReport: includeCrashReport
+                includeAppCrashReport: includeCrashReport,
+                // The report the sheet listed, not a newer one found at export time.
+                appCrashReportURL: includeCrashReport ? recentCrashReport : nil
             )
         )
     }

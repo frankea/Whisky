@@ -227,9 +227,11 @@ final class DiagnosticReportExportTests: XCTestCase {
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "gone.log"), in: logs))
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "../secret.log"), in: logs))
     }
+}
 
-    // MARK: - Names in other forms
+// MARK: - Names in other forms
 
+extension DiagnosticReportExportTests {
     func testNamesAreScrubbedInTheirJSONEscapedFormToo() {
         let name = #"Game "Deluxe" \ Edition"#
         let json = DiagnosticExporter.dictionaryToJSON(["name": name])
@@ -271,5 +273,49 @@ final class DiagnosticReportExportTests: XCTestCase {
         let result = await task.result
         XCTAssertThrowsError(try result.get())
         XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)))
+    }
+
+    func testABottlesNewestLogIsTheNewestThatRanInIt() throws {
+        let mine = URL(fileURLWithPath: "/tmp/Bottles/Mine")
+        let other = URL(fileURLWithPath: "/tmp/Bottles/Other")
+        func log(_ name: String, bottle: URL, age: TimeInterval) throws -> URL {
+            let url = root.appending(path: name)
+            try "Whisky Version: 3.10.4\nBottle Name: x\nBottle URL: \(bottle.path)\n\nbody".write(
+                to: url, atomically: true, encoding: .utf8
+            )
+            try FileManager.default.setAttributes(
+                [.modificationDate: Date().addingTimeInterval(-age)], ofItemAtPath: url.path(percentEncoded: false)
+            )
+            return url
+        }
+        _ = try log("old-mine.log", bottle: mine, age: 600)
+        let newestMine = try log("new-mine.log", bottle: mine, age: 60)
+        _ = try log("newest-other.log", bottle: other, age: 1)
+
+        XCTAssertEqual(
+            DiagnosticExporter.newestLog(in: root, forBottleAt: mine)?.lastPathComponent,
+            newestMine.lastPathComponent
+        )
+        XCTAssertNil(DiagnosticExporter.newestLog(in: root, forBottleAt: URL(fileURLWithPath: "/tmp/Bottles/None")))
+    }
+
+    func testCapturesInCrashJSONAndTheReportAreRedacted() throws {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
+        let pattern = CrashPattern(
+            id: "dll-load-failure", category: .dependenciesLoading, severity: .error, confidence: 0.9,
+            substringPrefilter: nil, regex: "x", tags: [], captureGroups: nil, remediationActionIds: nil
+        )
+        let capture = home + "Games/Secret/x.dll"
+        let diagnosis = CrashDiagnosis(
+            matches: [DiagnosisMatch(pattern: pattern, lineIndex: 0, lineText: capture, captures: [capture])],
+            categoryCounts: [.dependenciesLoading: 1],
+            primaryCategory: .dependenciesLoading,
+            primaryConfidence: .high,
+            headline: nil,
+            exitCode: 1,
+            applicableRemediationIds: []
+        )
+        let wrapper = CrashDiagnosisCodableWrapper(diagnosis) { Redactor.redactLogText($0) }
+        XCTAssertFalse(wrapper.topMatches.first?.captures.first?.contains(home) ?? true)
     }
 }

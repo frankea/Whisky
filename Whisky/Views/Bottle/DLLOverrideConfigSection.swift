@@ -67,19 +67,19 @@ struct DLLOverrideConfigSection: View {
             managed.append(ManagedOverride(entry: entry, source: backendSource, label: backend.displayName))
         }
 
-        // Launcher managed entries (when launcher requires DXVK and autoEnableDXVK is on)
-        if bottle.settings.launcherCompatibilityMode,
-           bottle.settings.autoEnableDXVK,
-           let launcher = bottle.settings.detectedLauncher,
-           launcher.requiresDXVK {
-            for entry in DLLOverrideResolver.dxvkPreset(builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal)
-                where !managed.contains(where: { $0.entry.dllName == entry.dllName }) {
-                managed.append(ManagedOverride(
-                    entry: entry,
-                    source: .launcher(launcher.displayName),
-                    label: String(localized: "config.dllOverrides.source.launcher")
-                ))
-            }
+        // Launcher managed entries: the ones the launch itself adds, so none
+        // are listed with the GPTK payload, where it adds none (#408)
+        var builder = EnvironmentBuilder()
+        let launcherEntries = bottle.settings.populateLauncherManagedLayer(
+            builder: &builder, builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal
+        )
+        for (entry, source) in launcherEntries
+            where !managed.contains(where: { $0.entry.dllName == entry.dllName }) {
+            managed.append(ManagedOverride(
+                entry: entry,
+                source: source,
+                label: String(localized: "config.dllOverrides.source.launcher")
+            ))
         }
 
         return managed

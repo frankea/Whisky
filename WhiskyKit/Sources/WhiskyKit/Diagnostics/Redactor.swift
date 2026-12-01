@@ -289,10 +289,13 @@ public enum Redactor {
         //    value runs to whitespace or a quote.
         (
             "\\b([\\w.-]*" + sensitiveWord + ")([\"']?\\s*(?::=|[:=])\\s*)"
-                // A quoted value up to its closing quote, escapes and line breaks
-                // included (a quoted private key spans lines); a quote that
-                // never closes takes the rest of the line instead.
-                + "(\"(?:[^\"\\\\]|\\\\[\\s\\S])*\"|'(?:[^'\\\\]|\\\\[\\s\\S])*'|[\"'][^\\n]*|[^\\s\"'&]+)",
+                // In order: a quoted PEM block, which spans lines; a quoted value
+                // up to its closing quote on the same line, escapes included; a
+                // quote that never closes, to the end of its line; a bare value.
+                // Only the PEM branch crosses lines, so an unclosed quote can't
+                // swallow the key of a later assignment.
+                + "([\"']-----BEGIN [A-Z ]+-----[\\s\\S]*?-----END [A-Z ]+-----[\"']"
+                + "|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[\"'][^\\n]*|[^\\s\"'&]+)",
             "$1$2<redacted>"
         ),
         // 2. --name value / -name value

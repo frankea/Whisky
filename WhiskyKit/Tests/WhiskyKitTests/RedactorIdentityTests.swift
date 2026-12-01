@@ -146,4 +146,12 @@ final class RedactorIdentityTests: XCTestCase {
         XCTAssertFalse(redacted.contains("END KEY"), redacted)
         XCTAssertTrue(redacted.contains("\"next\": 1"), redacted)
     }
+
+    func testAnUnclosedQuoteDoesNotHideALaterSecretFromRedaction() {
+        let text = "password: \"abc\nline two\ntoken: \"later-secret\""
+        let redacted = Redactor.redactLogText(text)
+        XCTAssertFalse(redacted.contains("abc"), redacted)
+        XCTAssertFalse(redacted.contains("later-secret"), redacted)
+        XCTAssertTrue(redacted.contains("line two"), redacted)
+    }
 }

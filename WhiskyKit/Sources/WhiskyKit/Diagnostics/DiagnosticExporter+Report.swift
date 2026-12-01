@@ -76,6 +76,12 @@ extension DiagnosticExporter {
         )
     }
 
+    /// Whisky's own crash report from the last week, if there is one, so the
+    /// report sheet can offer to include it.
+    public static func recentAppCrashReport() -> URL? {
+        newestAppCrashReport(in: diagnosticReportsFolder)
+    }
+
     /// The newest `Whisky*.ips` crash report in `folder`, if it was written
     /// within `maxAge` of `now`.
     ///
@@ -98,7 +104,8 @@ extension DiagnosticExporter {
     }
 
     /// The log a report should quote: the program's last run when it has
-    /// one, otherwise the newest log Whisky wrote.
+    /// one, otherwise the newest log Whisky wrote (also when the program's
+    /// recorded log is gone or fails the check below).
     ///
     /// A program's recorded log is used only while it is still a `.log` file
     /// in Whisky's logs folder. The path comes from the program's settings
@@ -106,8 +113,8 @@ extension DiagnosticExporter {
     /// must not be able to point a report at any other file.
     @MainActor
     public static func reportLogFileURL(for program: Program?) -> URL? {
-        if let program {
-            return program.settings.lastLogFileURL.flatMap { isWhiskyLog($0, in: Wine.logsFolder) ? $0 : nil }
+        if let recorded = program?.settings.lastLogFileURL, isWhiskyLog(recorded, in: Wine.logsFolder) {
+            return recorded
         }
         return newestLog(in: Wine.logsFolder)
     }

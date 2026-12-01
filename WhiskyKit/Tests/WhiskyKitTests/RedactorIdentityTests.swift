@@ -105,4 +105,18 @@ final class RedactorIdentityTests: XCTestCase {
         let redacted = Redactor.redactEnvironment(["HOSTNAME": name])
         XCTAssertEqual(redacted["HOSTNAME"], "<redacted>")
     }
+
+    // MARK: - Quoted credential keys
+
+    func testJSONStyleCredentialsAreRedacted() {
+        let json = #"{"authToken":"abc123secret", "password" : "two words", 'apiKey': 'k-9'}"#
+        let redacted = Redactor.redactLogText(json)
+        XCTAssertFalse(redacted.contains("abc123secret"), redacted)
+        XCTAssertFalse(redacted.contains("two words"), redacted)
+        XCTAssertFalse(redacted.contains("k-9"), redacted)
+        XCTAssertTrue(redacted.contains(#""authToken":<redacted>"#), redacted)
+        // Unquoted assignments still read as before.
+        XCTAssertEqual(Redactor.redactLogText("token=abc123"), "token=<redacted>")
+        XCTAssertEqual(Redactor.redactLogText("password: hunter2 rest"), "password: <redacted> rest")
+    }
 }

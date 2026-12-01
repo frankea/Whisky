@@ -250,7 +250,7 @@ public enum Redactor {
     /// `<redacted>`, leaving the key or flag in place so the line still reads.
     ///
     /// Shapes covered, in order:
-    /// 1. `name=value` and `name: value` where the name ends in a sensitive
+    /// 1. `name=value`, `name: value` and JSON's `"name": "value"` where the name ends in a sensitive
     ///    word (token, secret, password, passwd, pwd, pass, auth, credential,
     ///    api key, access key, private key, key)
     /// 2. `--name value` and `-name value` flags with the same names
@@ -277,8 +277,12 @@ public enum Redactor {
 
     /// Regex and replacement template pairs, applied in order.
     private static let secretPatterns: [(String, String)] = [
-        // 1. name=value, name: value, name := value; the value runs to whitespace or a quote.
-        ("\\b([\\w.-]*" + sensitiveWord + ")(\\s*(?::=|[:=])\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\"'&]+)", "$1$2<redacted>"),
+        // 1. name=value, name: value, name := value, and JSON's "name": value; the
+        //    value runs to whitespace or a quote.
+        (
+            "\\b([\\w.-]*" + sensitiveWord + ")([\"']?\\s*(?::=|[:=])\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\"'&]+)",
+            "$1$2<redacted>"
+        ),
         // 2. --name value / -name value
         ("(?<![\\w-])(--?[\\w-]*" + sensitiveWord + ")(\\s+)([^\\s\"'-][^\\s\"']*)", "$1$2<redacted>"),
         // 3. HTTP authorization credentials

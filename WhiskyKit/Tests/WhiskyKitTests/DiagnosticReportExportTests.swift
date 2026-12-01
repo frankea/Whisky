@@ -227,4 +227,30 @@ final class DiagnosticReportExportTests: XCTestCase {
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "gone.log"), in: logs))
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "../secret.log"), in: logs))
     }
+
+    // MARK: - Names in other forms
+
+    func testNamesAreScrubbedInTheirJSONEscapedFormToo() {
+        let name = #"Game "Deluxe" \ Edition"#
+        let json = DiagnosticExporter.dictionaryToJSON(["name": name])
+        let scrubbed = DiagnosticExporter.scrub(json, options: ExportOptions(redactedNames: [name]))
+        XCTAssertFalse(scrubbed.contains("Deluxe"), scrubbed)
+    }
+
+    func testRemediationHistoryLosesRedactedNames() {
+        var timeline = RemediationTimeline()
+        timeline.record(RemediationTimelineEntry(
+            timestamp: Date(timeIntervalSince1970: 1_700_000_000),
+            actionId: "set-locale",
+            actionTitle: "Set Locale",
+            beforeValue: "Secret Game default",
+            afterValue: "Secret Game ja_JP"
+        ))
+        let exported = DiagnosticExporter.exportedTimeline(
+            timeline, options: ExportOptions(redactedNames: ["Secret Game"])
+        )
+        let entry = exported.entries.first
+        XCTAssertEqual(entry?.beforeValue, "<redacted> default")
+        XCTAssertEqual(entry?.afterValue, "<redacted> ja_JP")
+    }
 }

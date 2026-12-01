@@ -234,7 +234,9 @@ public enum DiagnosticExporter {
     /// `program-settings.json`) are kept on purpose.
     static func scrub(_ text: String, options: ExportOptions) -> String {
         guard !options.includeSensitiveDetails else { return text }
-        return Redactor.redact(names: options.redactedNames, in: Redactor.redactIdentity(text))
+        // JSON files carry a name with quotes or backslashes escaped, so match that form too.
+        let names = options.redactedNames + options.redactedNames.map(jsonEscaped)
+        return Redactor.redact(names: names, in: Redactor.redactIdentity(text))
     }
 
     @MainActor
@@ -524,8 +526,8 @@ extension DiagnosticExporter {
     }
 
     /// The timeline as it goes into an export: before and after values pass
-    /// through ``Redactor`` like the logs do, unless sensitive details were
-    /// asked for. Values are recorded redacted already; this keeps an export
+    /// through ``Redactor`` like the logs do, and lose the names the options
+    /// leave out, unless sensitive details were asked for. Values are recorded redacted already; this keeps an export
     /// safe whatever a future remediation records.
     static func exportedTimeline(_ timeline: RemediationTimeline, options: ExportOptions) -> RemediationTimeline {
         guard !options.includeSensitiveDetails else { return timeline }
@@ -535,8 +537,8 @@ extension DiagnosticExporter {
                 timestamp: entry.timestamp,
                 actionId: entry.actionId,
                 actionTitle: entry.actionTitle,
-                beforeValue: entry.beforeValue.map(Redactor.redactLogText),
-                afterValue: entry.afterValue.map(Redactor.redactLogText)
+                beforeValue: entry.beforeValue.map { scrub(Redactor.redactLogText($0), options: options) },
+                afterValue: entry.afterValue.map { scrub(Redactor.redactLogText($0), options: options) }
             ))
         }
         return redacted

@@ -104,7 +104,7 @@ extension ReportProblemSheet {
                 saveFailure = String(localized: "report.error.noDownloads")
                 return
             }
-            let destination = downloads.appending(path: snapshot.archiveName)
+            let destination = Self.unusedURL(for: downloads.appending(path: snapshot.archiveName))
             do {
                 try await snapshot.export(to: destination)
             } catch {
@@ -154,6 +154,23 @@ extension ReportProblemSheet {
                 }
             }
         }
+    }
+
+    /// `url`, or `name-2.zip`, `name-3.zip`… when something is already there,
+    /// so Open on GitHub never replaces a file without asking.
+    static func unusedURL(for url: URL) -> URL {
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: url.path(percentEncoded: false)) else { return url }
+        let folder = url.deletingLastPathComponent()
+        let stem = url.deletingPathExtension().lastPathComponent
+        let ext = url.pathExtension
+        for number in 2 ... 99 {
+            let candidate = folder.appending(path: "\(stem)-\(number).\(ext)")
+            if !fileManager.fileExists(atPath: candidate.path(percentEncoded: false)) {
+                return candidate
+            }
+        }
+        return folder.appending(path: "\(stem)-\(UUID().uuidString).\(ext)")
     }
 
     /// Stops an export in progress, so nothing it would do afterwards

@@ -156,7 +156,7 @@ final class ProblemReportTests: XCTestCase {
         XCTAssertFalse(report.fullText.contains("QA Locale UI"), report.fullText)
         XCTAssertFalse(report.link.previewText.contains("QA Locale UI"))
         XCTAssertEqual(report.redactedNames, ["QA Locale UI"])
-        XCTAssertEqual(ProblemReport.bottleNames(inLog: "Bottle Name: A b\nBottle Name:  \nother"), ["A b"])
+        XCTAssertEqual(ProblemReport.headerNames(inLog: "Bottle Name: A b\nBottle Name:  \nother"), ["A b"])
     }
 
     @MainActor
@@ -219,5 +219,32 @@ final class ProblemReportTests: XCTestCase {
         let header = await ProblemReport.readLogHeader(log)
         XCTAssertTrue(header?.hasPrefix("Bottle Name: First\n") ?? false)
         XCTAssertLessThanOrEqual(header?.utf8.count ?? 0, 8 * 1_024)
+    }
+
+    func testTheArgumentsLineGivesAwayTheProgramAndItsFolders() {
+        let unix = "Arguments: start /unix /Users/x/Bottles/B/drive_c/"
+            + "Program Files (x86)/Secret Studio/Hidden Game.exe -k"
+        XCTAssertEqual(
+            Set(ProblemReport.headerNames(inLog: unix)),
+            ["Hidden Game.exe", "Hidden Game", "Secret Studio"]
+        )
+        let windows = #"Arguments: C:\Games\Quiet\run.bat"#
+        XCTAssertEqual(
+            Set(ProblemReport.programNames(inArguments: String(windows.dropFirst(11)))),
+            ["run.bat", "run", "Games", "Quiet"]
+        )
+    }
+
+    @MainActor
+    func testLeavingNamesOutCoversTheProgramTheQuotedLogRan() {
+        let header = "Bottle Name: B\nBottle URL: /tmp/B\n\n"
+            + "Arguments: start /unix /tmp/B/drive_c/Games/Hidden Game.exe\n"
+        let report = ProblemReport(
+            request: ProblemReportRequest(whatHappened: "It froze", includeNames: false),
+            system: system,
+            logTail: "err: Hidden Game.exe crashed",
+            logHeader: header
+        )
+        XCTAssertFalse(report.fullText.contains("Hidden Game"), report.fullText)
     }
 }

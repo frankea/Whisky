@@ -340,6 +340,8 @@ extension DiagnosticReportExportTests {
     func testLogTextCutInsideACharacterStillDecodes() {
         var data = Data("Bottle Name: Café".utf8)
         data.removeLast() // half of the é
-        XCTAssertEqual(DiagnosticExporter.decodeLogText(data), "Bottle Name: Caf")
+        XCTAssertEqual(DiagnosticExporter.decodeLogText(data, mayBeCut: true), "Bottle Name: Caf")
+        // A short read keeps every byte, so a Latin-1 log's last letter survives.
+        XCTAssertEqual(DiagnosticExporter.decodeLogText(Data([0x43, 0x61, 0x66, 0xE9]), mayBeCut: false), "Café")
     }
 }

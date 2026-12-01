@@ -152,17 +152,21 @@ extension DiagnosticExporter {
     static func logRan(_ log: URL, inBottleAt bottleURL: URL) -> Bool {
         guard let handle = try? FileHandle(forReadingFrom: log) else { return false }
         defer { try? handle.close() }
-        guard let data = try? handle.read(upToCount: 4 * 1_024), let header = decodeLogText(data) else {
+        let limit = 4 * 1_024
+        guard let data = try? handle.read(upToCount: limit),
+              let header = decodeLogText(data, mayBeCut: data.count == limit)
+        else {
             return false
         }
         return header.contains("Bottle URL: \(bottleURL.path)\n")
     }
 
-    /// Text read from the start of a log. A read that stops inside a
-    /// multi-byte character loses that character (up to three trailing
-    /// bytes) rather than failing; Latin-1 is for logs that aren't UTF-8.
-    static func decodeLogText(_ data: Data) -> String? {
-        for cut in 0 ... min(3, data.count) {
+    /// Text read from the start of a log. When the read filled its buffer
+    /// (`mayBeCut`), a character it stopped inside is dropped (up to three
+    /// trailing bytes) rather than failing; Latin-1 is for logs that aren't
+    /// UTF-8, and keeps every byte of a short read.
+    static func decodeLogText(_ data: Data, mayBeCut: Bool) -> String? {
+        for cut in 0 ... (mayBeCut ? min(3, data.count) : 0) {
             if let text = String(bytes: data.dropLast(cut), encoding: .utf8) {
                 return text
             }

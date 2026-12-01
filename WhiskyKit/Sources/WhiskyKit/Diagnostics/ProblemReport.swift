@@ -93,7 +93,7 @@ public struct ProblemReport: Equatable, Sendable {
         // The quoted log can come from another bottle (the newest log when no
         // program is picked), so its header's bottle name is left out too.
         let names = Self.names(bottle: request.bottle, program: request.program)
-            + Self.bottleNames(inLog: logHeader ?? "") + Self.bottleNames(inLog: logTail ?? "")
+            + Self.headerNames(inLog: logHeader ?? "") + Self.headerNames(inLog: logTail ?? "")
         let hidden = request.includeNames ? [] : Array(Set(names)).sorted()
         let clean: (String) -> String = {
             Redactor.redact(names: hidden, in: Redactor.redactLogText($0), minimumLength: 1)
@@ -143,13 +143,46 @@ public struct ProblemReport: Equatable, Sendable {
         return names
     }
 
-    /// The bottle names a Whisky log names in its `Bottle Name:` header lines.
-    static func bottleNames(inLog log: String) -> [String] {
-        log.split(whereSeparator: \.isNewline).compactMap { line in
-            guard line.hasPrefix("Bottle Name: ") else { return nil }
-            let name = line.dropFirst("Bottle Name: ".count).trimmingCharacters(in: .whitespaces)
-            return name.isEmpty ? nil : name
+    /// The names a Whisky log's header gives away: the bottle from its
+    /// `Bottle Name:` lines, and from its `Arguments:` lines the program that
+    /// ran and the folders it sits in under `drive_c`.
+    ///
+    /// The quoted log need not belong to the picked program (with none
+    /// picked it is the newest log), so these go on the left-out list too.
+    static func headerNames(inLog log: String) -> [String] {
+        var names: [String] = []
+        for line in log.split(whereSeparator: \.isNewline) {
+            if line.hasPrefix("Bottle Name: ") {
+                names.append(line.dropFirst("Bottle Name: ".count).trimmingCharacters(in: .whitespaces))
+            } else if line.hasPrefix("Arguments: ") {
+                names += programNames(inArguments: String(line.dropFirst("Arguments: ".count)))
+            }
         }
+        return names.filter { !$0.isEmpty }
+    }
+
+    /// Windows folders every bottle has, which identify nothing.
+    static let sharedFolderNames: Set<String> = [
+        "program files", "program files (x86)", "programdata", "users", "public", "windows",
+        "system32", "syswow64", "appdata", "local", "roaming", "documents", "desktop"
+    ]
+
+    /// The executable an argument line runs, with and without its extension,
+    /// and the folders above it inside the bottle, minus ``sharedFolderNames``.
+    static func programNames(inArguments arguments: String) -> [String] {
+        let pattern = #"(?:drive_c[\\/]+|\b[a-z]:[\\/]+)(.+?\.(?:exe|bat|cmd|com|msi|lnk))\b"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return [] }
+        var names: [String] = []
+        let range = NSRange(arguments.startIndex..., in: arguments)
+        for match in regex.matches(in: arguments, range: range) {
+            guard let found = Range(match.range(at: 1), in: arguments) else { continue }
+            let components = arguments[found].split(whereSeparator: { $0 == "/" || $0 == "\\" }).map(String.init)
+            guard let executable = components.last else { continue }
+            names.append(executable)
+            names.append((executable as NSString).deletingPathExtension)
+            names += components.dropLast().filter { !sharedFolderNames.contains($0.lowercased()) }
+        }
+        return names
     }
 
     /// The title: the prefix, then the first line of what happened.
@@ -236,8 +269,9 @@ public struct ProblemReport: Equatable, Sendable {
         return await Task.detached(priority: .userInitiated) {
             guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
             defer { try? handle.close() }
-            guard let data = try? handle.read(upToCount: 8 * 1_024) else { return nil }
-            return DiagnosticExporter.decodeLogText(data)
+            let limit = 8 * 1_024
+            guard let data = try? handle.read(upToCount: limit) else { return nil }
+            return DiagnosticExporter.decodeLogText(data, mayBeCut: data.count == limit)
         }.value
     }
 

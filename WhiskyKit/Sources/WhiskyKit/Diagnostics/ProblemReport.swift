@@ -237,15 +237,7 @@ public struct ProblemReport: Equatable, Sendable {
             guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
             defer { try? handle.close() }
             guard let data = try? handle.read(upToCount: 8 * 1_024) else { return nil }
-            // The cut can land inside a character: drop up to three trailing
-            // bytes of it before reading UTF-8. Latin-1 is for logs that aren't
-            // UTF-8 at all.
-            for cut in 0 ... min(3, data.count) {
-                if let text = String(bytes: data.dropLast(cut), encoding: .utf8) {
-                    return text
-                }
-            }
-            return String(bytes: data, encoding: .isoLatin1)
+            return DiagnosticExporter.decodeLogText(data)
         }.value
     }
 

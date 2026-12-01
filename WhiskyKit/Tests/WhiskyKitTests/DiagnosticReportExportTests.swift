@@ -299,13 +299,14 @@ extension DiagnosticReportExportTests {
         XCTAssertNil(DiagnosticExporter.newestLog(in: root, forBottleAt: URL(fileURLWithPath: "/tmp/Bottles/None")))
     }
 
-    func testCapturesInCrashJSONAndTheReportAreRedacted() throws {
+    @MainActor
+    func testCapturesInCrashJSONAndTheReportAreRedacted() async throws {
         let home = FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
         let pattern = CrashPattern(
             id: "dll-load-failure", category: .dependenciesLoading, severity: .error, confidence: 0.9,
             substringPrefilter: nil, regex: "x", tags: [], captureGroups: nil, remediationActionIds: nil
         )
-        let capture = home + "Games/Secret/x.dll"
+        let capture = home + "Games/Secret/MSVCR100.dll"
         let diagnosis = CrashDiagnosis(
             matches: [DiagnosisMatch(pattern: pattern, lineIndex: 0, lineText: capture, captures: [capture])],
             categoryCounts: [.dependenciesLoading: 1],
@@ -315,7 +316,30 @@ extension DiagnosticReportExportTests {
             exitCode: 1,
             applicableRemediationIds: []
         )
-        let wrapper = CrashDiagnosisCodableWrapper(diagnosis) { Redactor.redactLogText($0) }
-        XCTAssertFalse(wrapper.topMatches.first?.captures.first?.contains(home) ?? true)
+        let destination = root.appending(path: "Report.zip")
+        try await DiagnosticExporter.exportZIP(
+            diagnosis: diagnosis, bottle: nil, program: nil, logFileURL: nil, timeline: nil, to: destination
+        )
+        let folder = try unpack(destination)
+        for name in ["crash.json", "report.md"] {
+            let text = try String(contentsOf: folder.appending(path: name), encoding: .utf8)
+            XCTAssertFalse(text.contains(home), name)
+            XCTAssertFalse(text.contains(home.replacingOccurrences(of: "/", with: "\\/")), name)
+            XCTAssertTrue(text.contains("MSVCR100.dll"), name)
+        }
+    }
+
+    func testAProgramsRecordedLogMustBeFromItsOwnBottle() throws {
+        let log = root.appending(path: "run.log")
+        try "Bottle Name: A\nBottle URL: /tmp/Bottles/A\n\nbody".write(to: log, atomically: true, encoding: .utf8)
+        XCTAssertTrue(DiagnosticExporter.logRan(log, inBottleAt: URL(fileURLWithPath: "/tmp/Bottles/A")))
+        XCTAssertFalse(DiagnosticExporter.logRan(log, inBottleAt: URL(fileURLWithPath: "/tmp/Bottles/B")))
+        XCTAssertFalse(DiagnosticExporter.logRan(root.appending(path: "gone.log"), inBottleAt: root))
+    }
+
+    func testLogTextCutInsideACharacterStillDecodes() {
+        var data = Data("Bottle Name: Café".utf8)
+        data.removeLast() // half of the é
+        XCTAssertEqual(DiagnosticExporter.decodeLogText(data), "Bottle Name: Caf")
     }
 }

@@ -108,15 +108,20 @@ extension DiagnosticExporter {
     /// or the newest log Whisky wrote when neither is picked.
     ///
     /// A program's recorded log is used only while it is still a `.log` file
-    /// in Whisky's logs folder. The path comes from the program's settings
-    /// file, which travels with the bottle, so a bottle from somewhere else
-    /// must not be able to point a report at any other file.
+    /// in Whisky's logs folder whose header says it ran in the program's
+    /// bottle. The path comes from the program's settings file, which travels
+    /// with the bottle, so a bottle from somewhere else must not be able to
+    /// point a report at any other file, another bottle's log included.
     @MainActor
     public static func reportLogFileURL(for program: Program?, in bottle: Bottle? = nil) -> URL? {
         if let program {
             // No fallback to the newest log here: it may come from another
             // program or bottle, whose names "leave names out" would not cover.
-            return program.settings.lastLogFileURL.flatMap { isWhiskyLog($0, in: Wine.logsFolder) ? $0 : nil }
+            guard let recorded = program.settings.lastLogFileURL,
+                  isWhiskyLog(recorded, in: Wine.logsFolder),
+                  logRan(recorded, inBottleAt: program.bottle.url)
+            else { return nil }
+            return recorded
         }
         if let bottle {
             return newestLog(in: Wine.logsFolder, forBottleAt: bottle.url)
@@ -127,7 +132,6 @@ extension DiagnosticExporter {
     /// The newest `.log` in `folder` whose header says it ran in the bottle
     /// at `bottleURL`, so a report about one bottle never quotes another's.
     static func newestLog(in folder: URL, forBottleAt bottleURL: URL) -> URL? {
-        let marker = "Bottle URL: \(bottleURL.path)\n"
         let keys: Set<URLResourceKey> = [.isRegularFileKey, .contentModificationDateKey, .creationDateKey]
         guard let urls = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles]
@@ -140,16 +144,30 @@ extension DiagnosticExporter {
                 return (url, values?.contentModificationDate ?? values?.creationDate ?? .distantPast)
             }
             .sorted { $0.1 > $1.1 }
-        for (url, _) in logs {
-            guard let handle = try? FileHandle(forReadingFrom: url) else { continue }
-            defer { try? handle.close() }
-            if let data = try? handle.read(upToCount: 4 * 1_024),
-               String(bytes: data, encoding: .utf8)?.contains(marker) == true
-               || String(bytes: data, encoding: .isoLatin1)?.contains(marker) == true {
-                return url
+        return logs.first { logRan($0.0, inBottleAt: bottleURL) }?.0
+    }
+
+    /// Whether the log's header names the bottle at `bottleURL`, from the
+    /// `Bottle URL:` line every Whisky log starts with.
+    static func logRan(_ log: URL, inBottleAt bottleURL: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: log) else { return false }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: 4 * 1_024), let header = decodeLogText(data) else {
+            return false
+        }
+        return header.contains("Bottle URL: \(bottleURL.path)\n")
+    }
+
+    /// Text read from the start of a log. A read that stops inside a
+    /// multi-byte character loses that character (up to three trailing
+    /// bytes) rather than failing; Latin-1 is for logs that aren't UTF-8.
+    static func decodeLogText(_ data: Data) -> String? {
+        for cut in 0 ... min(3, data.count) {
+            if let text = String(bytes: data.dropLast(cut), encoding: .utf8) {
+                return text
             }
         }
-        return nil
+        return String(bytes: data, encoding: .isoLatin1)
     }
 
     /// Whether `url` is a regular `.log` file directly inside `folder`, once

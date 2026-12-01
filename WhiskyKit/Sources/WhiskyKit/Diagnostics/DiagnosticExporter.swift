@@ -146,7 +146,13 @@ public enum DiagnosticExporter {
         // Staged in the destination's folder so the swap stays on one volume.
         let staged = destination.deletingLastPathComponent()
             .appending(path: ".\(destination.lastPathComponent).\(UUID().uuidString).partial")
-        try fileManager.copyItem(at: archive, to: staged)
+        do {
+            try fileManager.copyItem(at: archive, to: staged)
+        } catch {
+            // A copy that fails part way can leave a partial file behind.
+            try? fileManager.removeItem(at: staged)
+            throw error
+        }
         do {
             if fileManager.fileExists(atPath: destination.path(percentEncoded: false)) {
                 _ = try fileManager.replaceItemAt(destination, withItemAt: staged)

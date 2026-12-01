@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import SystemConfiguration
 
 /// Composable redaction pipeline for privacy-safe diagnostic exports.
 ///
@@ -36,6 +37,9 @@ import Foundation
 ///   `Bearer`/`Basic` credentials, URL user info, sensitive query parameters,
 ///   and JWTs. Best effort by nature; a secret with no recognizable shape
 ///   passes through, which is why the export UI says so.
+/// - The Mac's computer name, local host name and the user's full name are
+///   replaced by ``redactIdentity(_:)``, in any of the forms macOS derives
+///   from them (`Adam's MacBook Pro`, `Adams-MacBook-Pro.local`).
 public enum Redactor {
     /// Substrings that identify sensitive environment variable keys.
     ///
@@ -111,7 +115,7 @@ public enum Redactor {
             if !includeSensitive, isSensitiveKey(key) {
                 continue
             }
-            result[key] = redactHomePaths(value)
+            result[key] = redactIdentity(redactHomePaths(value))
         }
         return result
     }
@@ -122,7 +126,124 @@ public enum Redactor {
     /// - Parameter text: The text to redact.
     /// - Returns: The text with home paths and recognizable secrets replaced.
     public static func redactLogText(_ text: String) -> String {
-        redactSecrets(redactHomePaths(text))
+        redactIdentity(redactSecrets(redactHomePaths(text)))
+    }
+
+    // MARK: - Machine and user names
+
+    /// Names shorter than this are left alone, so a one- or two-letter name
+    /// can't turn every matching word in a log into `<redacted>`.
+    static let minimumIdentityLength = 3
+
+    /// The names that identify this Mac and its user, in every form
+    /// ``identityVariants(of:)`` derives, longest first. Read once: none of
+    /// them changes while the app runs often enough to matter, and the
+    /// lookups are not free.
+    static let machineIdentities: [String] = identityVariants(of: currentIdentityNames())
+
+    /// Replaces the Mac's computer name, host name and the user's full name
+    /// with `<redacted>`.
+    ///
+    /// These turn up in Wine logs (`Adams-MacBook-Pro.local`), in crash
+    /// reports, and in paths outside the home folder. Matching ignores case
+    /// and needs the name to stand on its own, so a name that is part of a
+    /// longer word is not touched.
+    ///
+    /// - Parameter text: The text to redact.
+    /// - Returns: The text with this Mac's identifying names replaced.
+    public static func redactIdentity(_ text: String) -> String {
+        redact(names: machineIdentities, in: text)
+    }
+
+    /// Replaces each of `names` that stands on its own in `text` with
+    /// `<redacted>`, longest first, ignoring case. Names shorter than
+    /// ``minimumIdentityLength`` are skipped.
+    ///
+    /// - Parameters:
+    ///   - names: The exact strings to remove, such as a bottle name.
+    ///   - text: The text to redact.
+    ///   - placeholder: What replaces each match.
+    /// - Returns: The redacted text.
+    public static func redact(names: [String], in text: String, placeholder: String = "<redacted>") -> String {
+        let candidates = Set(names.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+            .filter { $0.count >= minimumIdentityLength }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+        guard !candidates.isEmpty, !text.isEmpty else { return text }
+        var result = text
+        let template = NSRegularExpression.escapedTemplate(for: placeholder)
+        for name in candidates {
+            // Letters or digits on either side mean the name is part of a longer word.
+            let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: name)
+                + "(?![\\p{L}\\p{N}])"
+            result = result.replacingOccurrences(
+                of: pattern, with: template, options: [.regularExpression, .caseInsensitive]
+            )
+        }
+        return result
+    }
+
+    /// Every form macOS and Wine write a name in.
+    ///
+    /// For `Adam’s MacBook Pro` that is the name with either apostrophe, the
+    /// local host name macOS derives from it (`Adams-MacBook-Pro`), and that
+    /// with `.local`. A host name given with `.local` also yields the bare
+    /// name. Names shorter than ``minimumIdentityLength`` are dropped.
+    ///
+    /// - Parameter names: The computer name, host names and full name.
+    /// - Returns: The distinct variants, longest first.
+    static func identityVariants(of names: [String]) -> [String] {
+        var variants = Set<String>()
+        for raw in names {
+            let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard name.count >= minimumIdentityLength else { continue }
+            var forms: Set<String> = [name]
+            forms.insert(name.replacingOccurrences(of: "\u{2019}", with: "'"))
+            forms.insert(name.replacingOccurrences(of: "'", with: "\u{2019}"))
+            // The local host name macOS derives: apostrophes dropped, runs of
+            // anything else that isn't a letter or digit become one dash.
+            let dashed = name
+                .replacingOccurrences(of: "['\u{2019}]", with: "", options: .regularExpression)
+                .replacingOccurrences(of: "[^\\p{L}\\p{N}.]+", with: "-", options: .regularExpression)
+                .trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            forms.insert(dashed)
+            for form in forms {
+                let bare = form.lowercased().hasSuffix(".local") ? String(form.dropLast(".local".count)) : form
+                variants.insert(bare)
+                variants.insert(bare + ".local")
+            }
+        }
+        return variants
+            .filter { $0.count >= minimumIdentityLength && !genericHostNames.contains($0.lowercased()) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+    }
+
+    /// Host names that say nothing about the Mac. A Mac with no name set
+    /// reports `localhost`, and redacting that would mangle every log line
+    /// about a local connection.
+    static let genericHostNames: Set<String> = ["localhost", "localhost.local", "localdomain"]
+
+    /// The computer name, local host name, BSD host name and the user's full
+    /// name, as this Mac reports them.
+    ///
+    /// `gethostname(3)` stands in for `ProcessInfo.hostName`, which can
+    /// stall on a DNS lookup; on a Mac they name the same host.
+    static func currentIdentityNames() -> [String] {
+        var names: [String] = []
+        if let computerName = SCDynamicStoreCopyComputerName(nil, nil) as String? {
+            names.append(computerName)
+        }
+        if let localHostName = SCDynamicStoreCopyLocalHostName(nil) as String? {
+            names.append(localHostName)
+        }
+        var buffer = [CChar](repeating: 0, count: Int(MAXHOSTNAMELEN) + 1)
+        if gethostname(&buffer, buffer.count - 1) == 0 {
+            let bytes = buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+            if let hostName = String(bytes: bytes, encoding: .utf8) {
+                names.append(hostName)
+            }
+        }
+        names.append(NSFullUserName())
+        return names
     }
 
     /// Replaces the value of anything that looks like a credential with

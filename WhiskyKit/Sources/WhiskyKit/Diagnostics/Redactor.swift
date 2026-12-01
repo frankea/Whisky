@@ -266,6 +266,8 @@ public enum Redactor {
     /// 4. `scheme://user:pass@host` user info
     /// 5. `?name=value` query parameters with the same names, plus `sig`
     /// 6. JWTs (three base64url segments starting with `eyJ`)
+    /// 7. PEM private key blocks (`-----BEGIN … PRIVATE KEY-----` to the
+    ///    matching END line), on their own, applied first
     ///
     /// Prose is deliberately not matched: "auth failed" has no separator, so
     /// it stays. A key whose name merely contains a sensitive word
@@ -285,6 +287,8 @@ public enum Redactor {
 
     /// Regex and replacement template pairs, applied in order.
     private static let secretPatterns: [(String, String)] = [
+        // 0. Private key blocks wherever they appear, whatever surrounds them.
+        ("-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\\s\\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----", "<redacted>"),
         // 1. name=value, name: value, name := value, and JSON's "name": value; the
         //    value runs to whitespace or a quote.
         (
@@ -294,7 +298,7 @@ public enum Redactor {
                 // quote that never closes, to the end of its line; a bare value.
                 // Only the PEM branch crosses lines, so an unclosed quote can't
                 // swallow the key of a later assignment.
-                + "([\"']-----BEGIN [A-Z ]+-----[\\s\\S]*?-----END [A-Z ]+-----[\"']"
+                + "([\"']\\s*-----BEGIN [A-Z0-9 ]+-----[\\s\\S]*?-----END [A-Z0-9 ]+-----\\s*[\"']"
                 + "|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[\"'][^\\n]*|[^\\s\"'&]+)",
             "$1$2<redacted>"
         ),

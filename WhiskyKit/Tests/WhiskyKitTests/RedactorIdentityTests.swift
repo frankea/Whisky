@@ -154,4 +154,17 @@ final class RedactorIdentityTests: XCTestCase {
         XCTAssertFalse(redacted.contains("later-secret"), redacted)
         XCTAssertTrue(redacted.contains("line two"), redacted)
     }
+
+    func testPrivateKeyBlocksAreRedactedWhereverTheyAppear() {
+        let loose = "loaded key:\n-----BEGIN RSA PRIVATE KEY-----\nMIIEloose\n-----END RSA PRIVATE KEY-----\ndone"
+        let redacted = Redactor.redactLogText(loose)
+        XCTAssertFalse(redacted.contains("MIIEloose"), redacted)
+        XCTAssertTrue(redacted.hasSuffix("\ndone"), redacted)
+
+        // A quoted block with line breaks around it, under a sensitive key.
+        let spaced = "{\"private_key\": \"\n-----BEGIN EC KEY-----\nMIIBcert\n-----END EC KEY-----\n\", \"n\": 1}"
+        let redactedCert = Redactor.redactLogText(spaced)
+        XCTAssertFalse(redactedCert.contains("MIIBcert"), redactedCert)
+        XCTAssertTrue(redactedCert.contains("\"n\": 1"), redactedCert)
+    }
 }

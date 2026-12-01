@@ -95,7 +95,7 @@ body:
     id: wine-version
     attributes:
       label: Wine runtime version
-      description: Filled in by **Help → Report a Problem…**. By hand, it is the Installed version in **Settings → Beta Engine**.
+      description: Filled in by **Help → Report a Problem…**. By hand, it is the **Installed Engine** line in **Settings → Beta Engine**.
       placeholder: "e.g., 4.8.3"
     validations:
       required: false

@@ -32,16 +32,23 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
     func previewText(containing expected: String) -> String {
         // Selectable text can come through as a text view rather than a static
         // text, with its content in the value, so match any element by id.
-        let preview = require(
-            app.descendants(matching: .any).matching(identifier: "report.preview").firstMatch,
-            "link preview"
-        )
-        let shown = NSPredicate { element, _ in
-            guard let element = element as? XCUIElement else { return false }
-            return Self.text(of: element).contains(expected)
-        }
-        XCTAssertTrue(UIWait.until(shown, object: preview), "preview never showed \(expected)")
-        return Self.text(of: preview)
+        let query = app.descendants(matching: .any).matching(identifier: "report.preview")
+        require(query.firstMatch, "link preview")
+        // Polled with a fresh lookup each time: a predicate wait can keep
+        // reading a cached snapshot taken before the report was rebuilt.
+        var text = ""
+        let deadline = Date().addingTimeInterval(10)
+        repeat {
+            // On some macOS versions the long selectable text is split over
+            // several elements that share the identifier.
+            text = query.allElementsBoundByIndex.map(Self.text(of:)).joined(separator: "\n")
+            if text.contains(expected) {
+                return text
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < deadline
+        XCTFail("preview never showed \(expected); it shows: \(text.prefix(200))")
+        return text
     }
 
     /// An element's text, whether it reports it as its label or its value.

@@ -49,14 +49,16 @@ struct ReportExportSnapshot {
             bottle: bottle,
             program: program,
             logFileURL: logFileURL,
-            timeline: remediationTimeline(),
+            timeline: Self.remediationTimeline(for: program),
             options: options,
             additionalFiles: ["issue.md": report.fullText],
             to: destination
         )
     }
 
-    private func remediationTimeline() -> RemediationTimeline? {
+    /// The remediation history an export of `program` carries, or `nil` when
+    /// there is none. The sheet lists `remediation-history.json` from this too.
+    static func remediationTimeline(for program: Program?) -> RemediationTimeline? {
         guard let program else { return nil }
         let url = RemediationTimeline.url(forProgramAt: program.url, inBottleAt: program.bottle.url)
         let timeline = RemediationTimeline.load(from: url)
@@ -73,7 +75,8 @@ extension ReportProblemSheet {
             diagnosis: diagnosis,
             bottle: selectedBottle,
             program: selectedProgram,
-            logFileURL: includeLog ? logFileURL : nil,
+            // The log the preview was built from, not a newer one written since.
+            logFileURL: reportLogURL,
             options: ExportOptions(
                 includeFullLog: includeLog,
                 redactedNames: report.redactedNames,
@@ -129,9 +132,13 @@ extension ReportProblemSheet {
         panel.allowedContentTypes = [.zip]
         panel.nameFieldStringValue = snapshot.archiveName
         panel.canCreateDirectories = true
+        // Busy while the panel is up, so Open on GitHub can't start a second export.
+        isWorking = true
         panel.begin { result in
-            guard result == .OK, let destination = panel.url else { return }
-            isWorking = true
+            guard result == .OK, let destination = panel.url else {
+                isWorking = false
+                return
+            }
             exportTask = Task {
                 defer { isWorking = false }
                 do {

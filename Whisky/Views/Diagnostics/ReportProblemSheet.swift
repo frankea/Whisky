@@ -63,6 +63,8 @@ struct ReportProblemSheet: View {
     /// Whisky's own recent crash report, offered for the ZIP when there is one.
     @State var recentCrashReport: URL?
     @State var includeCrashReport = false
+    /// The log `report` quotes, so the ZIP uses that same file.
+    @State var reportLogURL: URL?
     /// The export Open on GitHub or Save ZIP started, so Cancel can stop it.
     @State var exportTask: Task<Void, Never>?
 
@@ -220,8 +222,11 @@ extension ReportProblemSheet {
         if diagnosis != nil {
             files.append("crash.json")
         }
-        if includeLog, logFileURL != nil {
+        if reportLogURL != nil {
             files += ["wine.log", "wine.tail.log"]
+        }
+        if ReportExportSnapshot.remediationTimeline(for: selectedProgram) != nil {
+            files.append("remediation-history.json")
         }
         if includeCrashReport, let recentCrashReport {
             files.append(recentCrashReport.lastPathComponent)
@@ -245,6 +250,9 @@ extension ReportProblemSheet {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(8)
                     .accessibilityIdentifier("report.preview")
+                    // A new identity per text: selectable text otherwise keeps
+                    // announcing the first version to VoiceOver and UI tests.
+                    .id(report?.link.previewText ?? "")
             }
             .frame(height: 220)
             .background(RoundedRectangle(cornerRadius: 6).fill(Color(.textBackgroundColor)))
@@ -347,7 +355,8 @@ extension ReportProblemSheet {
         try? await Task.sleep(for: .milliseconds(200))
         guard !Task.isCancelled else { return }
         let built = inputs
-        let tail = await ProblemReport.readLogTail(includeLog ? logFileURL : nil)
+        let logURL = includeLog ? logFileURL : nil
+        let tail = await ProblemReport.readLogTail(logURL)
         guard !Task.isCancelled else { return }
         let system = self.system ?? SystemInfo.current()
         self.system = system
@@ -365,6 +374,7 @@ extension ReportProblemSheet {
             system: system,
             logTail: tail
         )
+        reportLogURL = logURL
         reportInputs = built
     }
 }

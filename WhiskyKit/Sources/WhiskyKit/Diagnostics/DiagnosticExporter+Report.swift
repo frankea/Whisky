@@ -99,14 +99,29 @@ extension DiagnosticExporter {
 
     /// The log a report should quote: the program's last run when it has
     /// one, otherwise the newest log Whisky wrote.
+    ///
+    /// A program's recorded log is used only while it is still a `.log` file
+    /// in Whisky's logs folder. The path comes from the program's settings
+    /// file, which travels with the bottle, so a bottle from somewhere else
+    /// must not be able to point a report at any other file.
     @MainActor
     public static func reportLogFileURL(for program: Program?) -> URL? {
-        if let url = program?.settings.lastLogFileURL,
-           FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-            return url
+        if let program {
+            return program.settings.lastLogFileURL.flatMap { isWhiskyLog($0, in: Wine.logsFolder) ? $0 : nil }
         }
-        guard program == nil else { return nil }
         return newestLog(in: Wine.logsFolder)
+    }
+
+    /// Whether `url` is a regular `.log` file directly inside `folder`, once
+    /// symbolic links are resolved.
+    static func isWhiskyLog(_ url: URL, in folder: URL) -> Bool {
+        let resolved = url.resolvingSymlinksInPath()
+        guard resolved.pathExtension.lowercased() == "log",
+              resolved.deletingLastPathComponent().standardizedFileURL.path(percentEncoded: false)
+              == folder.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false),
+              let values = try? resolved.resourceValues(forKeys: [.isRegularFileKey])
+        else { return false }
+        return values.isRegularFile == true
     }
 
     /// The most recently modified regular file in `folder` that `matches`.

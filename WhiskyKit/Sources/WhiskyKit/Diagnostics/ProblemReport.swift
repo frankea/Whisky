@@ -100,8 +100,6 @@ public struct ProblemReport: Equatable, Sendable {
         let diagnosis = request.diagnosis.map { clean(Self.diagnosisSection($0)) }
         let contextSection = request.context.map { clean("**Context:**\n" + $0) }
         let log = logTail.map { clean($0) }.flatMap { $0.isEmpty ? nil : $0 }
-        let backend = request.program?.settings.overrides?.graphicsBackend ?? request.bottle?.settings.graphicsBackend
-        let macOS = MacOSVersion.current
 
         let draft = IssueDraft(
             title: Self.title(whatHappened: description, prefix: request.titlePrefix),
@@ -109,8 +107,6 @@ public struct ProblemReport: Equatable, Sendable {
             steps: steps,
             whiskyVersion: system.appVersionDescription,
             engineVersion: system.engineVersion ?? "",
-            macOSOption: IssueURLBuilder.macOSOption(major: macOS.major, minor: macOS.minor),
-            graphicsBackendOption: backend.map(IssueURLBuilder.graphicsBackendOption),
             marker: IssueURLBuilder.marker(
                 engine: system.engineVersion, patternID: request.diagnosis?.matches.first?.pattern.id
             ),

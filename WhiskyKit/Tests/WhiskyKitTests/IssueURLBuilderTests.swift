@@ -33,8 +33,6 @@ final class IssueURLBuilderTests: XCTestCase {
             steps: steps,
             whiskyVersion: "3.10.4 (52)",
             engineVersion: "4.8.10-beta.1",
-            macOSOption: "Sequoia (macOS 15.5+)",
-            graphicsBackendOption: "DXMT",
             marker: IssueURLBuilder.marker(engine: "4.8.10-beta.1", patternID: "dll-load-failure"),
             systemInfo: "**System**\n- **macOS:** 15.6.0",
             settings: settings,
@@ -61,7 +59,7 @@ final class IssueURLBuilderTests: XCTestCase {
         XCTAssertEqual(queryValue("description", in: link.url), "The game shows a black window.")
         XCTAssertEqual(queryValue("reproduce", in: link.url), "1. Launch it")
         XCTAssertEqual(queryValue("wine-version", in: link.url), "4.8.10-beta.1")
-        XCTAssertEqual(queryValue("mac-version", in: link.url), "Sequoia (macOS 15.5+)")
+        XCTAssertNil(queryValue("mac-version", in: link.url), "GitHub ignores a dropdown prefill")
         XCTAssertEqual(queryValue("logs", in: link.url), "line 1\nline 2")
         let diagnostics = queryValue("diagnostics", in: link.url) ?? ""
         XCTAssertTrue(diagnostics
@@ -162,15 +160,6 @@ final class IssueURLBuilderTests: XCTestCase {
         )
     }
 
-    func testMacOSOptions() {
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 15, minor: 0), "Sequoia (macOS 15.0)")
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 15, minor: 4), "Sequoia (macOS 15.4)")
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 15, minor: 7), "Sequoia (macOS 15.5+)")
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 26, minor: 2), "Tahoe (macOS 26)")
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 27, minor: 0), "macOS 27")
-        XCTAssertEqual(IssueURLBuilder.macOSOption(major: 28, minor: 0), "Other (specify in description)")
-    }
-
     // MARK: - The form itself
 
     /// `.github/ISSUE_TEMPLATE/bug.yml`, found from this file's location.
@@ -181,20 +170,12 @@ final class IssueURLBuilderTests: XCTestCase {
         .deletingLastPathComponent() // repository root
         .appending(path: ".github/ISSUE_TEMPLATE/bug.yml")
 
-    func testEveryFieldAndOptionTheLinkFillsExistsInTheForm() throws {
+    func testEveryFieldTheLinkFillsExistsInTheForm() throws {
         let template = try String(contentsOf: Self.bugTemplateURL, encoding: .utf8)
         for id in IssueURLBuilder.fieldIDs where id != "title" {
             XCTAssertTrue(template.contains("id: \(id)\n"), "bug.yml has no field \(id)")
         }
-        var options = Set<String>()
-        for major in [15, 26, 27, 28] {
-            for minor in 0 ... 7 {
-                options.insert(IssueURLBuilder.macOSOption(major: major, minor: minor))
-            }
-        }
-        options.formUnion(GraphicsBackend.allCases.map(IssueURLBuilder.graphicsBackendOption))
-        for option in options {
-            XCTAssertTrue(template.contains("- \"\(option)\"\n"), "bug.yml has no option \(option)")
-        }
+        let link = IssueURLBuilder.link(for: draft())
+        XCTAssertEqual(Set(link.fields.map(\.id)), Set(IssueURLBuilder.fieldIDs + ["template"]))
     }
 }

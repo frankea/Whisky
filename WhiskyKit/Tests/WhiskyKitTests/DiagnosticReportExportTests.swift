@@ -208,4 +208,23 @@ final class DiagnosticReportExportTests: XCTestCase {
         _ = try touch("notes.txt", age: 1)
         XCTAssertEqual(DiagnosticExporter.newestLog(in: root)?.lastPathComponent, newest.lastPathComponent)
     }
+
+    func testOnlyALogInsideTheLogsFolderCountsAsTheProgramsLog() throws {
+        let logs = root.appending(path: "Logs")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        let good = logs.appending(path: "run.log")
+        try Data("log".utf8).write(to: good)
+        let outside = try touch("secret.log", age: 0)
+        let notALog = logs.appending(path: "notes.txt")
+        try Data("x".utf8).write(to: notALog)
+        let link = logs.appending(path: "link.log")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: outside)
+
+        XCTAssertTrue(DiagnosticExporter.isWhiskyLog(good, in: logs))
+        XCTAssertFalse(DiagnosticExporter.isWhiskyLog(outside, in: logs))
+        XCTAssertFalse(DiagnosticExporter.isWhiskyLog(notALog, in: logs))
+        XCTAssertFalse(DiagnosticExporter.isWhiskyLog(link, in: logs), "a link out of the folder")
+        XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "gone.log"), in: logs))
+        XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "../secret.log"), in: logs))
+    }
 }

@@ -34,10 +34,6 @@ public struct IssueDraft: Equatable, Sendable {
     public var whiskyVersion: String
     /// The engine version for the Wine runtime version field.
     public var engineVersion: String
-    /// The macOS dropdown option to select, matching its text exactly.
-    public var macOSOption: String?
-    /// The graphics backend dropdown option to select, matching its text exactly.
-    public var graphicsBackendOption: String?
     /// The hidden line at the top of the Diagnostics field.
     public var marker: String
     /// System information, the most useful diagnostics section.
@@ -55,8 +51,6 @@ public struct IssueDraft: Equatable, Sendable {
         steps: String,
         whiskyVersion: String,
         engineVersion: String,
-        macOSOption: String? = nil,
-        graphicsBackendOption: String? = nil,
         marker: String,
         systemInfo: String,
         settings: String? = nil,
@@ -68,8 +62,6 @@ public struct IssueDraft: Equatable, Sendable {
         self.steps = steps
         self.whiskyVersion = whiskyVersion
         self.engineVersion = engineVersion
-        self.macOSOption = macOSOption
-        self.graphicsBackendOption = graphicsBackendOption
         self.marker = marker
         self.systemInfo = systemInfo
         self.settings = settings
@@ -106,7 +98,10 @@ public struct IssueLink: Equatable, Sendable {
 
 /// Builds links that open the repository's Bug Report form already filled in.
 ///
-/// GitHub prefills an issue form field when the query string names its `id`.
+/// GitHub prefills an issue form's text fields when the query string names
+/// their `id`. Dropdowns don't take a prefill (neither the option text nor its
+/// index), so the macOS version and graphics backend ride in the
+/// Diagnostics text instead.
 /// A URL over about 8 KB gets an HTTP 414 error page instead of the form, so
 /// the whole link is kept within ``maxURLLength`` bytes. What doesn't fit
 /// goes in priority order: the log excerpt loses its oldest lines first, then
@@ -129,8 +124,7 @@ public enum IssueURLBuilder {
 
     /// The field ids this fills, which must exist in `bug.yml`.
     public static let fieldIDs = [
-        "title", "description", "reproduce", "whisky-version", "wine-version",
-        "mac-version", "graphics-backend", "diagnostics", "logs"
+        "title", "description", "reproduce", "whisky-version", "wine-version", "diagnostics", "logs"
     ]
 
     // MARK: - Building the link
@@ -182,30 +176,6 @@ public enum IssueURLBuilder {
         return cleaned.isEmpty ? "none" : cleaned
     }
 
-    // MARK: - Dropdown options
-
-    /// The `mac-version` option in `bug.yml` for a macOS version.
-    public static func macOSOption(major: Int, minor: Int) -> String {
-        switch (major, minor) {
-        case (15, 0 ... 4): "Sequoia (macOS 15.\(minor))"
-        case (15, _): "Sequoia (macOS 15.5+)"
-        case (26, _): "Tahoe (macOS 26)"
-        case (27, _): "macOS 27"
-        default: "Other (specify in description)"
-        }
-    }
-
-    /// The `graphics-backend` option in `bug.yml` for a backend setting.
-    public static func graphicsBackendOption(_ backend: GraphicsBackend) -> String {
-        switch backend {
-        case .recommended: "Recommended (auto)"
-        case .d3dMetal: "D3DMetal"
-        case .dxmt: "DXMT"
-        case .dxvk: "DXVK"
-        case .wined3d: "WineD3D"
-        }
-    }
-
     // MARK: - Encoding
 
     /// Characters that pass through a query value unencoded: RFC 3986's
@@ -242,8 +212,6 @@ public enum IssueURLBuilder {
         var steps: String?
         let whiskyVersion: String
         let engineVersion: String
-        let macOSOption: String?
-        let graphicsBackendOption: String?
         let marker: String
         var systemInfo: String?
         var settings: String?
@@ -257,8 +225,6 @@ public enum IssueURLBuilder {
             steps = draft.steps
             whiskyVersion = draft.whiskyVersion
             engineVersion = draft.engineVersion
-            macOSOption = draft.macOSOption
-            graphicsBackendOption = draft.graphicsBackendOption
             marker = draft.marker
             systemInfo = draft.systemInfo
             settings = draft.settings
@@ -285,8 +251,6 @@ public enum IssueURLBuilder {
                 ("reproduce", steps),
                 ("whisky-version", whiskyVersion),
                 ("wine-version", engineVersion),
-                ("mac-version", macOSOption),
-                ("graphics-backend", graphicsBackendOption),
                 ("diagnostics", diagnostics),
                 ("logs", logs)
             ]

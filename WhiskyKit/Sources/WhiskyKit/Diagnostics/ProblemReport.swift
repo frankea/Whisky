@@ -86,12 +86,14 @@ public struct ProblemReport: Equatable, Sendable {
     ///   - system: The system the report describes.
     ///   - logTail: The raw end of the log to quote, or `nil` for none. It is
     ///     redacted here.
+    ///   - logHeader: The start of the same log, where Whisky names the bottle
+    ///     it ran in. Only read for names to leave out; never quoted.
     @MainActor
-    public init(request: ProblemReportRequest, system: SystemInfo, logTail: String?) {
+    public init(request: ProblemReportRequest, system: SystemInfo, logTail: String?, logHeader: String? = nil) {
         // The quoted log can come from another bottle (the newest log when no
         // program is picked), so its header's bottle name is left out too.
         let names = Self.names(bottle: request.bottle, program: request.program)
-            + Self.bottleNames(inLog: logTail ?? "")
+            + Self.bottleNames(inLog: logHeader ?? "") + Self.bottleNames(inLog: logTail ?? "")
         let hidden = request.includeNames ? [] : Array(Set(names)).sorted()
         let clean: (String) -> String = {
             Redactor.redact(names: hidden, in: Redactor.redactLogText($0), minimumLength: 1)
@@ -225,6 +227,19 @@ public struct ProblemReport: Equatable, Sendable {
             text += "\n### Wine log (last lines)\n\n```\n\(logTail)\n```\n"
         }
         return text
+    }
+
+    /// The first few kilobytes of a log, where its header names the bottle,
+    /// read off the main thread.
+    public static func readLogHeader(_ url: URL?) async -> String? {
+        guard let url else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+            defer { try? handle.close() }
+            guard let data = try? handle.read(upToCount: 8 * 1_024) else { return nil }
+            // The cut can land inside a character; Latin-1 still reads the header.
+            return String(bytes: data, encoding: .utf8) ?? String(bytes: data, encoding: .isoLatin1)
+        }.value
     }
 
     /// The last ``logLineCount`` lines of a log, read off the main thread.

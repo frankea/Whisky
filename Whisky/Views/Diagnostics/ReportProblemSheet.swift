@@ -357,6 +357,7 @@ extension ReportProblemSheet {
         let built = inputs
         let logURL = includeLog ? logFileURL : nil
         let tail = await ProblemReport.readLogTail(logURL)
+        let header = await ProblemReport.readLogHeader(logURL)
         guard !Task.isCancelled else { return }
         let system = self.system ?? SystemInfo.current()
         self.system = system
@@ -372,7 +373,8 @@ extension ReportProblemSheet {
                 context: initial.context
             ),
             system: system,
-            logTail: tail
+            logTail: tail,
+            logHeader: header
         )
         reportLogURL = logURL
         reportInputs = built

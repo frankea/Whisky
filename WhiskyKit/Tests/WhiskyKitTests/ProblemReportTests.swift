@@ -199,4 +199,25 @@ final class ProblemReportTests: XCTestCase {
         let none = await ProblemReport.readLogTail(nil)
         XCTAssertNil(none)
     }
+
+    @MainActor
+    func testTheLogHeaderNamesTheBottleEvenWhenTheTailDoesNot() {
+        let report = ProblemReport(
+            request: ProblemReportRequest(whatHappened: "It froze", includeNames: false),
+            system: system,
+            logTail: "late line from Long Bottle Name run",
+            logHeader: "Whisky Version: 3.10.4\nBottle Name: Long Bottle Name\n"
+        )
+        XCTAssertEqual(report.redactedNames, ["Long Bottle Name"])
+        XCTAssertFalse(report.fullText.contains("Long Bottle Name"))
+    }
+
+    func testLogHeaderIsReadFromTheStart() async throws {
+        let log = root.appending(path: "long.log")
+        let body = (0 ..< 2_000).map { "line \($0)" }.joined(separator: "\n")
+        try ("Bottle Name: First\n" + body).write(to: log, atomically: true, encoding: .utf8)
+        let header = await ProblemReport.readLogHeader(log)
+        XCTAssertTrue(header?.hasPrefix("Bottle Name: First\n") ?? false)
+        XCTAssertLessThanOrEqual(header?.utf8.count ?? 0, 8 * 1_024)
+    }
 }

@@ -289,7 +289,9 @@ public enum Redactor {
         //    value runs to whitespace or a quote.
         (
             "\\b([\\w.-]*" + sensitiveWord + ")([\"']?\\s*(?::=|[:=])\\s*)"
-                + "(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|[^\\s\"'&]+)",
+                // A quoted value up to its closing quote, escapes included; a
+                // quote that never closes takes the rest of the line instead.
+                + "(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|[\"'][^\\n]*|[^\\s\"'&]+)",
             "$1$2<redacted>"
         ),
         // 2. --name value / -name value

@@ -131,4 +131,11 @@ final class RedactorIdentityTests: XCTestCase {
         XCTAssertEqual(Redactor.redact(names: ["HR"], in: "HR bottle"), "HR bottle")
         XCTAssertEqual(Redactor.redact(names: ["HR"], in: "HR bottle", minimumLength: 1), "<redacted> bottle")
     }
+
+    func testAnUnclosedQuotedCredentialIsRedactedToTheEndOfTheLine() {
+        let text = "password: \"abc\\\" tail\nnext line"
+        let redacted = Redactor.redactLogText(text)
+        XCTAssertFalse(redacted.contains("tail"), redacted)
+        XCTAssertTrue(redacted.hasSuffix("\nnext line"), redacted)
+    }
 }

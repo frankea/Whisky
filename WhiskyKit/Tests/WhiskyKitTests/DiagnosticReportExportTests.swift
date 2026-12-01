@@ -1,0 +1,211 @@
+//
+//  DiagnosticReportExportTests.swift
+//  WhiskyKit
+//
+//  This file is part of Whisky.
+//
+//  Whisky is free software: you can redistribute it and/or modify it under the terms
+//  of the GNU General Public License as published by the Free Software Foundation,
+//  either version 3 of the License, or (at your option) any later version.
+//
+//  Whisky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+//  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+//  See the GNU General Public License for more details.
+//
+//  You should have received a copy of the GNU General Public License along with Whisky.
+//  If not, see https://www.gnu.org/licenses/.
+//
+
+@testable import WhiskyKit
+import XCTest
+
+/// Exports that have no crash diagnosis, and the files Report a Problem adds.
+final class DiagnosticReportExportTests: XCTestCase {
+    private var root = URL(filePath: "/dev/null")
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        root = FileManager.default.temporaryDirectory.appending(path: "ReportExportTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        try? FileManager.default.removeItem(at: root)
+        try super.tearDownWithError()
+    }
+
+    /// Unpacks `zip` into `root/unpacked` and returns that folder.
+    private func unpack(_ zip: URL) throws -> URL {
+        let out = root.appending(path: "unpacked")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+        process.arguments = ["-x", "-k", zip.path(percentEncoded: false), out.path(percentEncoded: false)]
+        try process.run()
+        process.waitUntilExit()
+        XCTAssertEqual(process.terminationStatus, 0)
+        return out
+    }
+
+    private func files(in folder: URL) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)).sorted()
+    }
+
+    private func touch(_ name: String, age: TimeInterval) throws -> URL {
+        let url = root.appending(path: name)
+        try Data("report for \(name)".utf8).write(to: url)
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date().addingTimeInterval(-age)], ofItemAtPath: url.path(percentEncoded: false)
+        )
+        return url
+    }
+
+    // MARK: - Markdown
+
+    @MainActor
+    func testMarkdownWithoutACrashHasSystemInfoAndNoDiagnosis() {
+        let markdown = DiagnosticExporter.generateReportMarkdown(
+            diagnosis: nil, bottle: nil, program: nil, options: ExportOptions()
+        )
+        XCTAssertTrue(markdown.contains("## Whisky Diagnostic Report"))
+        XCTAssertTrue(markdown.contains("### System Info"))
+        XCTAssertTrue(markdown.contains("- **Memory:**"))
+        XCTAssertFalse(markdown.contains("### Diagnosis Summary"))
+        XCTAssertFalse(markdown.contains("### Bottle Config"))
+    }
+
+    @MainActor
+    func testRedactedNamesLeaveTheMarkdown() throws {
+        let bottleURL = root.appending(path: "Bottle")
+        try FileManager.default.createDirectory(at: bottleURL, withIntermediateDirectories: true)
+        let bottle = Bottle(bottleUrl: bottleURL)
+        bottle.settings.name = "Private Bottle"
+        let markdown = DiagnosticExporter.generateReportMarkdown(
+            diagnosis: nil, bottle: bottle, program: nil, options: ExportOptions(redactedNames: ["Private Bottle"])
+        )
+        XCTAssertTrue(markdown.contains("### Bottle Config"))
+        XCTAssertFalse(markdown.contains("Private Bottle"))
+    }
+
+    // MARK: - ZIP
+
+    @MainActor
+    func testZIPWithoutACrashOrBottleHoldsTheReportSystemInfoAndLog() async throws {
+        let log = root.appending(path: "newest.log")
+        try "line one\nline two".write(to: log, atomically: true, encoding: .utf8)
+        let destination = root.appending(path: "Report.zip")
+
+        try await DiagnosticExporter.exportZIP(
+            diagnosis: nil,
+            bottle: nil,
+            program: nil,
+            logFileURL: log,
+            timeline: nil,
+            additionalFiles: ["issue.md": "### Description\n\nIt broke"],
+            to: destination
+        )
+
+        let folder = try unpack(destination)
+        XCTAssertEqual(
+            try files(in: folder),
+            ["issue.md", "report.md", "system.json", "wine.log", "wine.tail.log"]
+        )
+        XCTAssertEqual(
+            try String(contentsOf: folder.appending(path: "issue.md"), encoding: .utf8),
+            "### Description\n\nIt broke"
+        )
+    }
+
+    @MainActor
+    func testZIPForAProgramLeavesRedactedNamesOutOfEveryFile() async throws {
+        let bottleURL = root.appending(path: "Bottle")
+        let programURL = bottleURL.appending(path: "drive_c/Secret Game/Secret Game.exe")
+        try FileManager.default.createDirectory(
+            at: programURL.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        try Data("exe".utf8).write(to: programURL)
+        let bottle = Bottle(bottleUrl: bottleURL)
+        bottle.settings.name = "Hidden Bottle"
+        let program = Program(url: programURL, bottle: bottle)
+        let log = root.appending(path: "run.log")
+        try "Z:\\Hidden Bottle\\drive_c\\Secret Game\\Secret Game.exe crashed".write(
+            to: log, atomically: true, encoding: .utf8
+        )
+        let options = ExportOptions(redactedNames: ["Hidden Bottle", "Secret Game.exe", "Secret Game"])
+        let destination = root.appending(path: "Report.zip")
+
+        try await DiagnosticExporter.exportZIP(
+            diagnosis: nil, bottle: bottle, program: program, logFileURL: log, timeline: nil,
+            options: options, additionalFiles: ["issue.md": "Secret Game fails in Hidden Bottle"], to: destination
+        )
+
+        let folder = try unpack(destination)
+        let names = try files(in: folder)
+        XCTAssertTrue(names.contains("bottle-settings.json"))
+        XCTAssertTrue(names.contains("program-settings.json"))
+        XCTAssertFalse(names.contains("crash.json"))
+        for name in names {
+            let text = try String(contentsOf: folder.appending(path: name), encoding: .utf8)
+            XCTAssertFalse(text.contains("Hidden Bottle"), name)
+            XCTAssertFalse(text.contains("Secret Game"), name)
+        }
+    }
+
+    // MARK: - Naming
+
+    func testArchiveNames() {
+        let date = Date(timeIntervalSince1970: 0)
+        let stamp = DiagnosticExporter.formatDateForFilename(date)
+        XCTAssertEqual(
+            DiagnosticExporter.suggestedArchiveName(
+                bottleName: "My Bottle", programName: "Game.exe", options: ExportOptions(), date: date
+            ),
+            "Whisky-Diagnostics-My-Bottle-Game-exe-\(stamp).zip"
+        )
+        XCTAssertEqual(
+            DiagnosticExporter.suggestedArchiveName(
+                bottleName: "My Bottle", programName: "Game.exe",
+                options: ExportOptions(redactedNames: ["My Bottle", "Game.exe"]), date: date
+            ),
+            "Whisky-Diagnostics-\(stamp).zip"
+        )
+        XCTAssertEqual(
+            DiagnosticExporter.suggestedArchiveName(
+                bottleName: nil, programName: nil, options: ExportOptions(), date: date
+            ),
+            "Whisky-Report-\(stamp).zip"
+        )
+    }
+
+    func testExtraFileNamesStayInTheArchiveFolder() {
+        XCTAssertEqual(DiagnosticExporter.sanitizedFileName("../../etc/passwd"), "passwd")
+        XCTAssertEqual(DiagnosticExporter.sanitizedFileName(".."), "extra.txt")
+        XCTAssertEqual(DiagnosticExporter.sanitizedFileName("a:b.md"), "a-b.md")
+    }
+
+    // MARK: - Finding files
+
+    func testNewestRecentWhiskyCrashReportIsPicked() throws {
+        _ = try touch("Whisky-2026-11-20.ips", age: 2 * 86_400)
+        let newest = try touch("Whisky-2026-11-29.ips", age: 3_600)
+        _ = try touch("wine64-preloader-2026-11-30.ips", age: 60)
+        _ = try touch("Whisky-notes.txt", age: 10)
+
+        XCTAssertEqual(
+            DiagnosticExporter.newestAppCrashReport(in: root)?.lastPathComponent,
+            newest.lastPathComponent
+        )
+    }
+
+    func testCrashReportOlderThanAWeekIsIgnored() throws {
+        _ = try touch("Whisky-old.ips", age: 8 * 86_400)
+        XCTAssertNil(DiagnosticExporter.newestAppCrashReport(in: root))
+        XCTAssertNil(DiagnosticExporter.newestAppCrashReport(in: root.appending(path: "missing")))
+    }
+
+    func testNewestLogIsPicked() throws {
+        _ = try touch("2026-11-29.log", age: 600)
+        let newest = try touch("2026-11-30.log", age: 5)
+        _ = try touch("notes.txt", age: 1)
+        XCTAssertEqual(DiagnosticExporter.newestLog(in: root)?.lastPathComponent, newest.lastPathComponent)
+    }
+}

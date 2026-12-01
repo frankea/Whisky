@@ -77,31 +77,35 @@ public enum StabilityDiagnostics {
 
         """
 
-        let version = MacOSVersion.current
-        info += "macOS Version: \(version.description)\n"
+        let system = SystemInfo.current(bundle: config.bundle)
+        info += "macOS Version: \(system.macOSVersion)\n"
 
-        // Use sysctl-based hardware detection rather than the compile-time
-        // `#if arch(arm64)` macro: a universal binary running its x86_64
-        // slice through Rosetta would otherwise misreport the host as Intel.
-        if HostArchitecture.isAppleSilicon {
-            info += "Architecture: Apple Silicon (arm64)\n"
+        // SystemInfo reads sysctl rather than the compile-time `#if arch(arm64)`
+        // macro: a universal binary running its x86_64 slice through Rosetta
+        // would otherwise misreport the host as Intel.
+        info += "Architecture: \(system.architectureDescription)\n"
+        if system.isAppleSilicon {
             info += "Rosetta 2: \(Rosetta2.isRosettaInstalled ? "✅ Installed" : "❌ Not Installed")\n"
-        } else {
-            info += "Architecture: Intel (x86_64)\n"
+        }
+        info += "Mac: \(system.macDescription)\n"
+        if let gpu = system.gpu, gpu != system.chip {
+            info += "GPU: \(gpu)\n"
         }
 
-        let appVersion = config.bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let buildNumber = config.bundle.infoDictionary?["CFBundleVersion"] as? String ?? ""
-        if !appVersion.isEmpty {
-            info += "Whisky Version: \(appVersion)\(buildNumber.isEmpty ? "" : " (\(buildNumber))")\n"
+        if !system.appVersion.isEmpty {
+            info += "Whisky Version: \(system.appVersionDescription)\n"
         }
 
-        if let whiskyWineVersion = WhiskyWineInstaller.whiskyWineVersion() {
-            let whiskyWineVersionString =
-                "\(whiskyWineVersion.major).\(whiskyWineVersion.minor).\(whiskyWineVersion.patch)"
-            info += "WhiskyWine Version: \(whiskyWineVersionString)\n"
+        if system.engineVersion != nil {
+            info += "WhiskyWine Version: \(system.engineDescription)\n"
         } else {
             info += "WhiskyWine Version: Not installed / unknown\n"
+        }
+        if let dxvk = system.dxvkVersion {
+            info += "DXVK Version: \(dxvk)\n"
+        }
+        if let dxmt = system.dxmtVersion {
+            info += "DXMT Version: \(dxmt)\n"
         }
 
         info += "\n"

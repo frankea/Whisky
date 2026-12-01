@@ -670,14 +670,31 @@ public struct BottleSettings: Codable, Equatable {
     /// the standalone launcher's processes no launch writes an entry for.
     /// `Launcher.exe` itself draws on Wine's own Direct3D through its own
     /// entry (#382), and a bottle with Steam never gets the Rockstar profile,
-    /// so its games stay off this. When on, detecting it
-    /// switches the bottle to DXVK, and every launch in the bottle deploys
-    /// DXVK and (in launcher compatibility mode) gets its DLL overrides,
-    /// whatever ``graphicsBackend`` says.
+    /// so its games stay off this. When on and the GPTK payload is not
+    /// deployed, detecting it switches the bottle to DXVK, and every launch in
+    /// the bottle deploys DXVK and (in launcher compatibility mode) gets its
+    /// DLL overrides, whatever ``graphicsBackend`` says. With the payload it
+    /// does nothing (``launcherForcesDXVK(builtinD3D12IsD3DMetal:)``).
     /// Every launcher already resolves to DXVK under `.recommended`.
     public var autoEnableDXVK: Bool {
         get { launcherConfig.autoEnableDXVK }
         set { launcherConfig.autoEnableDXVK = newValue }
+    }
+
+    /// Whether the bottle's launcher puts every program in the bottle on
+    /// DXVK: ``autoEnableDXVK`` is on, the detected launcher requires DXVK
+    /// (Rockstar's), and the GPTK payload is not deployed.
+    ///
+    /// With the payload, the Rockstar Games Launcher can only draw on Wine's
+    /// own `d3d11` in `system32`, which Whisky puts there only while the
+    /// bottle's own programs don't load DXVK from it (#382). Bottle-wide DXVK
+    /// kept the launcher from drawing at all in a bottle without Steam (#408),
+    /// and `Launcher.exe` and `SocialClubHelper.exe` get the Direct3D they
+    /// need through entries of their own either way.
+    ///
+    /// - Parameter builtinD3D12IsD3DMetal: Whether the GPTK payload is deployed.
+    public func launcherForcesDXVK(builtinD3D12IsD3DMetal: Bool) -> Bool {
+        autoEnableDXVK && detectedLauncher?.requiresDXVK == true && !builtinD3D12IsD3DMetal
     }
 
     /// Whether the Rockstar Games Launcher may draw on Wine's own Direct3D
@@ -1134,7 +1151,7 @@ public struct BottleSettings: Codable, Equatable {
             }
 
             // Auto-enable DXVK DLL overrides if launcher requires it
-            if autoEnableDXVK, launcher.requiresDXVK {
+            if launcherForcesDXVK(builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal) {
                 for entry in DLLOverrideResolver.dxvkPreset(builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal) {
                     launcherDLLOverrides.append((entry: entry, source: .launcher(launcher.displayName)))
                 }

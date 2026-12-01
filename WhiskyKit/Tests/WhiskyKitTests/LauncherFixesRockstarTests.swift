@@ -109,7 +109,8 @@ final class LauncherFixesRockstarTests: LauncherFixesTestCase {
         let bottle = makeBottle()
         bottle.settings.launcherCompatibilityMode = true
 
-        XCTAssertTrue(LauncherFixes.detectAndApply(from: rockstarExe, for: bottle))
+        // Without the payload the profile still switches the bottle to DXVK.
+        XCTAssertTrue(LauncherFixes.detectAndApply(from: rockstarExe, for: bottle, recommendedBackend: .dxmt))
 
         XCTAssertEqual(bottle.settings.detectedLauncher, .rockstar)
         XCTAssertTrue(bottle.settings.dxvk)

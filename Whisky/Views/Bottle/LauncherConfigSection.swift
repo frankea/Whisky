@@ -103,14 +103,16 @@ extension LauncherConfigSection {
 
         Divider()
 
-        // Rockstar is the only launcher that requires DXVK; every launcher
-        // already resolves to DXVK under the Recommended backend
+        // Rockstar is the only launcher that requires DXVK, and only without the
+        // GPTK payload (#408); every launcher already resolves to DXVK under the
+        // Recommended backend
         Toggle("Use DXVK for Rockstar Games Launcher", isOn: $bottle.settings.autoEnableDXVK)
             .help("""
-            Rockstar Games Launcher shows no window without DXVK. When it is this bottle's \
-            launcher, the bottle switches to DXVK on detection and every program in it runs \
-            with DXVK, whatever Graphics Backend is set to. Other launchers already run on DXVK \
-            under the Recommended backend.
+            Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games \
+            Launcher switches to DXVK on detection, and every program in it runs with DXVK, \
+            whatever Graphics Backend is set to. With the Game Porting Toolkit installed this \
+            does nothing, so the launcher can draw with Wine's own Direct3D. Other launchers \
+            already run on DXVK under the Recommended backend.
             """)
 
         Divider()

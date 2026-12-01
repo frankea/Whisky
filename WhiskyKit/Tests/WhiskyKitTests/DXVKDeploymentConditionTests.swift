@@ -27,14 +27,17 @@ final class DXVKDeploymentConditionTests: XCTestCase {
         legacy: Bool = false,
         descendantPlan: Bool = false,
         autoEnable: Bool = false,
-        launcher: LauncherType? = nil
+        launcher: LauncherType? = nil,
+        payloadDeployed: Bool = false
     ) -> Bool {
-        Wine.deploysDXVK(
+        var settings = BottleSettings()
+        settings.autoEnableDXVK = autoEnable
+        settings.detectedLauncher = launcher
+        return Wine.deploysDXVK(
             effectiveBackend: backend,
             legacyProgramDXVK: legacy,
             launcherCarriesDescendantPlan: descendantPlan,
-            autoEnableDXVK: autoEnable,
-            detectedLauncher: launcher
+            launcherForcesDXVK: settings.launcherForcesDXVK(builtinD3D12IsD3DMetal: payloadDeployed)
         )
     }
 
@@ -63,6 +66,14 @@ final class DXVKDeploymentConditionTests: XCTestCase {
         XCTAssertFalse(deploys(backend: .d3dMetal, autoEnable: false, launcher: .rockstar))
     }
 
+    func testAutoEnableDoesNothingWithThePayloadDeployed() {
+        // A D3DMetal launch in a Rockstar bottle keeps Wine's d3d11 in
+        // system32 for the launcher instead of putting DXVK's back (#408).
+        XCTAssertFalse(deploys(backend: .d3dMetal, autoEnable: true, launcher: .rockstar, payloadDeployed: true))
+        // What deploys DXVK for its own reasons still does.
+        XCTAssertTrue(deploys(backend: .dxvk, autoEnable: true, launcher: .rockstar, payloadDeployed: true))
+    }
+
     // MARK: - BottleSettings.deploysDXVK(whenLaunching:)
 
     func testRecommendedBackendSteersTheRockstarLauncherToDXVK() {
@@ -86,7 +97,8 @@ final class DXVKDeploymentConditionTests: XCTestCase {
         settings.graphicsBackend = .d3dMetal
         settings.autoEnableDXVK = true
         settings.detectedLauncher = .rockstar
-        XCTAssertTrue(settings.deploysDXVK(whenLaunching: .rockstar))
+        XCTAssertTrue(settings.deploysDXVK(whenLaunching: .rockstar, builtinD3D12IsD3DMetal: false))
+        XCTAssertFalse(settings.deploysDXVK(whenLaunching: .rockstar, builtinD3D12IsD3DMetal: true))
     }
 
     func testExplicitOtherBackendWithoutAutoEnableDoesNotDeploy() {

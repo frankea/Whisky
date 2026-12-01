@@ -269,12 +269,12 @@ final class RockstarD3DConsumerTests {
 
     // MARK: - The bottle scope
 
-    @Test("The bottle scope asks for d3d11 native first on DXVK, DXMT, the Rockstar preset or an override")
+    @Test("The bottle scope asks for d3d11 native first on DXVK, DXMT or an override, not the Rockstar preset")
     func bottleUsesNativeD3D11() {
         let bottle = fixture.bottle
-        func native() -> Bool {
+        func native(payloadDeployed: Bool = true) -> Bool {
             Wine.rockstarBottleUsesNativeD3D11(
-                bottle: bottle, recommendedBackend: .d3dMetal, builtinD3D12IsD3DMetal: true
+                bottle: bottle, recommendedBackend: .d3dMetal, builtinD3D12IsD3DMetal: payloadDeployed
             )
         }
         #expect(!native())
@@ -288,9 +288,11 @@ final class RockstarD3DConsumerTests {
         bottle.settings.launcherCompatibilityMode = true
         bottle.settings.detectedLauncher = .rockstar
         bottle.settings.autoEnableDXVK = true
-        #expect(native())
-        bottle.settings.launcherCompatibilityMode = false
+        // The Rockstar preset is only added without the payload (#408).
         #expect(!native())
+        #expect(native(payloadDeployed: false))
+        bottle.settings.launcherCompatibilityMode = false
+        #expect(!native(payloadDeployed: false))
 
         bottle.settings.dllOverrides = [DLLOverrideEntry(dllName: "d3d11", mode: .nativeThenBuiltin)]
         #expect(native())

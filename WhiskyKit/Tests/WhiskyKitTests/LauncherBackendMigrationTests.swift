@@ -251,19 +251,22 @@ final class LauncherBackendRockstarRepairTests: LauncherFixesTestCase {
 
     @MainActor
     func testABottleWithOnlyRockstarKeepsRockstarsProfile() throws {
+        // Not given to Steam. Its DXVK is the old Rockstar profile's, which
+        // keeps the launcher from drawing over D3DMetal (#408), so it goes back
+        // to Recommended, with Rockstar still the detected launcher.
         let bottle = makeBottle()
         bottle.settings.launcherCompatibilityMode = true
         bottle.settings.detectedLauncher = .rockstar
         bottle.settings.graphicsBackend = .dxvk
         bottle.settings.launcherBackendMigration = 2
 
-        XCTAssertFalse(LauncherBackendMigration.migrateIfNeeded(bottle, d3dMetalInstalled: true))
+        XCTAssertTrue(LauncherBackendMigration.migrateIfNeeded(bottle, d3dMetalInstalled: true))
 
         XCTAssertEqual(bottle.settings.detectedLauncher, .rockstar)
-        XCTAssertEqual(bottle.settings.graphicsBackend, .dxvk)
+        XCTAssertEqual(bottle.settings.graphicsBackend, .recommended)
         let persisted = try persistedSettings()
-        XCTAssertFalse(persisted.launcherSwitchedBackend)
-        XCTAssertFalse(persisted.launcherBackendResetNotice)
+        XCTAssertEqual(persisted.detectedLauncher, .rockstar)
+        XCTAssertTrue(persisted.launcherBackendResetNotice)
         XCTAssertEqual(persisted.launcherBackendMigration, LauncherBackendMigration.current)
     }
 

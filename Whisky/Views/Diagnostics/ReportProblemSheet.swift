@@ -60,7 +60,11 @@ struct ReportProblemSheet: View {
     @State var reportInputs: Inputs?
     /// Read once: it creates a Metal device and reads the engine's plists.
     @State var system: SystemInfo?
-    @State private var showPreview = false
+    /// Whisky's own recent crash report, offered for the ZIP when there is one.
+    @State var recentCrashReport: URL?
+    @State var includeCrashReport = false
+    /// The export Open on GitHub or Save ZIP started, so Cancel can stop it.
+    @State var exportTask: Task<Void, Never>?
 
     init(initial: ReportProblemContext) {
         self.initial = initial
@@ -87,6 +91,8 @@ struct ReportProblemSheet: View {
         }
         .frame(minWidth: 560, idealWidth: 600, minHeight: 560, idealHeight: 680)
         .task(id: inputs) { await rebuildReport() }
+        .onAppear { recentCrashReport = DiagnosticExporter.recentAppCrashReport() }
+        .onDisappear { cancelExport() }
         .onChange(of: selectedBottle) { _, bottle in
             if let program = selectedProgram, program.bottle.url != bottle?.url {
                 selectedProgram = nil
@@ -189,30 +195,63 @@ extension ReportProblemSheet {
                         .foregroundStyle(.secondary)
                 }
             }
+            if recentCrashReport != nil {
+                Toggle(isOn: $includeCrashReport) {
+                    VStack(alignment: .leading) {
+                        Text("report.includeCrashReport")
+                        Text("report.includeCrashReport.detail")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
     }
 
+    /// The files a ZIP export would hold with the current choices.
+    private var zipContents: [String] {
+        var files = ["issue.md", "report.md", "system.json"]
+        if selectedBottle != nil {
+            files += ["bottle-settings.json", "env.json"]
+        }
+        if selectedProgram != nil {
+            files.append("program-settings.json")
+        }
+        if diagnosis != nil {
+            files.append("crash.json")
+        }
+        if includeLog, logFileURL != nil {
+            files += ["wine.log", "wine.tail.log"]
+        }
+        if includeCrashReport, let recentCrashReport {
+            files.append(recentCrashReport.lastPathComponent)
+        }
+        return files
+    }
+
     private var previewSection: some View {
-        DisclosureGroup(isExpanded: $showPreview) {
-            VStack(alignment: .leading, spacing: 6) {
-                if report?.link.wasTrimmed == true {
-                    Label("report.preview.trimmed", systemImage: "scissors")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                ScrollView {
-                    Text(report?.link.previewText ?? "")
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(8)
-                        .accessibilityIdentifier("report.preview")
-                }
-                .frame(height: 220)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Color(.textBackgroundColor)))
-            }
-        } label: {
+        VStack(alignment: .leading, spacing: 6) {
             Text("report.preview")
+                .fontWeight(.medium)
+            if report?.link.wasTrimmed == true {
+                Label("report.preview.trimmed", systemImage: "scissors")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ScrollView {
+                Text(report?.link.previewText ?? "")
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                    .accessibilityIdentifier("report.preview")
+            }
+            .frame(height: 220)
+            .background(RoundedRectangle(cornerRadius: 6).fill(Color(.textBackgroundColor)))
+            Text(String(format: String(localized: "report.zipContents %@"), zipContents.joined(separator: ", ")))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -239,8 +278,11 @@ extension ReportProblemSheet {
                     .accessibilityIdentifier("report.status")
             }
             HStack {
-                Button("button.cancel", role: .cancel) { dismiss() }
-                    .keyboardShortcut(.cancelAction)
+                Button("button.cancel", role: .cancel) {
+                    cancelExport()
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
                 Spacer()
                 if isWorking {
                     ProgressView().controlSize(.small)

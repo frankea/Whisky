@@ -75084,6 +75084,22 @@
         }
       }
     },
+    "report.error.noDownloads" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky couldn't find your Downloads folder. Use Save ZIP… to choose where the ZIP goes."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky couldn't find your Downloads folder. Use Save ZIP… to choose where the ZIP goes."
+          }
+        }
+      }
+    },
     "report.escalation.description" : {
       "localizations" : {
         "en" : {
@@ -75096,6 +75112,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open a bug report on GitHub, already filled in with what was tried and your system details"
+          }
+        }
+      }
+    },
+    "report.includeCrashReport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Whisky's crash report"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Whisky's crash report"
+          }
+        }
+      }
+    },
+    "report.includeCrashReport.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky's own crash report from the last 7 days, redacted. It goes in the ZIP only, not in the link."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky's own crash report from the last 7 days, redacted. It goes in the ZIP only, not in the link."
           }
         }
       }
@@ -75153,13 +75201,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Nothing is sent until you submit the issue yourself."
+            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Opening it sends the text below to GitHub in the link. The issue is published only when you submit it there."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Nothing is sent until you submit the issue yourself."
+            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Opening it sends the text below to GitHub in the link. The issue is published only when you submit it there."
           }
         }
       }
@@ -75265,13 +75313,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name and the secrets it recognizes, but check the text above before you submit. You submit the issue yourself, on GitHub."
+            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name, your full name and the secrets it recognizes, but names shorter than 3 characters are left as they are. Check the text above before you submit."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name and the secrets it recognises, but check the text above before you submit. You submit the issue yourself, on GitHub."
+            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name, your full name and the secrets it recognises, but names shorter than 3 characters are left as they are. Check the text above before you submit."
           }
         }
       }
@@ -75336,22 +75384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved %@ to Downloads. Drag this file into the issue. The full report is also on the clipboard."
-          }
-        }
-      }
-    },
-    "report.status.openedWithoutZIP" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opened the issue on GitHub. The full report is on the clipboard."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opened the issue on GitHub. The full report is on the clipboard."
           }
         }
       }
@@ -75448,6 +75480,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "For example: the game opens to a black window and closes after a few seconds."
+          }
+        }
+      }
+    },
+    "report.zipContents %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ZIP holds: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ZIP holds: %@"
           }
         }
       }

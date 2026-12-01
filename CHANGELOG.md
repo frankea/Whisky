@@ -21,9 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   crash diagnosis and the end of the log. It also saves a ZIP with the
   full log to Downloads for you to drag into the issue. Your user name,
   your Mac's name, your full name and recognizable secrets are removed,
-  and you can leave bottle and program names out. Nothing is sent until
-  you submit the issue yourself. Crash diagnoses and Guided
-  Troubleshooting have a Report This Problem button too ([#446]).
+  and you can leave bottle and program names out. The sheet shows the
+  exact text the link sends to GitHub, and the issue is only published
+  when you submit it there. Whisky's own recent crash report can go in
+  the ZIP if you choose. Crash diagnoses and Guided Troubleshooting have
+  a Report This Problem button too ([#446]).
 - Settings → Beta Engine asks whether the installed beta fixed your
   problem. Either answer copies a result line naming the beta, your Mac
   and macOS, and opens the beta-testing issues to paste it into ([#446]).

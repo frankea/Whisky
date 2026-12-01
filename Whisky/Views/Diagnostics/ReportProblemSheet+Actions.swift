@@ -23,50 +23,97 @@ import WhiskyKit
 
 // MARK: - Actions
 
-extension ReportProblemSheet {
-    private var exportOptions: ExportOptions {
-        ExportOptions(
-            includeFullLog: includeLog,
-            redactedNames: report?.redactedNames ?? [],
-            includeAppCrashReport: true
-        )
-    }
+/// Everything an export uses, captured when the button is pressed, so the
+/// ZIP matches the report the reporter reviewed even if the sheet changes
+/// while a save panel is open or the export runs.
+@MainActor
+struct ReportExportSnapshot {
+    let report: ProblemReport
+    let diagnosis: CrashDiagnosis?
+    let bottle: Bottle?
+    let program: Program?
+    let logFileURL: URL?
+    let options: ExportOptions
 
-    private var archiveName: String {
+    var archiveName: String {
         DiagnosticExporter.suggestedArchiveName(
-            bottleName: selectedBottle?.settings.name,
-            programName: selectedProgram?.name,
-            options: exportOptions
+            bottleName: bottle?.settings.name,
+            programName: program?.name,
+            options: options
         )
     }
 
-    /// Opens the prefilled issue, saves the ZIP to Downloads and shows it in
-    /// Finder, and puts the full report on the clipboard.
+    func export(to destination: URL) async throws {
+        try await DiagnosticExporter.exportZIP(
+            diagnosis: diagnosis,
+            bottle: bottle,
+            program: program,
+            logFileURL: logFileURL,
+            timeline: remediationTimeline(),
+            options: options,
+            additionalFiles: ["issue.md": report.fullText],
+            to: destination
+        )
+    }
+
+    private func remediationTimeline() -> RemediationTimeline? {
+        guard let program else { return nil }
+        let url = RemediationTimeline.url(forProgramAt: program.url, inBottleAt: program.bottle.url)
+        let timeline = RemediationTimeline.load(from: url)
+        return timeline.isEmpty ? nil : timeline
+    }
+}
+
+extension ReportProblemSheet {
+    /// The current report and export inputs, or `nil` before a report is built.
+    var exportSnapshot: ReportExportSnapshot? {
+        guard let report else { return nil }
+        return ReportExportSnapshot(
+            report: report,
+            diagnosis: diagnosis,
+            bottle: selectedBottle,
+            program: selectedProgram,
+            logFileURL: includeLog ? logFileURL : nil,
+            options: ExportOptions(
+                includeFullLog: includeLog,
+                redactedNames: report.redactedNames,
+                includeAppCrashReport: includeCrashReport
+            )
+        )
+    }
+
+    /// Saves the ZIP to Downloads and shows it in Finder, puts the full report
+    /// on the clipboard, then opens the prefilled issue.
+    ///
+    /// Nothing leaves the Mac until the browser opens, so a failed save or a
+    /// Cancel while the ZIP is being written stops before the clipboard and
+    /// the browser.
     func openOnGitHub() {
-        guard let report else { return }
+        guard let snapshot = exportSnapshot else { return }
         isWorking = true
         status = nil
-        Task {
-            var savedZIP: URL?
-            if let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
-                let destination = downloads.appending(path: archiveName)
-                do {
-                    try await exportZIP(report, to: destination)
-                    savedZIP = destination
-                } catch {
+        exportTask = Task {
+            defer { isWorking = false }
+            guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+            else {
+                saveFailure = String(localized: "report.error.noDownloads")
+                return
+            }
+            let destination = downloads.appending(path: snapshot.archiveName)
+            do {
+                try await snapshot.export(to: destination)
+            } catch {
+                if !Task.isCancelled {
                     saveFailure = error.localizedDescription
                 }
+                return
             }
-            copyToClipboard(report.fullText)
-            if let savedZIP {
-                NSWorkspace.shared.activateFileViewerSelecting([savedZIP])
-            }
+            guard !Task.isCancelled else { return }
+            copyToClipboard(snapshot.report.fullText)
+            NSWorkspace.shared.activateFileViewerSelecting([destination])
             // Last, so the browser ends up in front of Finder.
-            NSWorkspace.shared.open(report.link.url)
-            status = savedZIP.map {
-                String(format: String(localized: "report.status.opened %@"), $0.lastPathComponent)
-            } ?? String(localized: "report.status.openedWithoutZIP")
-            isWorking = false
+            NSWorkspace.shared.open(snapshot.report.link.url)
+            status = String(format: String(localized: "report.status.opened %@"), destination.lastPathComponent)
         }
     }
 
@@ -77,44 +124,34 @@ extension ReportProblemSheet {
     }
 
     func saveZIP() {
-        guard let report else { return }
+        guard let snapshot = exportSnapshot else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.zip]
-        panel.nameFieldStringValue = archiveName
+        panel.nameFieldStringValue = snapshot.archiveName
         panel.canCreateDirectories = true
         panel.begin { result in
             guard result == .OK, let destination = panel.url else { return }
             isWorking = true
-            Task {
+            exportTask = Task {
+                defer { isWorking = false }
                 do {
-                    try await exportZIP(report, to: destination)
+                    try await snapshot.export(to: destination)
+                    guard !Task.isCancelled else { return }
                     status = String(format: String(localized: "report.status.saved %@"), destination.lastPathComponent)
                 } catch {
-                    saveFailure = error.localizedDescription
+                    if !Task.isCancelled {
+                        saveFailure = error.localizedDescription
+                    }
                 }
-                isWorking = false
             }
         }
     }
 
-    private func exportZIP(_ report: ProblemReport, to destination: URL) async throws {
-        try await DiagnosticExporter.exportZIP(
-            diagnosis: diagnosis,
-            bottle: selectedBottle,
-            program: selectedProgram,
-            logFileURL: includeLog ? logFileURL : nil,
-            timeline: remediationTimeline(),
-            options: exportOptions,
-            additionalFiles: ["issue.md": report.fullText],
-            to: destination
-        )
-    }
-
-    private func remediationTimeline() -> RemediationTimeline? {
-        guard let program = selectedProgram else { return nil }
-        let url = RemediationTimeline.url(forProgramAt: program.url, inBottleAt: program.bottle.url)
-        let timeline = RemediationTimeline.load(from: url)
-        return timeline.isEmpty ? nil : timeline
+    /// Stops an export in progress, so nothing it would do afterwards
+    /// (the clipboard, Finder, the browser) happens.
+    func cancelExport() {
+        exportTask?.cancel()
+        exportTask = nil
     }
 
     private func copyToClipboard(_ text: String) {

@@ -28,19 +28,26 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
         return require(app.textViews["report.whatHappened"], "What happened? field")
     }
 
-    /// Expands the link preview and returns its text once it shows `expected`.
+    /// Returns the link preview's text once it shows `expected`.
     func previewText(containing expected: String) -> String {
-        let disclosure = app.descendants(matching: .disclosureTriangle)
-            .matching(NSPredicate(format: "label CONTAINS 'goes into the link'"))
-            .firstMatch
-        if disclosure.waitForExistence(timeout: 5), (disclosure.value as? Int) != 1 {
-            disclosure.click()
+        // Selectable text can come through as a text view rather than a static
+        // text, with its content in the value, so match any element by id.
+        let preview = require(
+            app.descendants(matching: .any).matching(identifier: "report.preview").firstMatch,
+            "link preview"
+        )
+        let shown = NSPredicate { element, _ in
+            guard let element = element as? XCUIElement else { return false }
+            return Self.text(of: element).contains(expected)
         }
-        let preview = require(app.staticTexts["report.preview"], "link preview")
-        let shown = NSPredicate(format: "label CONTAINS %@", expected)
-        let result = UIWait.until(shown, object: preview)
-        XCTAssertTrue(result, "preview never showed \(expected)")
-        return preview.label
+        XCTAssertTrue(UIWait.until(shown, object: preview), "preview never showed \(expected)")
+        return Self.text(of: preview)
+    }
+
+    /// An element's text, whether it reports it as its label or its value.
+    static func text(of element: XCUIElement) -> String {
+        let value = element.value as? String ?? ""
+        return value.count > element.label.count ? value : element.label
     }
 
     /// Names that identify the Mac running the test.
@@ -49,12 +56,22 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
             .filter { $0.count >= 3 }
     }
 
+    /// A description that shares no text with this Mac's names, so redaction
+    /// can't change it and it can't make the name checks below fail.
+    var safeDescription: String {
+        let candidates = ["Black window after launch, check 7Q4Z", "Crash on start, check 9X2K", "Q7Z4 X9K2"]
+        return candidates.first { candidate in
+            !identifyingNames.contains { candidate.localizedCaseInsensitiveContains($0) }
+        } ?? "Q7Z4"
+    }
+
     func testReportSheetBuildsARedactedReportAndCopiesIt() {
+        let description = safeDescription
         let field = openReportSheet()
         field.click()
-        field.typeText("UI test: the game shows a black window")
+        field.typeText(description)
 
-        let preview = previewText(containing: "UI test: the game shows a black window")
+        let preview = previewText(containing: description)
         XCTAssertTrue(preview.contains("whisky-report v1"))
         for name in identifyingNames {
             XCTAssertFalse(preview.localizedCaseInsensitiveContains(name), "preview shows \(name)")
@@ -64,7 +81,7 @@ final class WhiskyUITestsReportProblem: WhiskyUITestCase {
         XCTAssertTrue(UIWait.until(NSPredicate(format: "isEnabled == true"), object: copy))
         copy.click()
         let copied = NSPasteboard.general.string(forType: .string) ?? ""
-        XCTAssertTrue(copied.contains("### Description\n\nUI test: the game shows a black window"))
+        XCTAssertTrue(copied.contains("### Description\n\n\(description)"))
         XCTAssertTrue(copied.contains("<!-- whisky-report v1 "))
 
         app.buttons["Cancel"].click()

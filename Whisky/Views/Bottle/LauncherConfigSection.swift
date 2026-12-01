@@ -109,10 +109,10 @@ extension LauncherConfigSection {
         Toggle("Use DXVK for Rockstar Games Launcher", isOn: $bottle.settings.autoEnableDXVK)
             .help("""
             Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games \
-            Launcher switches to DXVK on detection, and every program in it runs with DXVK, \
-            whatever Graphics Backend is set to. With the Game Porting Toolkit installed this \
-            does nothing, so the launcher can draw with Wine's own Direct3D. Other launchers \
-            already run on DXVK under the Recommended backend.
+            Launcher switches to DXVK on detection, and every program in it except the launcher \
+            itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with \
+            Wine's own Direct3D either way, and with the Game Porting Toolkit installed this \
+            setting does nothing. Other launchers already run on DXVK under the Recommended backend.
             """)
 
         Divider()

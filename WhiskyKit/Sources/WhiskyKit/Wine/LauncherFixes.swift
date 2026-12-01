@@ -293,12 +293,16 @@ public enum LauncherFixes {
             return
         }
         guard bottle.settings.autoEnableDXVK, !bottle.settings.dxvk else { return }
-        let fromRecommended = bottle.settings.graphicsBackend == .recommended
-        bottle.settings.dxvk = true
+        // Switched and marked in one assignment, so no save can hold the
+        // switch without the mark that lets it be undone.
+        var settings = bottle.settings
+        let fromRecommended = settings.graphicsBackend == .recommended
+        settings.dxvk = true
         if fromRecommended {
             // After the switch: changing the backend clears the mark.
-            bottle.settings.launcherSwitchedBackend = true
+            settings.launcherSwitchedBackend = true
         }
+        bottle.settings = settings
     }
 
     /// The Steam profile's part in the bottle's backend.

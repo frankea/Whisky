@@ -138,4 +138,12 @@ final class RedactorIdentityTests: XCTestCase {
         XCTAssertFalse(redacted.contains("tail"), redacted)
         XCTAssertTrue(redacted.hasSuffix("\nnext line"), redacted)
     }
+
+    func testAMultiLineQuotedPrivateKeyIsRedactedWhole() {
+        let json = "{\"private_key\": \"-----BEGIN KEY-----\nMIIEsecretline\n-----END KEY-----\", \"next\": 1}"
+        let redacted = Redactor.redactLogText(json)
+        XCTAssertFalse(redacted.contains("MIIEsecretline"), redacted)
+        XCTAssertFalse(redacted.contains("END KEY"), redacted)
+        XCTAssertTrue(redacted.contains("\"next\": 1"), redacted)
+    }
 }

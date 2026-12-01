@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to file a bug. Before submitting, please:
+        Thanks for taking the time to file a bug. The quickest way is **Help → Report a Problem…** in Whisky: it fills in this form, including the diagnostics, and saves a ZIP you can drag into the issue. Before submitting, please:
         - You can write in your own language (中文 / 日本語 / 한국어 / русский / español / français / Deutsch…). The maintainer reads every issue through a translator.
         - Search [existing issues](https://github.com/frankea/Whisky/issues?q=is%3Aissue) — your bug may already be reported.
         - Check the [troubleshooting docs](https://github.com/frankea/Whisky/blob/main/docs/) — many common issues have known fixes.
@@ -40,9 +40,16 @@ body:
     attributes:
       label: Wine logs
       description: |
-        Press **⌘L** (File → Open Logs Folder) to open Whisky's logs folder in Finder, open the newest log, and paste the relevant excerpt here.
-        For crashes or freezes, attach the report from **Bottle Configuration → Diagnostics → Export Diagnostic Report…**, or from **Bottle Configuration → Stability → Generate Stability Diagnostics** if no crash has been diagnosed.
+        **Help → Report a Problem…** fills this in with the end of the newest log. Drag the ZIP it saves into this issue for the full log.
+        To do it by hand, press **⌘L** (File → Open Logs Folder), open the newest log, and paste the relevant excerpt here.
       render: bash
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (filled in by Whisky)
+      description: Filled in by **Help → Report a Problem…** with your system, bottle settings and any crash diagnosis. Leave it as it is, or empty if you are filing by hand.
     validations:
       required: false
   - type: input
@@ -88,7 +95,7 @@ body:
     id: wine-version
     attributes:
       label: Wine runtime version
-      description: Shown as "WhiskyWine Version" in the report from **Bottle Configuration → Stability → Generate Stability Diagnostics**.
+      description: Filled in by **Help → Report a Problem…**. By hand, it is the **Installed Engine** line in **Settings → Beta Engine**.
       placeholder: "e.g., 4.8.3"
     validations:
       required: false

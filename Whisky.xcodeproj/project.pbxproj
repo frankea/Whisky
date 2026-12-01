@@ -109,6 +109,8 @@
 		D1A2B3C4E5F60504A9B0C1D3 /* RemediationCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4E5F60504A9B0C1D2 /* RemediationCardView.swift */; };
 		D1A2B3C4E5F60504A9B0C1D5 /* LogViewerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4E5F60504A9B0C1D4 /* LogViewerView.swift */; };
 		D1A2B3C4E5F60504A9B0C1E1 /* DiagnosticExportSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4E5F60504A9B0C1E0 /* DiagnosticExportSheet.swift */; };
+		5EB0A7C1D2E3F40112345602 /* ReportProblemSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB0A7C1D2E3F40112345601 /* ReportProblemSheet.swift */; };
+		5EB0A7C1D2E3F40112345604 /* ReportProblemSheet+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB0A7C1D2E3F40112345603 /* ReportProblemSheet+Actions.swift */; };
 		D1A2B3C4E5F60504A9B0C1E3 /* DiagnosisHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4E5F60504A9B0C1E2 /* DiagnosisHistoryView.swift */; };
 		D1A2B3C4E5F60901A9B0C1D0 /* ResolutionConfigSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4E5F60901A9B0C1D1 /* ResolutionConfigSection.swift */; };
 		D6EEECF2BAE764BAE529B9BA /* AudioAlertTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADA9ADA587AF95DCFEC04F25 /* AudioAlertTracker.swift */; };
@@ -124,6 +126,7 @@
 		E24B756A38C48A1EE4374F25 /* SettingItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE15F0C1EF1F06C7DB73DF5 /* SettingItemView.swift */; };
 		E7BB70E85616CF51250E10FB /* WhiskyUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD00A21534D48ADAE68040E /* WhiskyUITests.swift */; };
 		C1A2B3C4E5F60601A9B0A2D8 /* WhiskyUITestsGameDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0A2D9 /* WhiskyUITestsGameDB.swift */; };
+		5EB0A7C1D2E3F40112345606 /* WhiskyUITestsReportProblem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB0A7C1D2E3F40112345605 /* WhiskyUITestsReportProblem.swift */; };
 		C1A2B3C4E5F60601A9B0A1D8 /* UITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A2B3C4E5F60601A9B0A1D9 /* UITestSupport.swift */; };
 		EB58FB552A499896002DC184 /* SemanticVersion in Frameworks */ = {isa = PBXBuildFile; productRef = EB58FB542A499896002DC184 /* SemanticVersion */; };
 		EEA5A2462A31DD65008274AE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEA5A2452A31DD65008274AE /* AppDelegate.swift */; };
@@ -312,6 +315,8 @@
 		D1A2B3C4E5F60504A9B0C1D2 /* RemediationCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemediationCardView.swift; sourceTree = "<group>"; };
 		D1A2B3C4E5F60504A9B0C1D4 /* LogViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogViewerView.swift; sourceTree = "<group>"; };
 		D1A2B3C4E5F60504A9B0C1E0 /* DiagnosticExportSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticExportSheet.swift; sourceTree = "<group>"; };
+		5EB0A7C1D2E3F40112345601 /* ReportProblemSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportProblemSheet.swift; sourceTree = "<group>"; };
+		5EB0A7C1D2E3F40112345603 /* ReportProblemSheet+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReportProblemSheet+Actions.swift"; sourceTree = "<group>"; };
 		D1A2B3C4E5F60504A9B0C1E2 /* DiagnosisHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosisHistoryView.swift; sourceTree = "<group>"; };
 		D1A2B3C4E5F60901A9B0C1D1 /* ResolutionConfigSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolutionConfigSection.swift; sourceTree = "<group>"; };
 		D27C1F7764AE4F0AED2FD03D /* LauncherConfigSection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LauncherConfigSection.swift; sourceTree = "<group>"; };
@@ -329,6 +334,7 @@
 		EAE15F0C1EF1F06C7DB73DF5 /* SettingItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingItemView.swift; sourceTree = "<group>"; };
 		EBD00A21534D48ADAE68040E /* WhiskyUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WhiskyUITests.swift; sourceTree = "<group>"; };
 		C1A2B3C4E5F60601A9B0A2D9 /* WhiskyUITestsGameDB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskyUITestsGameDB.swift; sourceTree = "<group>"; };
+		5EB0A7C1D2E3F40112345605 /* WhiskyUITestsReportProblem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhiskyUITestsReportProblem.swift; sourceTree = "<group>"; };
 		C1A2B3C4E5F60601A9B0A1D9 /* UITestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestSupport.swift; sourceTree = "<group>"; };
 		EEA5A2452A31DD65008274AE /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		F1A2B3C4E5F60801A9B0C1D0 /* ControllerMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerMonitor.swift; sourceTree = "<group>"; };
@@ -680,6 +686,8 @@
 			children = (
 				D1A2B3C4E5F60504A9B0C1E2 /* DiagnosisHistoryView.swift */,
 				D1A2B3C4E5F60504A9B0C1E0 /* DiagnosticExportSheet.swift */,
+				5EB0A7C1D2E3F40112345601 /* ReportProblemSheet.swift */,
+				5EB0A7C1D2E3F40112345603 /* ReportProblemSheet+Actions.swift */,
 				D1A2B3C4E5F60504A9B0C1D0 /* DiagnosticsView.swift */,
 				D1A2B3C4E5F60504A9B0C1D4 /* LogViewerView.swift */,
 				D1A2B3C4E5F60504A9B0C1D2 /* RemediationCardView.swift */,
@@ -700,6 +708,7 @@
 			children = (
 				EBD00A21534D48ADAE68040E /* WhiskyUITests.swift */,
 				C1A2B3C4E5F60601A9B0A2D9 /* WhiskyUITestsGameDB.swift */,
+				5EB0A7C1D2E3F40112345605 /* WhiskyUITestsReportProblem.swift */,
 				C1A2B3C4E5F60601A9B0A1D9 /* UITestSupport.swift */,
 				4D93508A9C8E5B94200BA068 /* Info.plist */,
 			);
@@ -1001,6 +1010,7 @@
 			files = (
 				E7BB70E85616CF51250E10FB /* WhiskyUITests.swift in Sources */,
 				C1A2B3C4E5F60601A9B0A2D8 /* WhiskyUITestsGameDB.swift in Sources */,
+				5EB0A7C1D2E3F40112345606 /* WhiskyUITestsReportProblem.swift in Sources */,
 				C1A2B3C4E5F60601A9B0A1D8 /* UITestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1083,6 +1093,8 @@
 				D1A2B3C4E5F60504A9B0C1D3 /* RemediationCardView.swift in Sources */,
 				D1A2B3C4E5F60504A9B0C1D5 /* LogViewerView.swift in Sources */,
 				D1A2B3C4E5F60504A9B0C1E1 /* DiagnosticExportSheet.swift in Sources */,
+				5EB0A7C1D2E3F40112345602 /* ReportProblemSheet.swift in Sources */,
+				5EB0A7C1D2E3F40112345604 /* ReportProblemSheet+Actions.swift in Sources */,
 				D1A2B3C4E5F60504A9B0C1E3 /* DiagnosisHistoryView.swift in Sources */,
 				C1A2B3C4E5F60601A9B0C1D0 /* AudioStatusView.swift in Sources */,
 				C1A2B3C4E5F60601A9B0C1D2 /* AudioTestButtonsView.swift in Sources */,

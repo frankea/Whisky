@@ -62,6 +62,10 @@ struct BetaEngineSection: View {
     @State private var errorMessage: String?
     @State private var runningBottles: [String] = []
     @State private var switchTarget: EngineSwitchTarget?
+    /// What the tester said about the installed beta: `true` fixed, `false`
+    /// still broken, `nil` not answered yet.
+    @State private var betaResult: Bool?
+    @State private var reportProblem: ReportProblemContext?
 
     var body: some View {
         Section {
@@ -145,6 +149,9 @@ struct BetaEngineSection: View {
         .sheet(item: $switchTarget, onDismiss: refresh) { target in
             EngineSwitchSheet(release: target.release, isPresented: isPresented($switchTarget))
         }
+        .sheet(item: $reportProblem) { context in
+            ReportProblemSheet(initial: context)
+        }
     }
 
     @ViewBuilder
@@ -163,6 +170,7 @@ struct BetaEngineSection: View {
         }
         Link("settings.betaEngine.releaseNotes", destination: record.notesURL)
             .font(.callout)
+        betaFeedback(record)
         HStack {
             Button("settings.betaEngine.returnToStable") {
                 confirmStable = true
@@ -173,6 +181,46 @@ struct BetaEngineSection: View {
             }
             .disabled(checking)
             progress
+        }
+    }
+
+    /// Asks whether the beta fixed the tester's problem and hands them a
+    /// result line to paste into their issue.
+    private func betaFeedback(_ record: InstalledBetaRecord) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("settings.betaEngine.feedback.question")
+                .font(.callout)
+                .fontWeight(.medium)
+            HStack {
+                Button("settings.betaEngine.feedback.fixed") {
+                    shareBetaResult(record, fixed: true)
+                }
+                Button("settings.betaEngine.feedback.broken") {
+                    shareBetaResult(record, fixed: false)
+                }
+                if betaResult == false {
+                    Button("report.menu") {
+                        reportProblem = ReportProblemContext(titlePrefix: "[\(record.tag)]")
+                    }
+                }
+            }
+            if betaResult != nil {
+                Label("settings.betaEngine.feedback.copied", systemImage: "checkmark.circle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.green)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Copies the result line and opens the beta-testing issues to paste it into.
+    private func shareBetaResult(_ record: InstalledBetaRecord, fixed: Bool) {
+        let line = BetaFeedback.resultLine(tag: record.tag, system: SystemInfo.current(), fixed: fixed)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(line, forType: .string)
+        betaResult = fixed
+        if let url = BetaFeedback.issuesURL {
+            openURL(url)
         }
     }
 

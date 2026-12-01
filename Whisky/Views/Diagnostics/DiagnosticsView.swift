@@ -38,6 +38,9 @@ struct DiagnosticsView: View {
     /// ``RemediationExecutor`` are added to its remediation history, which
     /// the diagnostic export can include.
     var applyProgramURL: URL?
+    /// The log the diagnosis was made from, for Report This Problem. The
+    /// program's last log is used when this is `nil`.
+    var reportLogFileURL: URL?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -47,6 +50,7 @@ struct DiagnosticsView: View {
     @State private var logFilterMode: LogFilterMode = .all
     @State private var isLogExpanded: Bool = false
     @State private var isOtherSuggestionsExpanded: Bool = false
+    @State private var reportProblem: ReportProblemContext?
 
     private var effectiveOnAction: ((RemediationAction) -> Void)? {
         if let onAction {
@@ -101,12 +105,32 @@ struct DiagnosticsView: View {
             // Every presentation of this view is a sheet, and a sheet with no
             // control of its own can only be left through the cancel chord.
             HStack {
+                Button("report.reportThisProblem") {
+                    reportProblem = reportContext
+                }
                 Spacer()
                 Button("Done") { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             .padding(12)
         }
+        .sheet(item: $reportProblem) { context in
+            ReportProblemSheet(initial: context)
+        }
+    }
+
+    /// What Report This Problem starts with: this diagnosis, its program and
+    /// bottle, and the log it was made from.
+    private var reportContext: ReportProblemContext {
+        let program = applyProgramURL.flatMap { url in
+            applyBottle?.programs.first { $0.url == url }
+        }
+        return ReportProblemContext(
+            bottle: applyBottle,
+            program: program,
+            diagnosis: diagnosis,
+            logFileURL: reportLogFileURL
+        )
     }
 
     // MARK: - Split Layout (>= 700pt)

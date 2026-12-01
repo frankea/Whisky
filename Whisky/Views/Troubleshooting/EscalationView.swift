@@ -31,6 +31,7 @@ struct EscalationView: View {
 
     @State private var showRetryPicker: Bool = false
     @State private var exportedPath: String?
+    @State private var reportProblem: ReportProblemContext?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -39,6 +40,9 @@ struct EscalationView: View {
             optionsSection
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(item: $reportProblem) { context in
+            ReportProblemSheet(initial: context)
+        }
     }
 }
 
@@ -125,6 +129,7 @@ extension EscalationView {
     private var optionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             enhancedDiagnosticsOptions
+            reportProblemOption
             exportDiagnosticsOption
             supportIssueOption
             retryOption
@@ -196,6 +201,36 @@ extension EscalationView {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
         exportedPath = String(localized: "troubleshooting.escalation.clipboardReady")
+    }
+}
+
+// MARK: - Report a Problem
+
+extension EscalationView {
+    private var reportProblemOption: some View {
+        escalationButton(
+            title: "report.reportThisProblem",
+            description: "report.escalation.description",
+            sfSymbol: "exclamationmark.bubble",
+            action: {
+                reportProblem = ReportProblemContext(bottle: bottle, program: program, context: troubleshootingSummary)
+            }
+        )
+    }
+
+    /// What Guided Troubleshooting checked and tried, in English for the report.
+    private var troubleshootingSummary: String {
+        var lines = ["Guided Troubleshooting could not resolve this."]
+        if let category = engine.session.symptomCategory {
+            lines.append("Symptom: \(category.rawValue)")
+        }
+        for attempt in engine.session.fixAttempts {
+            lines.append("Tried \(attempt.fixId): \(attempt.result.rawValue)")
+        }
+        for (nodeId, result) in engine.session.checkResults.sorted(by: { $0.key < $1.key }) {
+            lines.append("Check \(nodeId): \(result.outcome.rawValue)")
+        }
+        return lines.joined(separator: "\n")
     }
 }
 

@@ -103,9 +103,8 @@ extension DiagnosticExporter {
         newestFile(in: folder) { $0.pathExtension.lowercased() == "log" }?.url
     }
 
-    /// The log a report should quote: the program's last run when it has
-    /// one, otherwise the newest log Whisky wrote (also when the program's
-    /// recorded log is gone or fails the check below).
+    /// The log a report should quote: the program's last run for a report
+    /// about a program, or the newest log Whisky wrote when none is picked.
     ///
     /// A program's recorded log is used only while it is still a `.log` file
     /// in Whisky's logs folder. The path comes from the program's settings
@@ -113,8 +112,10 @@ extension DiagnosticExporter {
     /// must not be able to point a report at any other file.
     @MainActor
     public static func reportLogFileURL(for program: Program?) -> URL? {
-        if let recorded = program?.settings.lastLogFileURL, isWhiskyLog(recorded, in: Wine.logsFolder) {
-            return recorded
+        if let program {
+            // No fallback to the newest log here: it may come from another
+            // program or bottle, whose names "leave names out" would not cover.
+            return program.settings.lastLogFileURL.flatMap { isWhiskyLog($0, in: Wine.logsFolder) ? $0 : nil }
         }
         return newestLog(in: Wine.logsFolder)
     }

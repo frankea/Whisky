@@ -112,6 +112,20 @@ The printed `sparkle:edSignature` **and** the printed `length` must both exactly
 2. Open the `.p12` to install the Developer ID identity into the login keychain.
 3. Re-create the notary profile with `xcrun notarytool store-credentials AC_PASSWORD …` (see One-time setup).
 
+## Pre-release checks
+
+Run these on `main` before bumping the version. They use a separate copy of the app, so your real bottles, engine and settings stay untouched, and they leave nothing behind once you run the clean step.
+
+1. Build the copy with `scripts/qa/build-qa-app.sh`. It exports `origin/main` with `git archive` (your checkout and branch are left alone) and builds it as `com.franke.WhiskyQA`, which has its own bottles, engine, settings and logs, sends no telemetry, and doesn't claim `whisky://` links. The script prints how to launch it and how to run the UI tests against it.
+2. Launch it with `--env TZ=Asia/Shanghai` the first time. Setup downloads the engine; Macs in mainland China try the feed's mirrors first, so the download should come from a mirror and still pass the hash check.
+3. Settings > Beta Engine installs the newest beta into the copy. Check "Did this beta fix your problem?" and its Report a Problem button there.
+4. Create a throwaway bottle in the copy and run `scripts/qa/stranded-processes.sh <bottle folder> ~/Library/Application\ Support/com.franke.WhiskyQA/Libraries`. On engines with the msync fix the test program exits by itself after its wineserver is killed. Stop the bottle, quit the app, or relaunch it, and check that `pgrep -fl '\.exe'` no longer lists the bottle's leftover `services.exe` and `winedevice.exe`.
+5. For Locale Override, build `scripts/qa/locale-probe.c` (instructions at the top of the file), give it a Custom locale such as `en_IN.UTF-8`, run it from Whisky and read `C:\locale-probe.txt`.
+6. For Report a Problem, `scripts/qa/report-link-limit.sh` prints how long a prefilled issue link GitHub still serves to a signed-out visitor. Keep `IssueURLBuilder.maxURLLength` under it.
+7. Remove everything the copy created with `scripts/qa/build-qa-app.sh --clean`, and delete any `Whisky-Report-*.zip` or `Whisky-Diagnostics-*.zip` that Open on GitHub saved to Downloads.
+
+The UI tests pass `-hasShownMoveToApplicationsAlert YES -SUEnableAutomaticChecks NO -SUHasLaunchedBefore YES`, so a build outside /Applications doesn't stop on the first-launch prompts.
+
 ## App release
 
 ### 1. Bump versions

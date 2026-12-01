@@ -27,6 +27,14 @@ class WhiskyUITestCase: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments += ["-WhiskyUITestMode", "1"]
+        // First-launch prompts are modal and block every menu and sheet: the
+        // move-to-Applications alert (the test build never runs from there)
+        // and Sparkle's ask about automatic update checks.
+        app.launchArguments += [
+            "-hasShownMoveToApplicationsAlert", "YES",
+            "-SUEnableAutomaticChecks", "NO",
+            "-SUHasLaunchedBefore", "YES"
+        ]
         app.launch()
         // Frontmost before interacting: a non-key window makes toolbar elements
         // unhittable — the usual source of "element missing" flakiness.

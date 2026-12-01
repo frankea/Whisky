@@ -119,4 +119,16 @@ final class RedactorIdentityTests: XCTestCase {
         XCTAssertEqual(Redactor.redactLogText("token=abc123"), "token=<redacted>")
         XCTAssertEqual(Redactor.redactLogText("password: hunter2 rest"), "password: <redacted> rest")
     }
+
+    func testEscapedQuotesInsideACredentialDoNotEndIt() {
+        let json = #"{"password":"abc\"private-tail", "next": 1}"#
+        let redacted = Redactor.redactLogText(json)
+        XCTAssertFalse(redacted.contains("private-tail"), redacted)
+        XCTAssertTrue(redacted.contains(#""next": 1"#), redacted)
+    }
+
+    func testExplicitNamesCanBeShorterThanTheAutomaticMinimum() {
+        XCTAssertEqual(Redactor.redact(names: ["HR"], in: "HR bottle"), "HR bottle")
+        XCTAssertEqual(Redactor.redact(names: ["HR"], in: "HR bottle", minimumLength: 1), "<redacted> bottle")
+    }
 }

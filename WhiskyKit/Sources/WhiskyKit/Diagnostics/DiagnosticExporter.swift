@@ -115,6 +115,8 @@ public enum DiagnosticExporter {
 
         let archive = try await buildZIPArchive(context: context)
         defer { try? FileManager.default.removeItem(at: archive.deletingLastPathComponent()) }
+        // A cancelled export leaves nothing at the destination.
+        try Task.checkCancellation()
         try saveArchive(archive, to: destination)
     }
 
@@ -236,7 +238,8 @@ public enum DiagnosticExporter {
         guard !options.includeSensitiveDetails else { return text }
         // JSON files carry a name with quotes or backslashes escaped, so match that form too.
         let names = options.redactedNames + options.redactedNames.map(jsonEscaped)
-        return Redactor.redact(names: names, in: Redactor.redactIdentity(text))
+        // Names the reporter chose to leave out go at any length.
+        return Redactor.redact(names: names, in: Redactor.redactIdentity(text), minimumLength: 1)
     }
 
     @MainActor

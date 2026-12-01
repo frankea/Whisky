@@ -146,6 +146,20 @@ final class ProblemReportTests: XCTestCase {
     }
 
     @MainActor
+    func testLeavingNamesOutCoversTheBottleTheQuotedLogNames() throws {
+        // With no program picked the newest log is quoted, and it can be another bottle's.
+        let report = ProblemReport(
+            request: ProblemReportRequest(whatHappened: "It froze", includeNames: false),
+            system: system,
+            logTail: "Whisky Version: 3.10.4\nBottle Name: QA Locale UI\nBottle URL: /tmp/x\nQA Locale UI started"
+        )
+        XCTAssertFalse(report.fullText.contains("QA Locale UI"), report.fullText)
+        XCTAssertFalse(report.link.previewText.contains("QA Locale UI"))
+        XCTAssertEqual(report.redactedNames, ["QA Locale UI"])
+        XCTAssertEqual(ProblemReport.bottleNames(inLog: "Bottle Name: A b\nBottle Name:  \nother"), ["A b"])
+    }
+
+    @MainActor
     func testReportTextIsRedacted() {
         let home = FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
         let report = ProblemReport(

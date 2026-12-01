@@ -88,9 +88,14 @@ public struct ProblemReport: Equatable, Sendable {
     ///     redacted here.
     @MainActor
     public init(request: ProblemReportRequest, system: SystemInfo, logTail: String?) {
+        // The quoted log can come from another bottle (the newest log when no
+        // program is picked), so its header's bottle name is left out too.
         let names = Self.names(bottle: request.bottle, program: request.program)
-        let hidden = request.includeNames ? [] : names
-        let clean: (String) -> String = { Redactor.redact(names: hidden, in: Redactor.redactLogText($0)) }
+            + Self.bottleNames(inLog: logTail ?? "")
+        let hidden = request.includeNames ? [] : Array(Set(names)).sorted()
+        let clean: (String) -> String = {
+            Redactor.redact(names: hidden, in: Redactor.redactLogText($0), minimumLength: 1)
+        }
 
         let description = clean(request.whatHappened.trimmingCharacters(in: .whitespacesAndNewlines))
         let steps = clean(request.steps.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -134,6 +139,15 @@ public struct ProblemReport: Equatable, Sendable {
             names.append(program.url.deletingPathExtension().lastPathComponent)
         }
         return names
+    }
+
+    /// The bottle names a Whisky log names in its `Bottle Name:` header lines.
+    static func bottleNames(inLog log: String) -> [String] {
+        log.split(whereSeparator: \.isNewline).compactMap { line in
+            guard line.hasPrefix("Bottle Name: ") else { return nil }
+            let name = line.dropFirst("Bottle Name: ".count).trimmingCharacters(in: .whitespaces)
+            return name.isEmpty ? nil : name
+        }
     }
 
     /// The title: the prefix, then the first line of what happened.

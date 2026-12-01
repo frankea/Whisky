@@ -253,4 +253,23 @@ final class DiagnosticReportExportTests: XCTestCase {
         XCTAssertEqual(entry?.beforeValue, "<redacted> default")
         XCTAssertEqual(entry?.afterValue, "<redacted> ja_JP")
     }
+
+    func testExportsLeaveOutShortNamesTheReporterChose() {
+        let scrubbed = DiagnosticExporter.scrub(#"{"name": "HR"}"#, options: ExportOptions(redactedNames: ["HR"]))
+        XCTAssertFalse(scrubbed.contains("HR"), scrubbed)
+    }
+
+    @MainActor
+    func testACancelledExportLeavesNoFile() async {
+        let destination = root.appending(path: "Cancelled.zip")
+        let task = Task { @MainActor in
+            try await DiagnosticExporter.exportZIP(
+                diagnosis: nil, bottle: nil, program: nil, logFileURL: nil, timeline: nil, to: destination
+            )
+        }
+        task.cancel()
+        let result = await task.result
+        XCTAssertThrowsError(try result.get())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path(percentEncoded: false)))
+    }
 }

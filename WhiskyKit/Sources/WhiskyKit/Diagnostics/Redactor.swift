@@ -133,7 +133,7 @@ public enum Redactor {
 
     /// Names shorter than this are left alone, so a one- or two-letter name
     /// can't turn every matching word in a log into `<redacted>`.
-    static let minimumIdentityLength = 3
+    public static let minimumIdentityLength = 3
 
     /// The names that identify this Mac and its user, in every form
     /// ``identityVariants(of:)`` derives, longest first. Read once: none of
@@ -157,16 +157,24 @@ public enum Redactor {
 
     /// Replaces each of `names` that stands on its own in `text` with
     /// `<redacted>`, longest first, ignoring case. Names shorter than
-    /// ``minimumIdentityLength`` are skipped.
+    /// `minimumLength` are skipped.
     ///
     /// - Parameters:
     ///   - names: The exact strings to remove, such as a bottle name.
     ///   - text: The text to redact.
     ///   - placeholder: What replaces each match.
+    ///   - minimumLength: The shortest name that is replaced. Defaults to
+    ///     ``minimumIdentityLength`` for names found automatically; a name the
+    ///     reporter chose to leave out is honored at any length by passing 1.
     /// - Returns: The redacted text.
-    public static func redact(names: [String], in text: String, placeholder: String = "<redacted>") -> String {
+    public static func redact(
+        names: [String],
+        in text: String,
+        placeholder: String = "<redacted>",
+        minimumLength: Int = minimumIdentityLength
+    ) -> String {
         let candidates = Set(names.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
-            .filter { $0.count >= minimumIdentityLength }
+            .filter { $0.count >= max(minimumLength, 1) }
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
         guard !candidates.isEmpty, !text.isEmpty else { return text }
         var result = text
@@ -280,7 +288,8 @@ public enum Redactor {
         // 1. name=value, name: value, name := value, and JSON's "name": value; the
         //    value runs to whitespace or a quote.
         (
-            "\\b([\\w.-]*" + sensitiveWord + ")([\"']?\\s*(?::=|[:=])\\s*)(\"[^\"]*\"|'[^']*'|[^\\s\"'&]+)",
+            "\\b([\\w.-]*" + sensitiveWord + ")([\"']?\\s*(?::=|[:=])\\s*)"
+                + "(\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|[^\\s\"'&]+)",
             "$1$2<redacted>"
         ),
         // 2. --name value / -name value

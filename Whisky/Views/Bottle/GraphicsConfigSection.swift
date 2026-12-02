@@ -182,7 +182,7 @@ struct GraphicsConfigSection: View {
         HStack {
             Image(systemName: "info.circle")
                 .foregroundStyle(.blue)
-            Text("config.graphics.backend.launcherReset")
+            Text(launcherBackendResetMessage)
                 .font(.caption)
             Spacer()
             Button {
@@ -350,6 +350,14 @@ extension GraphicsConfigSection {
         return bottle.programs
             .compactMap { program in program.dxvkSteering?.listedName(executable: program.url) }
             .filter { seen.insert($0).inserted }
+    }
+
+    /// What the notice says, by the launcher whose profile had switched the
+    /// bottle to DXVK: Steam's, or Rockstar's in a bottle without Steam (#408).
+    var launcherBackendResetMessage: LocalizedStringKey {
+        bottle.settings.detectedLauncher == .rockstar
+            ? "config.graphics.backend.launcherReset.rockstar"
+            : "config.graphics.backend.launcherReset"
     }
 
     /// Recommended would run these on DXVK; an explicit D3DMetal or DXMT does not.

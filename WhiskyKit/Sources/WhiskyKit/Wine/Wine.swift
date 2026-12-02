@@ -525,7 +525,7 @@ public class Wine {
             launcherCarriesDescendantPlan: overridesApplyToDescendants && launcher != nil,
             gameExecutables: overridesApplyToDescendants ? descendantExecutableURLs : [url],
             steamGamesBackend: launcher == .steam ? recommendedBackend : nil,
-            dxvkFolder: dxvkFolder, dxmtFolder: dxmtFolder,
+            dxvkFolder: dxvkFolder, dxmtFolder: dxmtFolder, builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal,
             rockstar: RockstarD3DLaunch(
                 url: url, launcher: launcher, descendantLaunchers: descendantLaunchers,
                 recommendedBackend: recommendedBackend, payloadDeployed: builtinD3D12IsD3DMetal,

@@ -144,10 +144,12 @@ final class BottleLauncherConfigTests: XCTestCase {
         // No runtime under test means no GPTK payload, so d3d12 is left alone.
         XCTAssertEqual(env["WINEDLLOVERRIDES"], "d3d10core=n,b;d3d11=n,b;d3d9=n,b;dxgi=n,b")
 
-        // With the payload deployed the launcher's DXVK preset turns d3d12 off, as the bottle's does.
+        // With the payload deployed the launcher adds no DXVK preset at all: the
+        // Rockstar Games Launcher draws on Wine's own d3d11 in system32, which
+        // bottle-wide DXVK would keep it from getting (#408).
         var builder = EnvironmentBuilder()
         let launcherOverrides = settings.populateLauncherManagedLayer(builder: &builder, builtinD3D12IsD3DMetal: true)
-        XCTAssertEqual(launcherOverrides.first { $0.entry.dllName == "d3d12" }?.entry.mode, .disabled)
+        XCTAssertTrue(launcherOverrides.isEmpty)
     }
 
     func testRockstarWineD3DIsOnWhenTheKeyIsAbsent() throws {

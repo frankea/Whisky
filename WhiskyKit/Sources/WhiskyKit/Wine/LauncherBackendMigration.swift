@@ -19,8 +19,8 @@
 import Foundation
 import os.log
 
-/// Puts a bottle that a Steam profile switched to DXVK back on Recommended,
-/// once D3DMetal is there to serve its games.
+/// Puts a bottle that a Steam or Rockstar profile switched to DXVK back on
+/// Recommended, once D3DMetal is there to serve its games.
 ///
 /// Up to 3.7.0, the Steam profile Play applies set the whole bottle to DXVK so
 /// the client could draw. That turned `d3d12` off for every game Steam
@@ -48,6 +48,15 @@ import os.log
 ///   switch. Such a bottle, in launcher mode auto with Rockstar detected and
 ///   Steam installed, gets Steam back as its launcher, and its DXVK is marked
 ///   as the profile's, once.
+/// - A bottle without Steam that the Rockstar profile switched. With
+///   Auto-enable DXVK on, detecting Rockstar's launcher put the whole bottle
+///   on DXVK, and with the GPTK payload that keeps the launcher itself from
+///   drawing: Whisky only gives it Wine's own `d3d11` while the bottle's
+///   programs don't all load DXVK (#408). The profile now leaves such a
+///   bottle alone over D3DMetal and marks a switch it still makes without the
+///   payload. A bottle an older version switched, in launcher mode auto with
+///   Rockstar detected, DXVK as the backend and Auto-enable DXVK on, has its
+///   DXVK marked as the profile's, once.
 ///
 /// A qualifying bottle goes back to Recommended as soon as D3DMetal is
 /// installed: on load, or right after the payload is imported or deployed. A
@@ -60,14 +69,18 @@ public enum LauncherBackendMigration {
     /// Rockstar profile took over.
     ///
     /// Each step runs only on bottles stamped below its own version, so a
-    /// bottle stamped 2 never has its DXVK guessed at again.
-    public static let current = 3
+    /// bottle stamped 2 never has its DXVK guessed at again. 4 marks the
+    /// bottles an older Rockstar profile switched.
+    public static let current = 4
 
     /// The version that marks bottles an older Steam profile switched.
     static let steamProfileVersion = 2
 
     /// The version that gives Steam back the bottles the Rockstar profile took over.
     static let rockstarRepairVersion = 3
+
+    /// The version that marks bottles without Steam an older Rockstar profile switched.
+    static let rockstarProfileVersion = 4
 
     /// Runs the migration on `bottle`: runs the steps it has not been through
     /// and stamps it, then puts it back on Recommended if it qualifies and
@@ -100,6 +113,9 @@ public enum LauncherBackendMigration {
                     "Gave '\(settings.name, privacy: .public)' back to Steam from the Rockstar profile"
                 )
             }
+            if stamp < rockstarProfileVersion, wasSwitchedByRockstarProfile(settings) {
+                settings.launcherSwitchedBackend = true
+            }
             settings.launcherBackendMigration = current
             changed = true
         }
@@ -108,7 +124,7 @@ public enum LauncherBackendMigration {
         if reset {
             restore(&settings)
             Logger.wineKit.info(
-                "Put '\(settings.name, privacy: .public)' back on Recommended; Steam keeps DXVK per executable"
+                "Put '\(settings.name, privacy: .public)' back on Recommended; its launcher keeps DXVK per executable"
             )
             changed = true
         }
@@ -119,11 +135,12 @@ public enum LauncherBackendMigration {
         return reset
     }
 
-    /// Whether the settings are on DXVK only because a Steam profile put them there.
+    /// Whether the settings are on DXVK only because a Steam or Rockstar
+    /// profile put them there.
     static func isRestorable(_ settings: BottleSettings) -> Bool {
         settings.launcherSwitchedBackend
             && settings.graphicsBackend == .dxvk
-            && settings.detectedLauncher == .steam
+            && (settings.detectedLauncher == .steam || settings.detectedLauncher == .rockstar)
     }
 
     /// Puts the settings back on Recommended and raises the notice that says so.
@@ -138,6 +155,17 @@ public enum LauncherBackendMigration {
         settings.launcherMode == .auto
             && settings.detectedLauncher == .steam
             && settings.graphicsBackend == .dxvk
+    }
+
+    /// Whether the settings look like the result of an older Rockstar profile
+    /// in a bottle without Steam: launcher mode auto, Rockstar detected, DXVK
+    /// as the backend, Auto-enable DXVK on. Run after Steam bottles the
+    /// profile took over got Steam back, so those no longer match.
+    static func wasSwitchedByRockstarProfile(_ settings: BottleSettings) -> Bool {
+        settings.launcherMode == .auto
+            && settings.detectedLauncher == .rockstar
+            && settings.graphicsBackend == .dxvk
+            && settings.autoEnableDXVK
     }
 
     /// Whether the bottle is a Steam bottle the Rockstar profile took over:

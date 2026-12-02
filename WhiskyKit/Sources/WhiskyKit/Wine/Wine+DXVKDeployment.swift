@@ -32,20 +32,20 @@ extension Wine {
     ///     without a program backend override.
     ///   - launcherCarriesDescendantPlan: A launcher started to carry a game's
     ///     plan; it still runs on DXVK.
-    ///   - autoEnableDXVK: The bottle's "auto-enable DXVK for launchers" setting.
-    ///   - detectedLauncher: The launcher the bottle's settings were tuned for.
+    ///   - launcherForcesDXVK: Whether the bottle's launcher puts every program
+    ///     in it on DXVK
+    ///     (``BottleSettings/launcherForcesDXVK(builtinD3D12IsD3DMetal:)``).
     /// - Returns: `true` when DXVK's DLLs are copied in before the program starts.
     static func deploysDXVK(
         effectiveBackend: GraphicsBackend,
         legacyProgramDXVK: Bool,
         launcherCarriesDescendantPlan: Bool,
-        autoEnableDXVK: Bool,
-        detectedLauncher: LauncherType?
+        launcherForcesDXVK: Bool
     ) -> Bool {
         effectiveBackend == .dxvk
             || legacyProgramDXVK
             || launcherCarriesDescendantPlan
-            || (autoEnableDXVK && detectedLauncher?.requiresDXVK == true)
+            || launcherForcesDXVK
     }
 
     /// Copies DXVK in when the launch needs it, then places or takes back
@@ -75,6 +75,7 @@ extension Wine {
     ///     its library games, whose plans decide which copies stay; `nil` for anything else.
     ///   - dxvkFolder: The DXVK payload.
     ///   - dxmtFolder: The DXMT payload.
+    ///   - builtinD3D12IsD3DMetal: Whether the GPTK payload is deployed.
     ///   - rockstar: The launch, for the Rockstar Games Launcher's Direct3D in
     ///     `system32` (``deployDXVK(bottle:from:rockstar:ops:)``); `nil`
     ///     deploys DXVK exactly as it was deployed before the swap existed.
@@ -89,13 +90,14 @@ extension Wine {
     static func deployLauncherAndGameLayers(
         bottle: Bottle, effectiveBackend: GraphicsBackend, programOverrides: ProgramOverrides?,
         launcherCarriesDescendantPlan: Bool, gameExecutables: [URL], steamGamesBackend: GraphicsBackend? = nil,
-        dxvkFolder: URL = Wine.dxvkFolder, dxmtFolder: URL = Wine.dxmtFolder, rockstar: RockstarD3DLaunch? = nil
+        dxvkFolder: URL = Wine.dxvkFolder, dxmtFolder: URL = Wine.dxmtFolder,
+        builtinD3D12IsD3DMetal: Bool = GPTKImporter.isDeployed(), rockstar: RockstarD3DLaunch? = nil
     ) throws -> RockstarD3DLayout? {
         let legacyProgramDXVK = programOverrides?.graphicsBackend == nil && programOverrides?.dxvk == true
         let shouldEnableDXVK = deploysDXVK(
             effectiveBackend: effectiveBackend, legacyProgramDXVK: legacyProgramDXVK,
             launcherCarriesDescendantPlan: launcherCarriesDescendantPlan,
-            autoEnableDXVK: bottle.settings.autoEnableDXVK, detectedLauncher: bottle.settings.detectedLauncher
+            launcherForcesDXVK: bottle.settings.launcherForcesDXVK(builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal)
         )
         var rockstarLayout: RockstarD3DLayout?
         if shouldEnableDXVK {
@@ -129,11 +131,15 @@ extension BottleSettings {
     /// The bottle's backend applies (no program override). Set to Recommended,
     /// it resolves for the launcher, which always means DXVK; otherwise DXVK
     /// still arrives through the launcher auto-enable when this bottle's
-    /// detected launcher requires it.
+    /// detected launcher requires it and the GPTK payload is not deployed.
     ///
-    /// - Parameter launcher: The launcher being launched.
+    /// - Parameters:
+    ///   - launcher: The launcher being launched.
+    ///   - builtinD3D12IsD3DMetal: Whether the GPTK payload is deployed.
     /// - Returns: `true` when the launch deploys DXVK.
-    public func deploysDXVK(whenLaunching launcher: LauncherType) -> Bool {
+    public func deploysDXVK(
+        whenLaunching launcher: LauncherType, builtinD3D12IsD3DMetal: Bool = GPTKImporter.isDeployed()
+    ) -> Bool {
         // A launcher resolves before any runtime check, so the runtime
         // arguments are passed as constants instead of reading the disk on
         // every view update.
@@ -149,8 +155,7 @@ extension BottleSettings {
             effectiveBackend: effectiveBackend,
             legacyProgramDXVK: false,
             launcherCarriesDescendantPlan: false,
-            autoEnableDXVK: autoEnableDXVK,
-            detectedLauncher: detectedLauncher
+            launcherForcesDXVK: launcherForcesDXVK(builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal)
         )
     }
 }

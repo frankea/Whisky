@@ -57,10 +57,15 @@ public enum LauncherFixes {
     /// - Parameters:
     ///   - url: The URL to the Windows executable file
     ///   - bottle: The bottle context for launcher configuration
+    ///   - recommendedBackend: What `.recommended` resolves to for the bottle's
+    ///     games, passed on to ``apply(to:launcher:force:recommendedBackend:)``.
     /// - Returns: `true` if launcher was detected and fixes applied, `false` otherwise
     @MainActor
     @discardableResult
-    public static func detectAndApply(from url: URL, for bottle: Bottle) -> Bool {
+    public static func detectAndApply(
+        from url: URL, for bottle: Bottle,
+        recommendedBackend: @autoclosure () -> GraphicsBackend = GraphicsBackendResolver.resolve()
+    ) -> Bool {
         // Check if launcher compatibility mode is enabled
         guard bottle.settings.launcherCompatibilityMode,
               bottle.settings.launcherMode == .auto
@@ -79,8 +84,8 @@ public enum LauncherFixes {
             return false
         }
 
-        // Rockstar's profile is bottle-wide DXVK, and a Steam bottle's games run
-        // on D3DMetal: starting Rockstar's launcher from the Programs tab took
+        // Rockstar's profile can be bottle-wide DXVK (without the GPTK payload),
+        // and a Steam bottle's games run on D3DMetal: starting Rockstar's launcher from the Programs tab took
         // GTA V Enhanced and every other Steam game off it (#382). The launcher
         // gets its own entries from the launch either way.
         guard !(detectedLauncher == .rockstar && hasSteam(bottle)) else {
@@ -89,7 +94,7 @@ public enum LauncherFixes {
         }
 
         // Apply launcher-specific fixes and save synchronously
-        apply(to: bottle, launcher: detectedLauncher)
+        apply(to: bottle, launcher: detectedLauncher, recommendedBackend: recommendedBackend())
 
         return true
     }
@@ -136,8 +141,8 @@ public enum LauncherFixes {
         to bottle: Bottle, launcher: LauncherType, force: Bool = false,
         recommendedBackend: GraphicsBackend = GraphicsBackendResolver.resolve()
     ) {
-        // Rockstar's profile is bottle-wide DXVK: the setting, and the DXVK
-        // preset `requiresDXVK` adds to the bottle's overrides (and so to every
+        // Without the GPTK payload, Rockstar's profile is bottle-wide DXVK: the
+        // setting, and the DXVK preset `requiresDXVK` adds to the bottle's overrides (and so to every
         // Steam game's plan) for as long as Rockstar is the detected launcher.
         // A Steam bottle's games run on D3DMetal, so the profile is never
         // applied there, forced or not (#382), and the bottle's settings are
@@ -168,13 +173,8 @@ public enum LauncherFixes {
             bottle.settings.gpuSpoofing = true
 
         case .rockstar:
-            // Still bottle-wide (the launcher layer adds the preset too): only
-            // Launcher.exe and SocialClubHelper.exe get entries of their own,
-            // and the rest of the standalone launcher's processes have not been
-            // mapped. Never reached in a bottle with Steam (above).
-            if bottle.settings.autoEnableDXVK {
-                bottle.settings.dxvk = true
-            }
+            // Never reached in a bottle with Steam (above).
+            applyRockstarBackend(to: bottle, recommendedBackend: recommendedBackend)
 
         case .eaApp:
             // EA App needs GPU spoofing to pass checks
@@ -268,6 +268,41 @@ public enum LauncherFixes {
     @MainActor
     private static func hasSteam(_ bottle: Bottle) -> Bool {
         bottle.settings.detectedLauncher == .steam || SteamLibrary.detectInstall(bottleURL: bottle.url) != nil
+    }
+
+    /// The Rockstar profile's part in the bottle's backend, in a bottle
+    /// without Steam.
+    ///
+    /// Over D3DMetal the bottle is left on its backend, and one the profile
+    /// switched to DXVK goes back to Recommended (with the migration's
+    /// notice): `Launcher.exe` can only draw on Wine's own `d3d11` in
+    /// `system32`, which Whisky puts there only while the bottle's programs
+    /// don't all load DXVK, so a bottle-wide DXVK kept it at "failed to
+    /// initialize" (#408). `Launcher.exe` and `SocialClubHelper.exe` get their
+    /// Direct3D through entries of their own. Otherwise, with Auto-enable DXVK
+    /// on, the bottle goes to DXVK as before: Wine's own Direct3D is in the
+    /// runtime, and the standalone launcher's other processes have not been
+    /// mapped. A switch from Recommended is marked as the profile's, so the
+    /// bottle goes back once the payload is installed (``LauncherBackendMigration``).
+    @MainActor
+    private static func applyRockstarBackend(to bottle: Bottle, recommendedBackend: GraphicsBackend) {
+        if recommendedBackend == .d3dMetal {
+            if LauncherBackendMigration.isRestorable(bottle.settings) {
+                LauncherBackendMigration.restore(&bottle.settings)
+            }
+            return
+        }
+        guard bottle.settings.autoEnableDXVK, !bottle.settings.dxvk else { return }
+        // Switched and marked in one assignment, so no save can hold the
+        // switch without the mark that lets it be undone.
+        var settings = bottle.settings
+        let fromRecommended = settings.graphicsBackend == .recommended
+        settings.dxvk = true
+        if fromRecommended {
+            // After the switch: changing the backend clears the mark.
+            settings.launcherSwitchedBackend = true
+        }
+        bottle.settings = settings
     }
 
     /// The Steam profile's part in the bottle's backend.

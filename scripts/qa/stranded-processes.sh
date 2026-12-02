@@ -81,6 +81,11 @@ stop_bottle() {
     WINEPREFIX=$bottle "$libraries/Wine/bin/wineserver" -k 2>/dev/null || true
 }
 
+# From launch until the wineserver is killed, any exit (a failed lookup
+# included) stops what this run started. After the kill, the leftovers are
+# the result, so they stay for Whisky to stop.
+trap stop_bottle EXIT
+
 log=$(mktemp -t waitmulti)
 WINEPREFIX=$bottle WINEMSYNC=1 WINEDEBUG=-all \
     "$libraries/Wine/bin/wine64" 'C:\waitmulti.exe' > "$log" 2>&1 &
@@ -105,11 +110,11 @@ done
 echo "waitmulti=$client wineserver=$server (server folder ${server_folder#/})"
 if [ -z "$client" ] || [ -z "$server" ]; then
     echo "Couldn't find both processes; stopping the bottle. Log: $log"
-    stop_bottle
     exit 1
 fi
 
 kill -9 "$server"
+trap - EXIT
 sleep 15
 if kill -0 "$client" 2>/dev/null; then
     ps -o pid,%cpu,time,stat -p "$client" | tail -1

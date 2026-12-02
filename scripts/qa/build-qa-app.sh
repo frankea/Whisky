@@ -20,6 +20,9 @@
 # OUT_DIR holds only what this script writes (src, dd, build.log and a
 # .whisky-qa marker). A folder that has other contents and no marker is
 # refused, so pointing OUT_DIR at the wrong place can't delete anything.
+# Building and --clean both stop while WhiskyQA, a Wine process in one of
+# its bottles, or anything using OUT_DIR is still running. --clean removes
+# the WhiskyQA app data for the whole account, as there is only one copy.
 
 set -euo pipefail
 
@@ -31,6 +34,28 @@ absolute() {
     (cd "$1" && pwd)
 }
 
+# Stops when a WhiskyQA copy, a Wine process in its container, or a build in
+# OUT_DIR ($1) is running, so cleaning or rebuilding never pulls files out
+# from under a session that is still using them.
+check_idle() {
+    if lsappinfo find bundleid=com.franke.WhiskyQA | grep -q .; then
+        echo "WhiskyQA is running; quit it first."
+        exit 1
+    fi
+    local pid files
+    for pid in $(pgrep -f '\.exe|bin/wineserver' || true); do
+        files=$(lsof -p "$pid" 2>/dev/null || true)
+        if grep -qF "/Containers/com.franke.WhiskyQA/" <<< "$files"; then
+            echo "A Wine process is still running in a WhiskyQA bottle (pid $pid); stop it first."
+            exit 1
+        fi
+    done
+    if pgrep -f "$1/" > /dev/null; then
+        echo "Something is still using $1 (a build or test run); wait for it to finish."
+        exit 1
+    fi
+}
+
 # Refuses an OUT_DIR this script didn't create, unless it's empty.
 check_out() {
     if [ ! -f "$1/.whisky-qa" ] && [ -n "$(ls -A "$1")" ]; then
@@ -40,6 +65,8 @@ check_out() {
 }
 
 if [ "${1:-}" = "--clean" ]; then
+    out=${2:-$default_out}
+    check_idle "$out"
     # macOS keeps the container folder itself (its metadata file can't be
     # removed), so empty it instead.
     container=~/Library/Containers/com.franke.WhiskyQA
@@ -52,7 +79,6 @@ if [ "${1:-}" = "--clean" ]; then
         ~/Library/Caches/com.franke.WhiskyQA
     defaults delete com.franke.WhiskyQA 2>/dev/null || true
     echo "Removed the WhiskyQA bottles, engine, logs and settings."
-    out=${2:-$default_out}
     if [ -f "$out/.whisky-qa" ]; then
         rm -rf "$out/src" "$out/dd" "$out/build.log" "$out/.whisky-qa"
         rmdir "$out" 2>/dev/null || true
@@ -66,6 +92,7 @@ out=$(absolute "${2:-$default_out}")
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 
 check_out "$out"
+check_idle "$out"
 touch "$out/.whisky-qa"
 rm -rf "$out/src"
 mkdir -p "$out/src"

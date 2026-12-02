@@ -45,7 +45,17 @@ uses() {
     grep -qF "$2" <<< "$files"
 }
 
-# Stops everything this run started in the bottle, for an early exit.
+# Only an idle bottle: then every process this script finds, kills or stops
+# in it is one this run started, never someone's game or another run.
+for pid in $(pgrep -f '\.exe|bin/wineserver' || true); do
+    if uses "$pid" "$bottle/" || uses "$pid" "$server_folder/"; then
+        echo "Something is already running in this bottle (pid $pid)."
+        echo "Stop it first, or use a fresh throwaway bottle."
+        exit 1
+    fi
+done
+
+# Stops what this run started; the bottle was idle before it.
 stop_bottle() {
     WINEPREFIX=$bottle "$libraries/Wine/bin/wineserver" -k 2>/dev/null || true
 }

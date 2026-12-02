@@ -37,17 +37,38 @@ device=$(printf "%x" "$(stat -f %d "$bottle")")
 inode=$(printf "%x" "$(stat -f %i "$bottle")")
 server_folder="/server-$device-$inode"
 
-# Whether process $1 has files open in $2 (a fixed string).
+# The PIDs whose command line matches $1. A failed lookup stops the script
+# rather than reading as "nothing running". Assign the result to a variable
+# (not `for pid in $(pids ...)`), so `set -e` sees the failure.
+pids() {
+    local status=0
+    pgrep -f "$1" || status=$?
+    if [ "$status" -gt 1 ]; then
+        echo "pgrep failed (status $status); stopping." >&2
+        exit 1
+    fi
+}
+
+# Whether process $1 has files open in $2 (a fixed string). A process that
+# exited in the meantime uses nothing; lsof failing on a live one stops the
+# script.
 uses() {
     # Not `lsof | grep -q`: with pipefail, grep closing early fails the pipe.
     local files
-    files=$(lsof -p "$1" 2>/dev/null || true)
+    if ! files=$(lsof -p "$1" 2>/dev/null); then
+        if kill -0 "$1" 2>/dev/null; then
+            echo "lsof couldn't read process $1; stopping." >&2
+            exit 1
+        fi
+        return 1
+    fi
     grep -qF "$2" <<< "$files"
 }
 
 # Only an idle bottle: then every process this script finds, kills or stops
 # in it is one this run started, never someone's game or another run.
-for pid in $(pgrep -f '\.exe|bin/wineserver' || true); do
+running=$(pids '\.exe|bin/wineserver')
+for pid in $running; do
     if uses "$pid" "$bottle/" || uses "$pid" "$server_folder/"; then
         echo "Something is already running in this bottle (pid $pid)."
         echo "Stop it first, or use a fresh throwaway bottle."
@@ -68,13 +89,15 @@ sleep 10
 # Only processes of this bottle: another bottle's waitmulti or wineserver
 # must never be picked, let alone killed.
 client=""
-for pid in $(pgrep -f 'waitmulti\.exe' || true); do
+waiters=$(pids 'waitmulti\.exe')
+for pid in $waiters; do
     if uses "$pid" "$bottle/"; then
         client=$pid
     fi
 done
 server=""
-for pid in $(pgrep -f "bin/wineserver" || true); do
+servers=$(pids "bin/wineserver")
+for pid in $servers; do
     if uses "$pid" "$server_folder/"; then
         server=$pid
     fi
@@ -96,7 +119,8 @@ else
 fi
 
 echo "Wine processes still using the bottle:"
-for pid in $(pgrep -f '\.exe' || true); do
+left=$(pids '\.exe')
+for pid in $left; do
     if uses "$pid" "$bottle/"; then
         ps -o pid,%cpu,stat,command -p "$pid" | tail -1 | cut -c1-100
     fi

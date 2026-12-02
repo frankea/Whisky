@@ -50,7 +50,13 @@ check_idle() {
             exit 1
         fi
     done
-    if pgrep -f "$1/" > /dev/null; then
+    # A fixed-string match on every other process's command line (pgrep
+    # would read the path as a regular expression). This script's own
+    # command line, and its subshells' copies of it, don't count.
+    local own commands
+    own=$(ps -o command= -p $$)
+    commands=$(ps -axo command= | OWN=$own awk '$0 != ENVIRON["OWN"]')
+    if grep -qF -- "$1/" <<< "$commands"; then
         echo "Something is still using $1 (a build or test run); wait for it to finish."
         exit 1
     fi
@@ -66,6 +72,11 @@ check_out() {
 
 if [ "${1:-}" = "--clean" ]; then
     out=${2:-$default_out}
+    # Resolved like the build's OUT_DIR, so it matches a running build's
+    # paths; a missing folder is left uncreated.
+    if [ -d "$out" ]; then
+        out=$(cd "$out" && pwd)
+    fi
     check_idle "$out"
     # macOS keeps the container folder itself (its metadata file can't be
     # removed), so empty it instead.

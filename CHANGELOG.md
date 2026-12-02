@@ -54,6 +54,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   already exited. Whisky couldn't see or stop them before, and some kept
   a CPU core busy until logout; Whisky also cleans them up at launch
   ([#440]).
+- With the Game Porting Toolkit installed, the Rockstar Games Launcher
+  starts in a bottle without Steam instead of saying it "failed to
+  initialize". Detecting the launcher no longer switches the whole bottle
+  to DXVK, and a bottle an earlier version switched goes back to
+  Recommended, with a notice in its graphics settings. Thanks to [@Scryb]
+  for the report ([#408]).
 
 ## [3.10.4] - 2026-11-26 (App)
 
@@ -1767,6 +1773,7 @@ up to date.
 [#399]: https://github.com/frankea/Whisky/issues/399
 [#401]: https://github.com/frankea/Whisky/issues/401
 [#407]: https://github.com/frankea/Whisky/issues/407
+[#408]: https://github.com/frankea/Whisky/issues/408
 [#411]: https://github.com/frankea/Whisky/issues/411
 [#413]: https://github.com/frankea/Whisky/issues/413
 [#419]: https://github.com/frankea/Whisky/issues/419
@@ -1789,3 +1796,4 @@ up to date.
 [@PolarisSdesu]: https://github.com/PolarisSdesu
 [@RodrigoLScorza]: https://github.com/RodrigoLScorza
 [@rolling7ho]: https://github.com/rolling7ho
+[@Scryb]: https://github.com/Scryb

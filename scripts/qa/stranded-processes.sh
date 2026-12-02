@@ -32,24 +32,47 @@ if [ ! -f "$exe" ]; then
     x86_64-w64-mingw32-gcc -O2 -o "$exe" "$here/waitmulti.c"
 fi
 
+# Wine names a prefix's server folder server-<device>-<inode>, both in hex.
+device=$(printf "%x" "$(stat -f %d "$bottle")")
 inode=$(printf "%x" "$(stat -f %i "$bottle")")
+server_folder="/server-$device-$inode"
+
+# Whether process $1 has files open in $2 (a fixed string).
+uses() {
+    # Not `lsof | grep -q`: with pipefail, grep closing early fails the pipe.
+    local files
+    files=$(lsof -p "$1" 2>/dev/null || true)
+    grep -qF "$2" <<< "$files"
+}
+
+# Stops everything this run started in the bottle, for an early exit.
+stop_bottle() {
+    WINEPREFIX=$bottle "$libraries/Wine/bin/wineserver" -k 2>/dev/null || true
+}
+
 log=$(mktemp -t waitmulti)
 WINEPREFIX=$bottle WINEMSYNC=1 WINEDEBUG=-all \
     "$libraries/Wine/bin/wine64" 'C:\waitmulti.exe' > "$log" 2>&1 &
 sleep 10
 
-client=$(pgrep -f 'waitmulti\.exe' | head -1 || true)
+# Only processes of this bottle: another bottle's waitmulti or wineserver
+# must never be picked, let alone killed.
+client=""
+for pid in $(pgrep -f 'waitmulti\.exe' || true); do
+    if uses "$pid" "$bottle/"; then
+        client=$pid
+    fi
+done
 server=""
 for pid in $(pgrep -f "bin/wineserver" || true); do
-    # Not `lsof | grep -q`: with pipefail, grep closing early fails the pipe.
-    files=$(lsof -p "$pid" 2>/dev/null || true)
-    if grep -q "server-[0-9a-f]*-$inode" <<< "$files"; then
+    if uses "$pid" "$server_folder/"; then
         server=$pid
     fi
 done
-echo "waitmulti=$client wineserver=$server (bottle inode $inode)"
+echo "waitmulti=$client wineserver=$server (server folder ${server_folder#/})"
 if [ -z "$client" ] || [ -z "$server" ]; then
-    echo "Couldn't find both processes; log: $log"
+    echo "Couldn't find both processes; stopping the bottle. Log: $log"
+    stop_bottle
     exit 1
 fi
 
@@ -64,8 +87,7 @@ fi
 
 echo "Wine processes still using the bottle:"
 for pid in $(pgrep -f '\.exe' || true); do
-    files=$(lsof -p "$pid" 2>/dev/null || true)
-    if grep -qF "$bottle" <<< "$files"; then
+    if uses "$pid" "$bottle/"; then
         ps -o pid,%cpu,stat,command -p "$pid" | tail -1 | cut -c1-100
     fi
 done

@@ -15,24 +15,58 @@
 # - doesn't claim whisky:// links.
 #
 # It prints the app's path and how to launch it. Everything it creates can be
-# removed with `scripts/qa/build-qa-app.sh --clean`.
+# removed with `scripts/qa/build-qa-app.sh --clean [OUT_DIR]`.
+#
+# OUT_DIR holds only what this script writes (src, dd, build.log and a
+# .whisky-qa marker). A folder that has other contents and no marker is
+# refused, so pointing OUT_DIR at the wrong place can't delete anything.
 
 set -euo pipefail
 
+default_out=${TMPDIR:-/tmp}/whisky-qa
+
+# Absolute, so the paths still hold after the build changes directory.
+absolute() {
+    mkdir -p "$1"
+    (cd "$1" && pwd)
+}
+
+# Refuses an OUT_DIR this script didn't create, unless it's empty.
+check_out() {
+    if [ ! -f "$1/.whisky-qa" ] && [ -n "$(ls -A "$1")" ]; then
+        echo "$1 isn't empty and wasn't made by this script; choose another OUT_DIR."
+        exit 1
+    fi
+}
+
 if [ "${1:-}" = "--clean" ]; then
-    rm -rf ~/Library/Containers/com.franke.WhiskyQA \
-        ~/Library/Application\ Support/com.franke.WhiskyQA \
+    # macOS keeps the container folder itself (its metadata file can't be
+    # removed), so empty it instead.
+    container=~/Library/Containers/com.franke.WhiskyQA
+    if [ -d "$container" ]; then
+        find "$container" -mindepth 1 -maxdepth 1 \
+            ! -name .com.apple.containermanagerd.metadata.plist -exec rm -rf {} +
+    fi
+    rm -rf ~/Library/Application\ Support/com.franke.WhiskyQA \
         ~/Library/Logs/com.franke.WhiskyQA \
         ~/Library/Caches/com.franke.WhiskyQA
     defaults delete com.franke.WhiskyQA 2>/dev/null || true
     echo "Removed the WhiskyQA bottles, engine, logs and settings."
+    out=${2:-$default_out}
+    if [ -f "$out/.whisky-qa" ]; then
+        rm -rf "$out/src" "$out/dd" "$out/build.log" "$out/.whisky-qa"
+        rmdir "$out" 2>/dev/null || true
+        echo "Removed the build in $out."
+    fi
     exit 0
 fi
 
 ref=${1:-origin/main}
-out=${2:-${TMPDIR:-/tmp}/whisky-qa}
+out=$(absolute "${2:-$default_out}")
 repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 
+check_out "$out"
+touch "$out/.whisky-qa"
 rm -rf "$out/src"
 mkdir -p "$out/src"
 git -C "$repo" archive "$ref" | tar -x -C "$out/src"

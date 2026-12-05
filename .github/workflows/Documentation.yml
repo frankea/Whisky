@@ -7,6 +7,13 @@ on:
       - 'WhiskyKit/**'
       - 'dist/pages/**'
       - '.github/workflows/Documentation.yml'
+      - 'scripts/download-badges.py'
+  # The README's download badges are files on Pages (see the "Generate
+  # download badges" step), so redeploy every six hours to keep the counts
+  # current. Not on release events: those run on the tag, and the
+  # github-pages environment only deploys from main.
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 # Sets permissions for GitHub Pages deployment
@@ -68,6 +75,22 @@ jobs:
             cp -R dist/pages/. docs/
           fi
           ls -la docs/
+
+      # App downloads only (DMGs on app-v* releases), not the engine archives
+      # the app fetches itself. If the GitHub API fails, keep the live badges
+      # rather than failing a deployment that may carry an appcast update.
+      - name: Generate download badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if ! python3 -I scripts/download-badges.py docs/badges; then
+            echo "::warning::Counting downloads failed; republishing the live badges"
+            mkdir -p docs/badges
+            for file in downloads.json latest.json; do
+              curl -fsSL "https://frankea.github.io/Whisky/badges/$file" -o "docs/badges/$file" \
+                || rm -f "docs/badges/$file"
+            done
+          fi
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5

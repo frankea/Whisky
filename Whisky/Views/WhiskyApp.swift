@@ -47,10 +47,12 @@ struct WhiskyApp: App {
     @State private var showMigrate: Bool = false
     @State private var showDiagnosticsSheet: Bool = false
     @State private var showTroubleshootingPicker: Bool = false
-    @State private var showTroubleshootingWizard: Bool = false
-    @State private var troubleshootingBottle: Bottle?
-    @State private var troubleshootingProgram: Program?
-    @State private var troubleshootingEntryContext: EntryContext?
+    /// The wizard sheet's target. Item-based: a flag-presented sheet whose
+    /// content read separate optionals opened empty from the Help menu.
+    @State private var troubleshootingTarget: TroubleshootingTarget?
+    /// What the Help menu picker chose, presented once the picker is gone:
+    /// a sheet can't open while the one before it is still closing.
+    @State private var pendingTroubleshootingTarget: TroubleshootingTarget?
     @State private var crashDiagnosisBanner: CrashDiagnosisBannerState?
     @State private var crashDiagnosisSheet: CrashDiagnosisBannerState?
     @State private var crashDiagnosisLogText: String = ""
@@ -156,28 +158,26 @@ struct WhiskyApp: App {
                     DiagnosticsPickerSheet()
                         .environmentObject(BottleVM.shared)
                 }
-                .sheet(isPresented: $showTroubleshootingPicker) {
+                .sheet(isPresented: $showTroubleshootingPicker, onDismiss: {
+                    troubleshootingTarget = pendingTroubleshootingTarget
+                    pendingTroubleshootingTarget = nil
+                }, content: {
                     TroubleshootingTargetPicker(
                         bottles: BottleVM.shared.bottles
                     ) { bottle, program in
-                        troubleshootingBottle = bottle
-                        troubleshootingProgram = program
-                        troubleshootingEntryContext = .helpMenu(
-                            bottleURL: bottle.url,
-                            programURL: program?.url
-                        )
-                        showTroubleshootingWizard = true
-                    }
-                }
-                .sheet(isPresented: $showTroubleshootingWizard) {
-                    if let bottle = troubleshootingBottle,
-                       let context = troubleshootingEntryContext {
-                        TroubleshootingWizardView(
+                        pendingTroubleshootingTarget = TroubleshootingTarget(
                             bottle: bottle,
-                            program: troubleshootingProgram,
-                            entryContext: context
+                            program: program,
+                            entryContext: .helpMenu(bottleURL: bottle.url, programURL: program?.url)
                         )
                     }
+                })
+                .sheet(item: $troubleshootingTarget) { target in
+                    TroubleshootingWizardView(
+                        bottle: target.bottle,
+                        program: target.program,
+                        entryContext: target.entryContext
+                    )
                 }
                 .sheet(item: $reportProblem) { context in
                     ReportProblemSheet(initial: context)
@@ -397,14 +397,15 @@ struct WhiskyApp: App {
             "crashCategory": banner.diagnosis.primaryCategory?.rawValue ?? "unknown",
             "logFileURL": banner.logFileURL.absoluteString
         ]
-        troubleshootingBottle = bottle
-        troubleshootingProgram = program
-        troubleshootingEntryContext = .launchFailure(
-            programURL: program?.url ?? URL(fileURLWithPath: banner.programPath),
-            bottleURL: bottle.url,
-            evidence: evidence
+        troubleshootingTarget = TroubleshootingTarget(
+            bottle: bottle,
+            program: program,
+            entryContext: .launchFailure(
+                programURL: program?.url ?? URL(fileURLWithPath: banner.programPath),
+                bottleURL: bottle.url,
+                evidence: evidence
+            )
         )
-        showTroubleshootingWizard = true
     }
 
     // MARK: - Audio Device Alerts

@@ -60,6 +60,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to DXVK, and a bottle an earlier version switched goes back to
   Recommended, with a notice in its graphics settings. Thanks to [@Scryb]
   for the report ([#408]).
+- Help → Troubleshoot… → Start Guided Troubleshooting opens the
+  troubleshooting wizard instead of an empty sheet ([#449]).
+- A plain program crash no longer suggests Recreate Wine Prefix.
+  A crash in the program's own code says nothing about the bottle, and
+  recreating it deletes everything installed there ([#449]).
 
 ## [3.10.4] - 2026-11-26 (App)
 
@@ -1785,6 +1790,7 @@ up to date.
 [#441]: https://github.com/frankea/Whisky/issues/441
 [#444]: https://github.com/frankea/Whisky/issues/444
 [#446]: https://github.com/frankea/Whisky/issues/446
+[#449]: https://github.com/frankea/Whisky/issues/449
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

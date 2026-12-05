@@ -100,7 +100,9 @@ jobs:
             source="$RUNNER_TEMP/live-badges"
             mkdir -p "$source"
             for file in downloads.json latest.json; do
-              curl -fsSL --max-time 20 "https://frankea.github.io/Whisky/badges/$file" -o "$source/$file" || true
+              # Empty the file on failure: a partial download must fail the -s check.
+              curl -fsSL --max-time 20 "https://frankea.github.io/Whisky/badges/$file" -o "$source/$file" \
+                || : > "$source/$file"
             done
           fi
           if [ -s "$source/downloads.json" ] && [ -s "$source/latest.json" ]; then

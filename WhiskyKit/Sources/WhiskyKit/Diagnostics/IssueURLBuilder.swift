@@ -102,7 +102,9 @@ public struct IssueLink: Equatable, Sendable {
 /// their `id`. Dropdowns don't take a prefill (neither the option text nor its
 /// index), so the macOS version and graphics backend ride in the
 /// Diagnostics text instead.
-/// A URL over about 8 KB gets an HTTP 414 error page instead of the form, so
+/// A visitor who isn't signed in to GitHub is sent to the sign-in page with
+/// the link carried along, and GitHub answers HTTP 500 instead once the link
+/// is longer than about 6.5 KB (HTTP 414 past about 8 KB for everyone), so
 /// the whole link is kept within ``maxURLLength`` bytes. What doesn't fit
 /// goes in priority order: the log excerpt loses its oldest lines first, then
 /// the whole excerpt, then the diagnosis, the settings and the system info,
@@ -114,8 +116,9 @@ public enum IssueURLBuilder {
     public static let templateName = "bug.yml"
     /// Discussions, for people without a GitHub account to file an issue with.
     public static let discussionsURL = URL(string: "https://github.com/frankea/Whisky/discussions")
-    /// The longest link this builds, in bytes. GitHub's limit is about 8 KB.
-    public static let maxURLLength = 7_500
+    /// The longest link this builds, in bytes: under the signed-out limit of
+    /// about 6.5 KB, which `scripts/qa/report-link-limit.sh` measures.
+    public static let maxURLLength = 6_000
 
     /// Shown in place of the log lines that were trimmed to fit.
     static let trimmedLogNote = "[earlier lines trimmed; the full log is in the attached ZIP]"

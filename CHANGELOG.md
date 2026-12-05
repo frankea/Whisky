@@ -39,9 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Permission prompts are now translated. macOS asks for camera,
   microphone, Terminal, folder and volume access in your language
   instead of always in English ([#429]).
-- The French translation covers more of the app, including the audio
-  troubleshooting screens. Thanks to the community translators on Crowdin
-  ([#444]).
+- The French translation covers more of the app, including diagnosis
+  explanations and some audio troubleshooting results. Thanks to the
+  community translators on Crowdin ([#444]).
 
 ### Fixed
 - Launching a program through Steam no longer shows "Crash detected".

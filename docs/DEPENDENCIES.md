@@ -9,15 +9,18 @@ See [`ReleaseWorkflow.md`](ReleaseWorkflow.md) for the assembly + publish proced
 [`.github/workflows/RuntimeTrack.yml`](../.github/workflows/RuntimeTrack.yml) for the automation that
 flags when a bundled component falls behind upstream.
 
-## Bundled in runtime `v4.8.7` (default for app 3.10.0 and later)
+## Bundled in runtime `v4.8.11` (default for app 3.10.0 and later)
 
 Built from source by CI on [frankea/winecx-gptk](https://github.com/frankea/winecx-gptk) (a mirror of
 dappermint/winecx-gptk carrying Whisky's macOS 15 floor and winebus SDL build change, plus the
 patches in its `patches/` folder: the fiber fix from dappermint/winecx-gptk#25, the gdi32 GPU
-scheduling priority stubs for Steam (#403), and the IP_TOS/IP_TTL control messages (#326)),
-commit `b15ffc5`, from upstream `58b27bf` (the tree behind upstream's `runtime-v4.8.1`), at `-O3`
-like `v4.8.3`. Against `v4.8.6` (`v4.8.3` restamped), only `gdi32.dll` and the version plist change
-size. Served by `dist/pages/WhiskyWineVersion-v4.plist`.
+scheduling priority stubs for Steam (#403), the IP_TOS/IP_TTL control messages (#326), CoreAudio
+following the default output device (#405) and spatial audio downmix (#408), msync exiting once the
+wineserver is gone (#439), and Media Foundation shared sample textures (#308); its `d3d12shim`
+also copies every device method, up to `ID3D12Device10` (#426)), commit `b27cec9`, from upstream
+`58b27bf` (the tree behind upstream's `runtime-v4.8.1`), at `-O3` like `v4.8.7`. Against `v4.8.7`,
+only `d3d12shim.dll`, `mmdevapi.dll`, `winecoreaudio.so` and the version plist change size (`ntdll.so`
+and `mfreadwrite.dll` change at the same size). Served by `dist/pages/WhiskyWineVersion-v4.plist`.
 
 | Component | Bundled version | Upstream source | Notes |
 |-----------|-----------------|-----------------|-------|
@@ -51,6 +54,7 @@ engine; only a security fix should change it.
 
 | Artifact | SHA-256 |
 |----------|---------|
+| `Libraries.tar.gz` (`v4.8.11`) | `3eaf9e3679942b614ad7360ee99edbdb4fd4e053653d1adefa680b3d4307b852` |
 | `Libraries.tar.gz` (`v4.8.7`) | `c0255fda329db7feaf5e6bf1bca4a80236a2f12cd8a48f470517c4162114c372` |
 | `Libraries.tar.gz` (`v4.8.6`) | `60c0c393aa40cb697877676e6289efd4b55e032ad0778c2cd313865f6b5fad56` |
 | `Libraries.tar.gz` (`v4.8.5`, withdrawn) | `ec81fe6a9be31104b631ff1de0f2b23f174d0d77e0c124f80def84fe535a1905` |

@@ -14,7 +14,7 @@
 		<string>https://ghfast.top/{url}</string>
 	</array>
 	<key>sha256</key>
-	<string>c0255fda329db7feaf5e6bf1bca4a80236a2f12cd8a48f470517c4162114c372</string>
+	<string>3eaf9e3679942b614ad7360ee99edbdb4fd4e053653d1adefa680b3d4307b852</string>
 	<key>version</key>
 	<dict>
 		<key>major</key>
@@ -22,7 +22,7 @@
 		<key>minor</key>
 		<integer>8</integer>
 		<key>patch</key>
-		<integer>7</integer>
+		<integer>11</integer>
 	</dict>
 </dict>
 </plist>

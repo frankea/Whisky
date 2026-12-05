@@ -77,22 +77,37 @@ jobs:
           ls -la docs/
 
       # App downloads only (DMGs on app-v* releases), not the engine archives
-      # the app fetches itself. If the GitHub API fails, keep the live badges
-      # rather than failing a deployment that may carry an appcast update.
-      # Bounded so a slow API can't hold up that deployment either.
-      - name: Generate download badges
+      # the app fetches itself. Counting is bounded and allowed to fail, so a
+      # slow or failing GitHub API can't hold up or fail a deployment that may
+      # carry an appcast update; the next step then republishes the live badges.
+      - name: Count downloads
+        id: badges
         timeout-minutes: 3
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/download-badges.py "$RUNNER_TEMP/badges"
+
+      # Publishes the pair only when both files are there, so the badges never
+      # break over a half-written or half-fetched set.
+      - name: Stage download badges
+        env:
+          COUNTED: ${{ steps.badges.outcome == 'success' }}
         run: |
-          if ! python3 -I scripts/download-badges.py docs/badges; then
+          source="$RUNNER_TEMP/badges"
+          if [ "$COUNTED" != "true" ]; then
             echo "::warning::Counting downloads failed; republishing the live badges"
-            mkdir -p docs/badges
+            source="$RUNNER_TEMP/live-badges"
+            mkdir -p "$source"
             for file in downloads.json latest.json; do
-              curl -fsSL --max-time 20 "https://frankea.github.io/Whisky/badges/$file" -o "docs/badges/$file" \
-                || rm -f "docs/badges/$file"
+              curl -fsSL --max-time 20 "https://frankea.github.io/Whisky/badges/$file" -o "$source/$file" || true
             done
+          fi
+          if [ -s "$source/downloads.json" ] && [ -s "$source/latest.json" ]; then
+            mkdir -p docs/badges
+            cp "$source/downloads.json" "$source/latest.json" docs/badges/
+          else
+            echo "::warning::No complete set of download badges to publish"
           fi
 
       - name: Upload Pages Artifact

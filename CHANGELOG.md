@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The log a problem report quotes no longer fills up with MoltenVK's list of
+  supported Vulkan extensions, which every Wine process that starts Vulkan
+  prints. Those lines are replaced by a count, so the report shows more of
+  the run itself ([#451]).
+
 ## [3.10.5] - 2026-12-04 (App)
 
 ### Added
@@ -1795,6 +1801,7 @@ up to date.
 [#444]: https://github.com/frankea/Whisky/issues/444
 [#446]: https://github.com/frankea/Whisky/issues/446
 [#449]: https://github.com/frankea/Whisky/issues/449
+[#451]: https://github.com/frankea/Whisky/issues/451
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

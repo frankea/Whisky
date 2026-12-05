@@ -80,3 +80,11 @@ struct TroubleshootingTargetPicker: View {
         }
     }
 }
+
+/// The bottle, program and entry point a Guided Troubleshooting sheet opens on.
+struct TroubleshootingTarget: Identifiable {
+    let id = UUID()
+    let bottle: Bottle
+    let program: Program?
+    let entryContext: EntryContext
+}

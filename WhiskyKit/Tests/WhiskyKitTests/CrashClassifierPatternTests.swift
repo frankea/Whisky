@@ -187,6 +187,21 @@ final class CrashClassifierPatternTests: XCTestCase {
         )
     }
 
+    func testGenericCrashDoesNotSuggestRecreatingThePrefix() {
+        // A crash in the program's own code says nothing about the prefix, and
+        // recreating the prefix deletes everything installed in the bottle.
+        let classifier = CrashClassifier()
+        let logs = [
+            "wine: Unhandled page fault on read access to 0000000000000000 at address 00000001400014DC (thread 0150)",
+            "0080:err:seh:NtRaiseException Unhandled exception code c0000005 flags 0 addr 0x7b012345"
+        ]
+        for log in logs {
+            let ids = classifier.classify(log: log).applicableRemediationIds
+            XCTAssertFalse(ids.contains("reinstall-prefix"), "\(log) suggests recreating the prefix")
+            XCTAssertTrue(ids.contains("switch-backend"), "\(log) lost its backend suggestion")
+        }
+    }
+
     func testClassifyHeadlineGenerated() {
         let classifier = CrashClassifier()
         let log = "EasyAntiCheat.exe: Fatal error - EasyAntiCheat is not installed"

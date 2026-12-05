@@ -76,7 +76,7 @@
       "regex": "(?:err:seh|Unhandled exception).*c0000005",
       "tags": ["crash", "access-violation", "segfault"],
       "captureGroups": null,
-      "remediationActionIds": ["switch-backend", "reinstall-prefix"]
+      "remediationActionIds": ["switch-backend"]
     },
     {
       "id": "page-fault",
@@ -87,7 +87,7 @@
       "regex": "wine: Unhandled page fault on (?:read|write|execute) access",
       "tags": ["crash", "page-fault", "segfault"],
       "captureGroups": null,
-      "remediationActionIds": ["switch-backend", "reinstall-prefix"]
+      "remediationActionIds": ["switch-backend"]
     },
     {
       "id": "nt-raise-exception",

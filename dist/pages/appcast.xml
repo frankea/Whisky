@@ -6,6 +6,32 @@
         <description>Whisky update feed</description>
         <language>en</language>
         <item>
+            <title>Whisky 3.10.5</title>
+            <pubDate>Sat, 05 Dec 2026 04:38:05 GMT</pubDate>
+            <sparkle:version>65</sparkle:version>
+            <sparkle:shortVersionString>3.10.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+                <p>Whisky 3.10.5 stops Wine programs that outlive their bottle's server, downloads the engine more reliably, and lets you pick any locale.</p>
+                <ul>
+                    <li><strong>The Rockstar Games Launcher starts with the Game Porting Toolkit</strong> in a bottle without Steam, instead of saying it failed to initialize.</li>
+                    <li><strong>Stopping a bottle stops everything in it</strong>, including Wine programs left behind when the bottle's wineserver had already exited. Some of them kept a CPU core busy until you logged out.</li>
+                    <li><strong>The engine download falls back to mirrors</strong> when GitHub is slow or unreachable, and Macs set to mainland China try the mirrors first. Every download is still checked against the engine's published hash.</li>
+                    <li><strong>Help &gt; Report a Problem</strong> opens a prefilled GitHub bug report, with personal details removed.</li>
+                    <li><strong>Locale Override has a Custom entry</strong> for any locale identifier, such as en_IN.UTF-8.</li>
+                    <li><strong>No more false "Crash detected" for Steam</strong>, and Guided Troubleshooting no longer offers to install DXVK with winetricks.</li>
+                    <li><strong>Permission prompts are translated</strong>, and French covers more of the app.</li>
+                    <li><strong>Rain World</strong> has a Game Configuration that runs it on DXMT.</li>
+                </ul>
+                <p>See the <a href="https://github.com/frankea/Whisky/releases/tag/app-v3.10.5">release notes</a> for the full changelog.</p>
+            ]]></description>
+            <enclosure
+                url="https://github.com/frankea/Whisky/releases/download/app-v3.10.5/Whisky-3.10.5.dmg"
+                sparkle:edSignature="dZxFtVs0ruPrYqevyl32gWY896Gmjt2zdlMerhJ2M7/dgTHJt+BYlvcBLH5VgecRRDXazoT1At6NVyN7+59VAQ=="
+                length="13557414"
+                type="application/octet-stream" />
+        </item>
+        <item>
             <title>Whisky 3.10.4</title>
             <pubDate>Thu, 26 Nov 2026 15:37:40 GMT</pubDate>
             <sparkle:version>64</sparkle:version>

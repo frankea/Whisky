@@ -275,13 +275,52 @@ public struct ProblemReport: Equatable, Sendable {
         }.value
     }
 
-    /// The last ``logLineCount`` lines of a log, read off the main thread.
+    /// How many lines are read before MoltenVK's details are left out, so a
+    /// log full of them still quotes ``logLineCount`` lines of the run.
+    static let rawLogLineCount = 2_000
+
+    /// The last ``logLineCount`` lines of a log, read off the main thread,
+    /// without MoltenVK's start-up details.
     public static func readLogTail(_ url: URL?) async -> String? {
         guard let url else { return nil }
         return await Task.detached(priority: .userInitiated) {
             guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return nil }
-            return DiagnosticExporter.tailOfLogFile(url, lineCount: logLineCount)
+            let raw = DiagnosticExporter.tailOfLogFile(url, lineCount: rawLogLineCount)
+            return omittingMoltenVKDetails(raw)
+                .split(separator: "\n", omittingEmptySubsequences: false)
+                .suffix(logLineCount)
+                .joined(separator: "\n")
         }.value
+    }
+
+    /// A log with the indented lines under each `[mvk-info]` heading replaced
+    /// by a count.
+    ///
+    /// Every Wine process that starts Vulkan has MoltenVK list its supported
+    /// extensions (about 150) and the GPU's features, which otherwise fill the
+    /// quoted log. The headings stay, and MoltenVK's warnings and errors are
+    /// kept whole.
+    static func omittingMoltenVKDetails(_ log: String) -> String {
+        var kept: [String] = []
+        var inDetails = false
+        var omitted = 0
+        let note = { (count: Int) in "\t(\(count) \(count == 1 ? "line" : "lines") of MoltenVK details left out)" }
+        for line in log.split(separator: "\n", omittingEmptySubsequences: false) {
+            if inDetails, line.hasPrefix("\t") {
+                omitted += 1
+                continue
+            }
+            if omitted > 0 {
+                kept.append(note(omitted))
+                omitted = 0
+            }
+            inDetails = line.hasPrefix("[mvk-info]")
+            kept.append(String(line))
+        }
+        if omitted > 0 {
+            kept.append(note(omitted))
+        }
+        return kept.joined(separator: "\n")
     }
 }
 

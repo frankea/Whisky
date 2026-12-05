@@ -42,11 +42,15 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
 API = "https://api.github.com"
 APP_TAG_PREFIX = "app-v"
+# Give up on the whole fetch after this long, so the workflow can fall back
+# to the live badges instead of waiting on a slow API.
+DEADLINE_SECONDS = 90
 
 # The same formatting and colours as Shields' own downloads badge
 # (services/text-formatters.js metric(), color-formatters.js downloadCount()),
@@ -89,7 +93,10 @@ def fetch_releases(repo):
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     url = f"{API}/repos/{repo}/releases?per_page=100"
     releases = []
+    deadline = time.monotonic() + DEADLINE_SECONDS
     while url:
+        if time.monotonic() > deadline:
+            raise TimeoutError(f"fetching releases took over {DEADLINE_SECONDS} s")
         request = urllib.request.Request(url)
         request.add_header("Accept", "application/vnd.github+json")
         request.add_header("X-GitHub-Api-Version", "2022-11-28")

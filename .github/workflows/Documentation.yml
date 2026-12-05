@@ -79,7 +79,10 @@ jobs:
       # App downloads only (DMGs on app-v* releases), not the engine archives
       # the app fetches itself. If the GitHub API fails, keep the live badges
       # rather than failing a deployment that may carry an appcast update.
+      # Bounded so a slow API can't hold up that deployment either.
       - name: Generate download badges
+        timeout-minutes: 3
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -87,7 +90,7 @@ jobs:
             echo "::warning::Counting downloads failed; republishing the live badges"
             mkdir -p docs/badges
             for file in downloads.json latest.json; do
-              curl -fsSL "https://frankea.github.io/Whisky/badges/$file" -o "docs/badges/$file" \
+              curl -fsSL --max-time 20 "https://frankea.github.io/Whisky/badges/$file" -o "docs/badges/$file" \
                 || rm -f "docs/badges/$file"
             done
           fi

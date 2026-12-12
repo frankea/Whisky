@@ -59,16 +59,44 @@ final class BottleLocationValidationTests: XCTestCase {
         XCTAssertEqual(path, target.path(percentEncoded: false))
     }
 
-    func testNotWritableWhenNearestAncestorIsRegularFile() throws {
+    func testNotADirectoryWhenNearestAncestorIsRegularFile() throws {
         // If the walk-up lands on a regular file (a malformed location), the
-        // probe write fails and the result is .notWritable rather than a crash.
+        // result names that file rather than calling the location unwritable.
         let file = tempDir.appendingPathComponent("not-a-directory")
         try Data("x".utf8).write(to: file)
         let target = file.appendingPathComponent("bottle")
 
-        guard case .notWritable = BottleLocationValidation.validate(at: target, minimumFreeBytes: 0) else {
-            return XCTFail("Expected .notWritable when the nearest ancestor is a regular file")
+        let result = BottleLocationValidation.validate(at: target, minimumFreeBytes: 0)
+        XCTAssertEqual(result, .notADirectory(path: file.resolvingSymlinksInPath().path(percentEncoded: false)))
+    }
+
+    func testNotADirectoryWhenChosenLocationIsRegularFile() throws {
+        // An installer picked as the bottle path, as in ~/Downloads/SteamSetup.exe.
+        let file = tempDir.appendingPathComponent("SteamSetup.exe")
+        try Data("x".utf8).write(to: file)
+
+        let result = BottleLocationValidation.validate(at: file, minimumFreeBytes: 0)
+        XCTAssertEqual(result, .notADirectory(path: file.resolvingSymlinksInPath().path(percentEncoded: false)))
+    }
+
+    func testNotADirectoryFollowsSymlinkToRegularFile() throws {
+        let file = tempDir.appendingPathComponent("target-file")
+        try Data("x".utf8).write(to: file)
+        let link = tempDir.appendingPathComponent("link-to-file")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
+
+        guard case .notADirectory = BottleLocationValidation.validate(at: link, minimumFreeBytes: 0) else {
+            return XCTFail("Expected .notADirectory for a symlink to a regular file")
         }
+    }
+
+    func testValidForSymlinkToDirectory() throws {
+        let directory = tempDir.appendingPathComponent("real-directory")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        let link = tempDir.appendingPathComponent("link-to-directory")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: directory)
+
+        XCTAssertEqual(BottleLocationValidation.validate(at: link, minimumFreeBytes: 0), .valid)
     }
 
     func testInsufficientSpaceWhenFloorExceedsCapacity() {

@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check that the log is one of Whisky's own refused every real log, so a
   report about a program went out without its log even when Whisky had
   started it ([#382]).
+- Choosing a file, such as an installer, as a new bottle's location now
+  says that a bottle needs a folder and that programs are installed with
+  Run... after the bottle is created. Whisky used to say it couldn't write
+  to the folder, which pointed at permissions instead.
 - The log a problem report quotes no longer fills up with MoltenVK's list of
   supported Vulkan extensions, which every Wine process that starts Vulkan
   prints. Those lines are replaced by a count, so the report shows more of

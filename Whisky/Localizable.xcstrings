@@ -42973,6 +42973,22 @@
         }
       }
     },
+    "create.location.useDefault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Default Location"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Default Location"
+          }
+        }
+      }
+    },
     "create.name" : {
       "localizations" : {
         "ar" : {

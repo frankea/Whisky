@@ -24,8 +24,7 @@ struct BottleCreationView: View {
 
     @State private var newBottleName: String = ""
     @State private var newBottleVersion: WinVersion = .win10
-    @State private var newBottleURL: URL = UserDefaults.standard.url(forKey: "defaultBottleLocation")
-        ?? BottleData.defaultBottleDir
+    @State private var newBottleURL: URL = Self.defaultLocation
     @State private var nameValid: Bool = false
     @State private var locationIssue: BottleLocationValidation.ValidationResult?
 
@@ -113,6 +112,12 @@ struct BottleCreationView: View {
                 if case .accessDenied = issue, let settings = Self.filesAndFoldersSettingsURL {
                     Button("create.location.openPrivacySettings") { openURL(settings) }
                 }
+                if newBottleURL.standardizedFileURL != Self.defaultLocation.standardizedFileURL {
+                    Button("create.location.useDefault") {
+                        newBottleURL = Self.defaultLocation
+                        locationIssue = validate(newBottleURL)
+                    }
+                }
                 Button("create.location.checkAgain") { locationIssue = validate(newBottleURL) }
             }
         }
@@ -122,6 +127,12 @@ struct BottleCreationView: View {
     private func validate(_ url: URL) -> BottleLocationValidation.ValidationResult? {
         let result = BottleLocationValidation.validate(at: url)
         return result == .valid ? nil : result
+    }
+
+    /// The location a new bottle starts with: the one chosen in Settings, or
+    /// Whisky's own Bottles folder. Offered again when another one is refused.
+    private static var defaultLocation: URL {
+        UserDefaults.standard.url(forKey: "defaultBottleLocation") ?? BottleData.defaultBottleDir
     }
 
     /// Nothing can re-present the consent prompt once it has been answered, so

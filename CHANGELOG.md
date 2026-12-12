@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   says that a bottle needs a folder and that programs are installed with
   Run... after the bottle is created. Whisky used to say it couldn't write
   to the folder, which pointed at permissions instead.
+- When a new bottle's location can't be used, the warning has a Use
+  Default Location button that switches back to the default bottle folder.
 - The log a problem report quotes no longer fills up with MoltenVK's list of
   supported Vulkan extensions, which every Wine process that starts Vulkan
   prints. Those lines are replaced by a count, so the report shows more of

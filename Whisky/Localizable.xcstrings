@@ -57295,6 +57295,12 @@
             "state" : "translated",
             "value" : "“%@” doesn't contain Apple's D3DMetal files, so it can't be imported. Choose the Game Porting Toolkit disk image (.dmg) you downloaded from Apple instead."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”不含 Apple 的 D3DMetal 文件，无法导入。请改为选择你从 Apple 下载的 Game Porting Toolkit 磁盘映像（.dmg）。"
+          }
         }
       }
     },
@@ -61410,6 +61416,12 @@
             "state" : "translated",
             "value" : "Custom…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义…"
+          }
         }
       }
     },
@@ -61425,6 +61437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locale Identifier"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域标识符"
           }
         }
       }
@@ -61442,6 +61460,12 @@
             "state" : "translated",
             "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入区域标识符，格式例如 en_IN 或 en_IN.UTF-8：语言，下划线，最后为国家/地区。"
+          }
         }
       }
     },
@@ -61457,6 +61481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 没有名为 %@ 的区域设置，程序将以美式英语运行。请检查拼写，或加上 .UTF-8。"
           }
         }
       }
@@ -75059,6 +75089,12 @@
             "state" : "translated",
             "value" : "Bottle"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容器"
+          }
         }
       }
     },
@@ -75074,6 +75110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Report"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝报告"
           }
         }
       }
@@ -75091,6 +75133,12 @@
             "state" : "translated",
             "value" : "Not sure it's a bug, or want help first? Ask in Discussions"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不确定是否为 bug，或想先寻求帮助？请在 Discussions 中提问"
+          }
         }
       }
     },
@@ -75106,6 +75154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Whisky couldn't find your Downloads folder. Use Save ZIP… to choose where the ZIP goes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 找不到你的“下载”文件夹。请使用“存储 ZIP…”选择 ZIP 的保存位置。"
           }
         }
       }
@@ -75123,6 +75177,12 @@
             "state" : "translated",
             "value" : "Open a bug report on GitHub, already filled in with what was tried and your system details"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上打开 bug 报告，已预填已尝试的操作和你的系统详情"
+          }
         }
       }
     },
@@ -75138,6 +75198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Include Whisky's crash report"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含 Whisky 的崩溃报告"
           }
         }
       }
@@ -75155,6 +75221,12 @@
             "state" : "translated",
             "value" : "Whisky's own crash report from the last 7 days, redacted. It goes in the ZIP only, not in the link."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 自己的崩溃报告（最近 7 天，已脱敏）。它只会放入 ZIP，不会放进链接。"
+          }
         }
       }
     },
@@ -75170,6 +75242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Include log excerpt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含日志摘录"
           }
         }
       }
@@ -75187,6 +75265,12 @@
             "state" : "translated",
             "value" : "The end of the program's last log, or of Whisky's newest log when no program is picked"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "程序最后一次日志的末尾；未选择程序时则为 Whisky 最新日志的末尾"
+          }
         }
       }
     },
@@ -75202,6 +75286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Include bottle and program names"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含容器和程序名称"
           }
         }
       }
@@ -75219,6 +75309,12 @@
             "state" : "translated",
             "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Opening it sends the text below to GitHub in the link. The issue is published only when you submit it there."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 会在 GitHub 上预填一份 bug 报告，包含你的 Mac、引擎和容器的详情。打开它会把下方文本通过链接发送到 GitHub。只有你在那里提交时，问题才会发布。"
+          }
         }
       }
     },
@@ -75234,6 +75330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report a Problem…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题…"
           }
         }
       }
@@ -75251,6 +75353,12 @@
             "state" : "translated",
             "value" : "None"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
         }
       }
     },
@@ -75266,6 +75374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open on GitHub"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 GitHub 上打开"
           }
         }
       }
@@ -75283,6 +75397,12 @@
             "state" : "translated",
             "value" : "Text that goes into the link"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将放入链接的文本"
+          }
         }
       }
     },
@@ -75298,6 +75418,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shortened to fit in a link. The ZIP has everything."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已缩短以适配链接。ZIP 中包含全部内容。"
           }
         }
       }
@@ -75315,6 +75441,12 @@
             "state" : "translated",
             "value" : "Program"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "程序"
+          }
         }
       }
     },
@@ -75330,6 +75462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name, your full name and the secrets it recognises, but names shorter than 3 characters are left as they are. Check the text above before you submit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 上的 issue 是公开的。Whisky 会移除你的用户名、Mac 名称、全名以及它能识别的密钥，但少于 3 个字符的名称会保留原样。提交前请检查上方文本。"
           }
         }
       }
@@ -75347,6 +75485,12 @@
             "state" : "translated",
             "value" : "Report This Problem…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告此问题…"
+          }
         }
       }
     },
@@ -75362,6 +75506,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save ZIP…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储 ZIP…"
           }
         }
       }
@@ -75379,6 +75529,12 @@
             "state" : "translated",
             "value" : "Copied the report to the clipboard."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将报告拷贝到剪贴板。"
+          }
         }
       }
     },
@@ -75394,6 +75550,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saved %@ to Downloads. Drag this file into the issue. The full report is also on the clipboard."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 存储到“下载”文件夹。请将此文件拖入 issue。完整报告也已拷贝到剪贴板。"
           }
         }
       }
@@ -75411,6 +75573,12 @@
             "state" : "translated",
             "value" : "Saved %@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存储 %@。"
+          }
         }
       }
     },
@@ -75426,6 +75594,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps to reproduce (optional)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复现步骤（可选）"
           }
         }
       }
@@ -75443,6 +75617,12 @@
             "state" : "translated",
             "value" : "1. Open the bottle  2. Run the program  3. …"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 打开容器  2. 运行程序  3. …"
+          }
         }
       }
     },
@@ -75458,6 +75638,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report a Problem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
           }
         }
       }
@@ -75475,6 +75661,12 @@
             "state" : "translated",
             "value" : "What happened?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发生了什么？"
+          }
         }
       }
     },
@@ -75491,6 +75683,12 @@
             "state" : "translated",
             "value" : "For example: the game opens to a black window and closes after a few seconds."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如：游戏打开后显示黑屏窗口，几秒后关闭。"
+          }
         }
       }
     },
@@ -75506,6 +75704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The ZIP holds: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP 中包含：%@"
           }
         }
       }
@@ -75819,6 +76023,12 @@
             "state" : "translated",
             "value" : "Beta Engine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta 引擎"
+          }
         }
       }
     },
@@ -75834,6 +76044,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for Newer Beta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新的 Beta"
           }
         }
       }
@@ -75851,6 +76067,12 @@
             "state" : "translated",
             "value" : "Install Beta"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Beta"
+          }
         }
       }
     },
@@ -75867,6 +76089,12 @@
             "state" : "translated",
             "value" : "Whisky downloads the beta, verifies it, and only then swaps it in. Your bottles stay as they are, and you can switch back to the stable engine in Settings at any time."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 会先下载并验证 Beta，然后才会替换。容器保持不变，你可以随时在设置中切回稳定引擎。"
+          }
         }
       }
     },
@@ -75882,6 +76110,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install beta engine %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Beta 引擎 %@？"
           }
         }
       }
@@ -75900,6 +76134,12 @@
             "state" : "translated",
             "value" : "GitHub answered with HTTP %lld. Try again later."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 返回 HTTP %lld。请稍后重试。"
+          }
         }
       }
     },
@@ -75917,6 +76157,12 @@
             "state" : "translated",
             "value" : "Couldn't read which engine is current. Check your connection and try again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取当前引擎。请检查网络连接后重试。"
+          }
         }
       }
     },
@@ -75932,6 +76178,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Check for Beta Engines"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查 Beta 引擎"
           }
         }
       }
@@ -75949,6 +76201,12 @@
             "state" : "translated",
             "value" : "Still Broken"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍然有问题"
+          }
         }
       }
     },
@@ -75964,6 +76222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copied your result. Paste it into your issue on the page that just opened."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已拷贝你的结果。请粘贴到刚打开的页面中的 issue 里。"
           }
         }
       }
@@ -75981,6 +76245,12 @@
             "state" : "translated",
             "value" : "Yes, It's Fixed"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是的，已修复"
+          }
         }
       }
     },
@@ -75996,6 +76266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Did this beta fix your problem?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个 Beta 是否修复了你的问题？"
           }
         }
       }
@@ -76013,6 +76289,12 @@
             "state" : "translated",
             "value" : "Beta engines carry fixes that are waiting for testers. They can also break things that work today, so you can switch back to the stable engine here at any time. Your bottles stay as they are."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta 引擎包含等待测试的修复。它也可能破坏目前正常的功能，因此你可以随时在这里切回稳定引擎。容器保持不变。"
+          }
         }
       }
     },
@@ -76028,6 +76310,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installed Engine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装的引擎"
           }
         }
       }
@@ -76045,6 +76333,12 @@
             "state" : "translated",
             "value" : "%@ (beta)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（Beta）"
+          }
         }
       }
     },
@@ -76060,6 +76354,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装"
           }
         }
       }
@@ -76077,6 +76377,12 @@
             "state" : "translated",
             "value" : "There's no beta engine newer than the stable engine right now."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前没有比稳定引擎更新的 Beta 引擎。"
+          }
         }
       }
     },
@@ -76092,6 +76398,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're testing a beta engine. Thanks! Tell us how it goes on its release page, and switch back to stable if something breaks."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你正在测试 Beta 引擎，谢谢！请在其发布页告诉我们体验如何，如有问题可切回稳定版。"
           }
         }
       }
@@ -76109,6 +76421,12 @@
             "state" : "translated",
             "value" : "Release Notes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布说明"
+          }
         }
       }
     },
@@ -76124,6 +76442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch Back to Stable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切回稳定版"
           }
         }
       }
@@ -76141,6 +76465,12 @@
             "state" : "translated",
             "value" : "Whisky downloads the stable engine and replaces the beta with it. Your bottles stay as they are."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 会下载稳定引擎并用它替换 Beta。容器保持不变。"
+          }
         }
       }
     },
@@ -76156,6 +76486,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch back to the stable engine?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切回稳定引擎？"
           }
         }
       }
@@ -76173,6 +76509,12 @@
             "state" : "translated",
             "value" : "Programs are still running in %@. Quit them before changing the engine."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中仍有程序在运行。请先退出它们再更改引擎。"
+          }
         }
       }
     },
@@ -76188,6 +76530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Running Programs First"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先退出正在运行的程序"
           }
         }
       }
@@ -76205,6 +76553,12 @@
             "state" : "translated",
             "value" : "Stable engine %@ includes this beta's fixes. Switching back to stable is recommended."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稳定引擎 %@ 已包含此 Beta 的修复。建议切回稳定版。"
+          }
         }
       }
     },
@@ -76221,6 +76575,12 @@
             "state" : "translated",
             "value" : "Try Beta Engine…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用 Beta 引擎…"
+          }
         }
       }
     },
@@ -76236,6 +76596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You already have the newest beta engine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已经是最新的 Beta 引擎了。"
           }
         }
       }
@@ -76697,6 +77063,12 @@
             "state" : "translated",
             "value" : "Download Game Porting Toolkit from Apple"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 下载 Game Porting Toolkit"
+          }
         }
       }
     },
@@ -77052,6 +77424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download Game Porting Toolkit from Apple (sign in with your Apple Account), then click “Import from Game Porting Toolkit…” and choose the downloaded .dmg file. You don't need to open it first. Whisky also accepts the Evaluation environment disk image inside it, its redist folder, or an app that bundles D3DMetal, such as a Homebrew “Game Porting Toolkit.app”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 下载 Game Porting Toolkit（需登录 Apple 账户），然后点击“从 Game Porting Toolkit 导入…”并选择下载的 .dmg 文件。无需先打开它。Whisky 也接受其中的评估环境磁盘映像、其 redist 文件夹，或自带 D3DMetal 的应用（例如 Homebrew 的“Game Porting Toolkit.app”）。"
           }
         }
       }

@@ -65,6 +65,8 @@ struct ReportProblemSheet: View {
     @State var includeCrashReport = false
     /// The log `report` quotes, so the ZIP uses that same file.
     @State var reportLogURL: URL?
+    /// Whether the picked program has no log to quote, whatever the log toggle says.
+    @State var programHasNoLog = false
     /// The export Open on GitHub or Save ZIP started, so Cancel can stop it.
     @State var exportTask: Task<Void, Never>?
 
@@ -197,7 +199,7 @@ extension ReportProblemSheet {
                         .foregroundStyle(.secondary)
                     // Whisky records a log only for programs it starts, so a
                     // game started from Steam has none of its own (#382).
-                    if selectedProgram != nil, reportLogURL == nil {
+                    if programHasNoLog {
                         Text("report.includeLog.none")
                             .font(.caption)
                             .foregroundStyle(.orange)
@@ -363,7 +365,8 @@ extension ReportProblemSheet {
         try? await Task.sleep(for: .milliseconds(200))
         guard !Task.isCancelled else { return }
         let built = inputs
-        let logURL = includeLog ? logFileURL : nil
+        let availableLog = logFileURL
+        let logURL = includeLog ? availableLog : nil
         let tail = await ProblemReport.readLogTail(logURL)
         let header = await ProblemReport.readLogHeader(logURL)
         guard !Task.isCancelled else { return }
@@ -385,6 +388,7 @@ extension ReportProblemSheet {
             logHeader: header
         )
         reportLogURL = logURL
+        programHasNoLog = selectedProgram != nil && availableLog == nil
         reportInputs = built
     }
 }

@@ -184,4 +184,13 @@ extension ReportProblemSheet {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
+
+    /// The notice for a picked program with no log to quote: one for a
+    /// program Whisky never recorded a log for, another for one whose
+    /// recorded log was moved, deleted or failed the report's checks.
+    @MainActor
+    static func missingLogNotice(for program: Program?, availableLog: URL?) -> LocalizedStringKey? {
+        guard let program, availableLog == nil else { return nil }
+        return program.settings.lastLogFileURL == nil ? "report.includeLog.none" : "report.includeLog.unavailable"
+    }
 }

@@ -65,8 +65,9 @@ struct ReportProblemSheet: View {
     @State var includeCrashReport = false
     /// The log `report` quotes, so the ZIP uses that same file.
     @State var reportLogURL: URL?
-    /// Whether the picked program has no log to quote, whatever the log toggle says.
-    @State var programHasNoLog = false
+    /// Why the picked program has no log to quote, whatever the log toggle
+    /// says, or `nil` when it has one or no program is picked.
+    @State var missingLogNotice: LocalizedStringKey?
     /// The export Open on GitHub or Save ZIP started, so Cancel can stop it.
     @State var exportTask: Task<Void, Never>?
 
@@ -199,8 +200,8 @@ extension ReportProblemSheet {
                         .foregroundStyle(.secondary)
                     // Whisky records a log only for programs it starts, so a
                     // game started from Steam has none of its own (#382).
-                    if programHasNoLog {
-                        Text("report.includeLog.none")
+                    if let missingLogNotice {
+                        Text(missingLogNotice)
                             .font(.caption)
                             .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
@@ -354,7 +355,8 @@ extension ReportProblemSheet {
     /// The log to quote: the one the report was opened with, the program's
     /// last log, or the newest log when no program is picked.
     var logFileURL: URL? {
-        if selectedProgram?.url == initial.program?.url, let url = initial.logFileURL {
+        if selectedProgram?.url == initial.program?.url, let url = initial.logFileURL,
+           FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
             return url
         }
         return DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
@@ -388,7 +390,7 @@ extension ReportProblemSheet {
             logHeader: header
         )
         reportLogURL = logURL
-        programHasNoLog = selectedProgram != nil && availableLog == nil
+        missingLogNotice = Self.missingLogNotice(for: selectedProgram, availableLog: availableLog)
         reportInputs = built
     }
 }

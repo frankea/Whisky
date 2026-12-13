@@ -75274,6 +75274,22 @@
         }
       }
     },
+    "report.includeLog.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program has no log yet, because Whisky only records one for programs it starts itself. If you start it from Steam or another launcher, report on that launcher instead, or pick no program to include the bottle's newest log."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program has no log yet, because Whisky only records one for programs it starts itself. If you start it from Steam or another launcher, report on that launcher instead, or pick no program to include the bottle's newest log."
+          }
+        }
+      }
+    },
     "report.includeNames" : {
       "localizations" : {
         "en" : {

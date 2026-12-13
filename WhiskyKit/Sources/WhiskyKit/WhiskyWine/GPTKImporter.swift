@@ -253,7 +253,8 @@ public enum GPTKImporter {
             throw GPTKImportError.versionUnreadable
         }
 
-        for code in appleSignedCode where !isAppleSigned(external.appending(path: code.name), code.identifier) {
+        for code in appleCode(inExternal: external)
+            where !isAppleSigned(external.appending(path: code.name), code.identifier) {
             throw GPTKImportError.notAppleSigned("external/\(code.name)")
         }
         if let item = unsealedItem(inExternal: external) {

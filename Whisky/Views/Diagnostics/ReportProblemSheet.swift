@@ -195,6 +195,14 @@ extension ReportProblemSheet {
                     Text("report.includeLog.detail")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    // Whisky records a log only for programs it starts, so a
+                    // game started from Steam has none of its own (#382).
+                    if selectedProgram != nil, reportLogURL == nil {
+                        Text("report.includeLog.none")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             if recentCrashReport != nil {

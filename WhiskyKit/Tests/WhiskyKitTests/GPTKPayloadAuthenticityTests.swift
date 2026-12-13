@@ -16,6 +16,7 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+// swiftlint:disable file_length
 import Foundation
 import Testing
 @testable import WhiskyKit
@@ -237,6 +238,97 @@ struct GPTKPayloadAuthenticityTests {
         #expect(try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, _ in true }).version == "4.0b2")
     }
 
+    // MARK: - GPTK 4.0 beta 4 (#455)
+
+    @Test("A payload with CrossArchitecture.framework passes, and that framework is held to Apple's signature")
+    func acceptsCrossArchitecture() throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib, version: "4.0b4", withCrossArchitecture: true)
+        var checked: [String] = []
+
+        let payload = try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, identifier in
+            checked.append(identifier)
+            return true
+        })
+
+        #expect(payload.version == "4.0b4")
+        #expect(checked == [
+            "com.apple.libd3dshared", "com.apple.D3DMetal", "com.apple.CrossArchitecture"
+        ])
+    }
+
+    @Test("A payload without CrossArchitecture.framework still passes and isn't asked for it")
+    func crossArchitectureIsOptional() throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib)
+        var checked: [String] = []
+
+        _ = try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, identifier in
+            checked.append(identifier)
+            return true
+        })
+
+        #expect(!checked.contains("com.apple.CrossArchitecture"))
+    }
+
+    @Test("A CrossArchitecture.framework Apple didn't sign is refused by name")
+    func refusesUnsignedCrossArchitecture() throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib, withCrossArchitecture: true)
+
+        #expect(throws: GPTKImportError.notAppleSigned("external/CrossArchitecture.framework")) {
+            try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, identifier in
+                identifier != "com.apple.CrossArchitecture"
+            })
+        }
+    }
+
+    @Test(
+        "CrossArchitecture.framework is held to Apple's layout like D3DMetal",
+        arguments: [
+            ("Versions/Resources", "external/CrossArchitecture.framework/Versions/Resources"),
+            ("Versions/B", "external/CrossArchitecture.framework/Versions/B"),
+            ("planted.dylib", "external/CrossArchitecture.framework/planted.dylib")
+        ]
+    )
+    func refusesTamperedCrossArchitecture(planted: String, offendingItem: String) throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib, withCrossArchitecture: true)
+        let item = lib.appending(path: "external/CrossArchitecture.framework").appending(path: planted)
+        if planted.hasSuffix(".dylib") {
+            try Data("planted library".utf8).write(to: item)
+        } else {
+            try FileManager.default.createDirectory(at: item, withIntermediateDirectories: true)
+            try Data("planted library".utf8).write(to: item.appending(path: "libplanted.dylib"))
+        }
+
+        #expect(throws: GPTKImportError.unsealedItem(offendingItem)) {
+            try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, _ in true })
+        }
+    }
+
+    @Test("CrossArchitecture.framework as a link out of the payload is refused")
+    func refusesLinkedCrossArchitecture() throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib, withCrossArchitecture: true)
+        try replaceWithLink(lib.appending(path: "external/CrossArchitecture.framework"), outside: lib)
+
+        #expect(throws: GPTKImportError.unsealedItem("external/CrossArchitecture.framework")) {
+            try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, _ in true })
+        }
+    }
+
+    @Test("A framework the payload doesn't know is still refused, even in Apple's layout")
+    func refusesUnknownFramework() throws {
+        let lib = tempDir.appending(path: "lib")
+        try makePayload(at: lib)
+        try makeFakeFramework(named: "Unknown", in: lib.appending(path: "external"), version: nil)
+
+        #expect(throws: GPTKImportError.unsealedItem("external/Unknown.framework")) {
+            try GPTKImporter.validatePayload(at: lib, isAppleSigned: { _, _ in true })
+        }
+    }
+
     @Test("A folder the check cannot list is refused, since the loader can still reach into it")
     func refusesUnlistableFolder() throws {
         let lib = tempDir.appending(path: "lib")
@@ -277,7 +369,8 @@ struct GPTKPayloadAuthenticityTests {
         })
 
         let staging = store.appending(path: "lib.staging")
-        let stagedCode = GPTKImporter.appleSignedCode.map {
+        // The payload has no CrossArchitecture.framework, so only the required code is checked.
+        let stagedCode = GPTKImporter.appleSignedCode.filter { !$0.isOptional }.map {
             staging.appending(path: "external").appending(path: $0.name).path(percentEncoded: false)
         }
         #expect(checked == stagedCode)

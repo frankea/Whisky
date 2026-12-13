@@ -185,12 +185,35 @@ extension ReportProblemSheet {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
+    /// Whether the picked program is the one the report was opened about.
+    var isOpeningProgram: Bool {
+        selectedProgram?.url == initial.program?.url
+    }
+
+    /// The log to quote: the one the report was opened with, the program's
+    /// last log, or the newest log when no program is picked. A diagnosis
+    /// describes the run it was opened with, so once that run's log is gone
+    /// no other run's log stands in for it.
+    var logFileURL: URL? {
+        let fallback = DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
+        guard isOpeningProgram else { return fallback }
+        return DiagnosticExporter.reportLogFileURL(
+            openedWith: initial.logFileURL, diagnosed: initial.diagnosis != nil, fallback: fallback
+        )
+    }
+
     /// The notice for a picked program with no log to quote: one for a
     /// program Whisky never recorded a log for, another for one whose
-    /// recorded log was moved, deleted or failed the report's checks.
+    /// recorded log, or the log the report was opened with, was moved,
+    /// deleted or failed the report's checks.
     @MainActor
-    static func missingLogNotice(for program: Program?, availableLog: URL?) -> LocalizedStringKey? {
+    static func missingLogNotice(
+        for program: Program?,
+        availableLog: URL?,
+        openedWithLog: Bool
+    ) -> LocalizedStringKey? {
         guard let program, availableLog == nil else { return nil }
-        return program.settings.lastLogFileURL == nil ? "report.includeLog.none" : "report.includeLog.unavailable"
+        let hadLog = openedWithLog || program.settings.lastLogFileURL != nil
+        return hadLog ? "report.includeLog.unavailable" : "report.includeLog.none"
     }
 }

@@ -103,6 +103,18 @@ extension DiagnosticExporter {
         newestFile(in: folder) { $0.pathExtension.lowercased() == "log" }?.url
     }
 
+    /// The log for a report opened from one run, while that run's program is
+    /// picked: the run's own log while it exists. Once it is gone, none when
+    /// a diagnosis was made from it, since another run's log would contradict
+    /// that diagnosis; otherwise `fallback`, the program's last log.
+    public static func reportLogFileURL(openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?) -> URL? {
+        guard let openedLog else { return fallback }
+        if FileManager.default.fileExists(atPath: openedLog.path(percentEncoded: false)) {
+            return openedLog
+        }
+        return diagnosed ? nil : fallback
+    }
+
     /// The log a report should quote: the program's last run for a report
     /// about a program, the bottle's newest log for a report about a bottle,
     /// or the newest log Whisky wrote when neither is picked.

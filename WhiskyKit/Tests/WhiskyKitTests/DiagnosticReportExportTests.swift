@@ -246,6 +246,36 @@ final class DiagnosticReportExportTests: XCTestCase {
     }
 }
 
+// MARK: - The log of a diagnosed run
+
+extension DiagnosticReportExportTests {
+    /// A report opened from a diagnosis quotes that run's log, and never
+    /// another run's once it is gone, because the diagnosis describes it.
+    func testDiagnosedRunKeepsItsOwnLogOrNone() throws {
+        let opened = root.appending(path: "diagnosed.log")
+        let newer = root.appending(path: "newer.log")
+        try Data("run 1".utf8).write(to: opened)
+
+        XCTAssertEqual(
+            DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: true, fallback: newer), opened
+        )
+        try FileManager.default.removeItem(at: opened)
+        XCTAssertNil(DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: true, fallback: newer))
+    }
+
+    /// Without a diagnosis tied to it, a missing opening log gives way to the
+    /// program's last log, as does a report opened with no log at all.
+    func testUndiagnosedMissingLogFallsBack() {
+        let opened = root.appending(path: "gone.log")
+        let newer = root.appending(path: "newer.log")
+
+        XCTAssertEqual(
+            DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: false, fallback: newer), newer
+        )
+        XCTAssertEqual(DiagnosticExporter.reportLogFileURL(openedWith: nil, diagnosed: true, fallback: newer), newer)
+    }
+}
+
 // MARK: - Names in other forms
 
 extension DiagnosticReportExportTests {

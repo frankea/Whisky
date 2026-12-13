@@ -352,17 +352,7 @@ extension ReportProblemSheet {
 
     /// The diagnosis belongs to the program it was made for.
     var diagnosis: CrashDiagnosis? {
-        selectedProgram?.url == initial.program?.url ? initial.diagnosis : nil
-    }
-
-    /// The log to quote: the one the report was opened with, the program's
-    /// last log, or the newest log when no program is picked.
-    var logFileURL: URL? {
-        if selectedProgram?.url == initial.program?.url, let url = initial.logFileURL,
-           FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-            return url
-        }
-        return DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
+        isOpeningProgram ? initial.diagnosis : nil
     }
 
     func rebuildReport() async {
@@ -393,7 +383,10 @@ extension ReportProblemSheet {
             logHeader: header
         )
         reportLogURL = logURL
-        missingLogNotice = Self.missingLogNotice(for: selectedProgram, availableLog: availableLog)
+        let openedWithLog = isOpeningProgram && initial.logFileURL != nil
+        missingLogNotice = Self.missingLogNotice(
+            for: selectedProgram, availableLog: availableLog, openedWithLog: openedWithLog
+        )
         reportInputs = built
     }
 }

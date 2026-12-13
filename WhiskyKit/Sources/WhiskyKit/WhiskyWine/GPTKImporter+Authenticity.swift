@@ -169,9 +169,18 @@ extension GPTKImporter {
 
     /// The first item in a framework bundle that lies outside Apple's layout
     /// (see ``unsealedItem(inExternal:)``), as `path/...`, or `nil`.
+    ///
+    /// The root's links are matched by destination, which `Versions/Current`
+    /// then has to back: without it they all dangle, so its absence is
+    /// refused by name too. A root link may still name something the version
+    /// lacks (GPTK 2.0's `Headers`), since that leads nowhere outside it.
     private static func unsealedItem(inFramework framework: URL, at path: String) -> String? {
         let versions = framework.appending(path: "Versions")
         let sealed = versions.appending(path: "A")
+        let current = versions.appending(path: "Current")
+        let currentType = (try? FileManager.default.attributesOfItem(
+            atPath: current.path(percentEncoded: false)
+        ))?[.type] as? FileAttributeType
         return firstUnexpectedItem(in: framework, at: path) { name, type, link in
             if name == "Versions" {
                 return type == .typeDirectory
@@ -183,7 +192,8 @@ extension GPTKImporter {
             case "Current": link == "A"
             default: false
             }
-        } ?? firstLinkOrSpecialFile(under: sealed, at: "\(path)/Versions/A")
+        } ?? (currentType == .typeSymbolicLink ? nil : "\(path)/Versions/Current")
+            ?? firstLinkOrSpecialFile(under: sealed, at: "\(path)/Versions/A")
     }
 
     /// The first item in `folder` or anywhere below it that is neither a

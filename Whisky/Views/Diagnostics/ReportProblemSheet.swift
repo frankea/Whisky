@@ -200,7 +200,10 @@ extension ReportProblemSheet {
                         .foregroundStyle(.secondary)
                     // Whisky records a log only for programs it starts, so a
                     // game started from Steam has none of its own (#382).
-                    if let missingLogNotice {
+                    // Shown only for the program it was built for, not while a
+                    // newly picked one is still being looked at.
+                    if let missingLogNotice, reportInputs?.programURL == selectedProgram?.url,
+                       reportInputs?.bottleURL == selectedBottle?.url {
                         Text(missingLogNotice)
                             .font(.caption)
                             .foregroundStyle(.orange)

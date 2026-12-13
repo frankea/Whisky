@@ -94,6 +94,8 @@ enum GPTKLayoutTamper: String, CaseIterable, Sendable {
     case extraVersion
     /// `Current` pointing at another version.
     case redirectedCurrent
+    /// No `Current` link, which leaves every top-level link dangling.
+    case missingCurrent
     /// The top-level `D3DMetal` link resolved into a file, as `cp -RL` leaves it.
     case resolvedTopLevelLink
     /// A top-level link that does not point at its namesake.
@@ -124,6 +126,7 @@ enum GPTKLayoutTamper: String, CaseIterable, Sendable {
         case .plantedVersionsResources: "external/D3DMetal.framework/Versions/Resources"
         case .extraVersion: "external/D3DMetal.framework/Versions/B"
         case .redirectedCurrent: "external/D3DMetal.framework/Versions/Current"
+        case .missingCurrent: "external/D3DMetal.framework/Versions/Current"
         case .resolvedTopLevelLink: "external/D3DMetal.framework/D3DMetal"
         case .misdirectedTopLevelLink: "external/D3DMetal.framework/Resources"
         case .plantedFrameworkRoot: "external/D3DMetal.framework/libmetalirconverter.dylib"
@@ -152,6 +155,8 @@ enum GPTKLayoutTamper: String, CaseIterable, Sendable {
             try library.write(to: folder.appending(path: libraryName))
         case .extraVersion:
             try fileManager.copyItem(at: sealed, to: versions.appending(path: "B"))
+        case .missingCurrent:
+            try fileManager.removeItem(at: versions.appending(path: "Current"))
         case .redirectedCurrent:
             try relink(versions.appending(path: "Current"), to: "B")
         case .resolvedTopLevelLink:

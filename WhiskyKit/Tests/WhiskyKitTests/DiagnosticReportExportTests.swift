@@ -16,6 +16,8 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+// swiftlint:disable file_length
+
 @testable import WhiskyKit
 import XCTest
 
@@ -232,7 +234,11 @@ final class DiagnosticReportExportTests: XCTestCase {
     /// `~/Library/Logs/<bundle id>`, never does. The test above passes only
     /// because its temporary folder sits under `/var`, a link, and resolving
     /// it rebuilds both paths with a slash; real logs never matched (#382).
-    func testLogsFolderMatchesWithOrWithoutTrailingSlash() {
+    ///
+    /// The paths here are plain on purpose: real logs live under `/Users`
+    /// with no link on the way, which is the case that failed, so these
+    /// assertions fail without the fix. The linked case is checked below.
+    func testLogsFolderMatchesWithOrWithoutTrailingSlash() throws {
         let folder = URL(filePath: "/Users/someone/Library/Logs/com.example", directoryHint: .notDirectory)
         let recorded = URL(filePath: "/Users/someone/Library/Logs/com.example/2026-12-13T20:08:04.989Z.log")
 
@@ -243,6 +249,15 @@ final class DiagnosticReportExportTests: XCTestCase {
             URL(filePath: "/Users/someone/Library/Logs/com.example.other/"), folder
         ))
         XCTAssertTrue(DiagnosticExporter.isSameFolder(URL(filePath: "/"), URL(filePath: "/")))
+
+        // A logs folder reached through a link still matches its real folder.
+        let real = root.appending(path: "real-logs")
+        let link = root.appending(path: "linked-logs", directoryHint: .notDirectory)
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let linkedLog = real.appending(path: "2026-12-13T20:08:04.989Z.log")
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(linkedLog.deletingLastPathComponent(), link))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(link, linkedLog.deletingLastPathComponent()))
     }
 }
 

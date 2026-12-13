@@ -227,6 +227,23 @@ final class DiagnosticReportExportTests: XCTestCase {
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "gone.log"), in: logs))
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "../secret.log"), in: logs))
     }
+
+    /// A log's parent folder always ends in a slash, and Whisky's logs folder,
+    /// `~/Library/Logs/<bundle id>`, never does. The test above passes only
+    /// because its temporary folder sits under `/var`, a link, and resolving
+    /// it rebuilds both paths with a slash; real logs never matched (#382).
+    func testLogsFolderMatchesWithOrWithoutTrailingSlash() {
+        let folder = URL(filePath: "/Users/someone/Library/Logs/com.example", directoryHint: .notDirectory)
+        let recorded = URL(filePath: "/Users/someone/Library/Logs/com.example/2026-12-13T20:08:04.989Z.log")
+
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(recorded.deletingLastPathComponent(), folder))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(folder, recorded.deletingLastPathComponent()))
+        XCTAssertFalse(DiagnosticExporter.isSameFolder(folder.deletingLastPathComponent(), folder))
+        XCTAssertFalse(DiagnosticExporter.isSameFolder(
+            URL(filePath: "/Users/someone/Library/Logs/com.example.other/"), folder
+        ))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(URL(filePath: "/"), URL(filePath: "/")))
+    }
 }
 
 // MARK: - Names in other forms

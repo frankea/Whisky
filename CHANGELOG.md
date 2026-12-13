@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records a log only for programs it starts itself, so a game started from
   Steam or another launcher has none, and the report went out without one
   ([#382]).
+- Report a Problem includes the chosen program's log again. Since 3.10.5 the
+  check that the log is one of Whisky's own refused every real log, so a
+  report about a program went out without its log even when Whisky had
+  started it ([#382]).
 - The log a problem report quotes no longer fills up with MoltenVK's list of
   supported Vulkan extensions, which every Wine process that starts Vulkan
   prints. Those lines are replaced by a count, so the report shows more of

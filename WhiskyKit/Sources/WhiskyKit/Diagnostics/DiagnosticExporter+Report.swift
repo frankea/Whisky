@@ -179,11 +179,25 @@ extension DiagnosticExporter {
     static func isWhiskyLog(_ url: URL, in folder: URL) -> Bool {
         let resolved = url.resolvingSymlinksInPath()
         guard resolved.pathExtension.lowercased() == "log",
-              resolved.deletingLastPathComponent().standardizedFileURL.path(percentEncoded: false)
-              == folder.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false),
+              isSameFolder(resolved.deletingLastPathComponent(), folder),
               let values = try? resolved.resourceValues(forKeys: [.isRegularFileKey])
         else { return false }
         return values.isRegularFile == true
+    }
+
+    /// Whether two URLs name the same folder once links are resolved. A
+    /// folder's path ends in a slash or not depending on how its URL was made
+    /// (a log's parent always has one, `Wine.logsFolder` never does), so the
+    /// slash is left out of the comparison.
+    static func isSameFolder(_ lhs: URL, _ rhs: URL) -> Bool {
+        func folderPath(_ url: URL) -> String {
+            var path = url.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false)
+            while path.count > 1, path.hasSuffix("/") {
+                path.removeLast()
+            }
+            return path
+        }
+        return folderPath(lhs) == folderPath(rhs)
     }
 
     /// The most recently modified regular file in `folder` that `matches`.

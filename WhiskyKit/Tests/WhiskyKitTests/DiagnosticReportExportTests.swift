@@ -278,8 +278,10 @@ extension DiagnosticReportExportTests {
         XCTAssertNil(DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: true, fallback: newer))
     }
 
-    /// Without a diagnosis tied to it, a missing opening log gives way to the
-    /// program's last log, as does a report opened with no log at all.
+    /// A missing opening log gives way to the program's last log only when no
+    /// diagnosis was made from it. A report opened with no log at all always
+    /// quotes the program's last log, diagnosed or not: its diagnosis, if
+    /// any, came from that log.
     func testUndiagnosedMissingLogFallsBack() {
         let opened = root.appending(path: "gone.log")
         let newer = root.appending(path: "newer.log")
@@ -287,7 +289,12 @@ extension DiagnosticReportExportTests {
         XCTAssertEqual(
             DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: false, fallback: newer), newer
         )
-        XCTAssertEqual(DiagnosticExporter.reportLogFileURL(openedWith: nil, diagnosed: true, fallback: newer), newer)
+        for diagnosed in [true, false] {
+            XCTAssertEqual(
+                DiagnosticExporter.reportLogFileURL(openedWith: nil, diagnosed: diagnosed, fallback: newer), newer,
+                "no opening log, diagnosed: \(diagnosed)"
+            )
+        }
     }
 }
 

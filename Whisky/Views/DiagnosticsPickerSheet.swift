@@ -43,6 +43,8 @@ struct DiagnosticsPickerSheet: View {
     @State private var showDiagnosticsResult = false
     @State private var resultDiagnosis: CrashDiagnosis?
     @State private var resultLogText: String = ""
+    /// The log `resultDiagnosis` was made from, so a report quotes that run.
+    @State private var resultLogURL: URL?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -99,7 +101,8 @@ struct DiagnosticsPickerSheet: View {
                     bottleName: selectedBottle?.settings.name ?? "",
                     timestamp: Date(),
                     applyBottle: selectedBottle,
-                    applyProgramURL: program.url
+                    applyProgramURL: program.url,
+                    reportLogFileURL: resultLogURL
                 )
                 .frame(minWidth: 600, minHeight: 400)
             }
@@ -118,6 +121,7 @@ struct DiagnosticsPickerSheet: View {
                 return
             }
             resultDiagnosis = diagnosis
+            resultLogURL = logURL
             resultLogText = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
             isAnalyzing = false
             showDiagnosticsResult = true

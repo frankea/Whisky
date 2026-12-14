@@ -100,7 +100,8 @@ struct ProgramOverrideSettingsView: View {
                     bottleName: bottle.settings.name,
                     timestamp: Date(),
                     applyBottle: bottle,
-                    applyProgramURL: program.url
+                    applyProgramURL: program.url,
+                    reportLogFileURL: presentation.logFileURL
                 )
                 .frame(minWidth: 600, minHeight: 400)
             }
@@ -149,7 +150,8 @@ struct ProgramOverrideSettingsView: View {
             else { return }
             diagnosisPresentation = DiagnosisPresentation(
                 diagnosis: diagnosis,
-                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
+                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? "",
+                logFileURL: logURL
             )
         }
     }
@@ -164,7 +166,8 @@ struct ProgramOverrideSettingsView: View {
             else { return }
             diagnosisPresentation = DiagnosisPresentation(
                 diagnosis: diagnosis,
-                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
+                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? "",
+                logFileURL: logURL
             )
         }
     }
@@ -1067,4 +1070,6 @@ struct DiagnosisPresentation: Identifiable {
     let id = UUID()
     let diagnosis: CrashDiagnosis
     let logText: String
+    /// The log the diagnosis was made from, so a report quotes that run.
+    let logFileURL: URL
 }

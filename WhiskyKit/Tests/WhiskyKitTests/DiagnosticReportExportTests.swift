@@ -264,37 +264,66 @@ final class DiagnosticReportExportTests: XCTestCase {
 // MARK: - The log of a diagnosed run
 
 extension DiagnosticReportExportTests {
+    private static let openedBottle = URL(filePath: "/tmp/Bottles/A")
+
+    private func openingLog(
+        _ opened: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL? = openedBottle
+    ) -> URL? {
+        DiagnosticExporter.reportLogFileURL(
+            openedWith: opened, diagnosed: diagnosed, fallback: fallback, bottleURL: bottleURL, logsFolder: root
+        )
+    }
+
+    private func writeLog(_ url: URL, bottle: URL = openedBottle) throws {
+        try "Bottle Name: A\nBottle URL: \(bottle.path)\n\nbody".write(to: url, atomically: true, encoding: .utf8)
+    }
+
     /// A report opened from a diagnosis quotes that run's log, and never
     /// another run's once it is gone, because the diagnosis describes it.
     func testDiagnosedRunKeepsItsOwnLogOrNone() throws {
         let opened = root.appending(path: "diagnosed.log")
         let newer = root.appending(path: "newer.log")
-        try Data("run 1".utf8).write(to: opened)
+        try writeLog(opened)
 
-        XCTAssertEqual(
-            DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: true, fallback: newer), opened
-        )
+        XCTAssertEqual(openingLog(opened, diagnosed: true, fallback: newer), opened)
         try FileManager.default.removeItem(at: opened)
-        XCTAssertNil(DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: true, fallback: newer))
+        XCTAssertNil(openingLog(opened, diagnosed: true, fallback: newer))
     }
 
-    /// A missing opening log gives way to the program's last log only when no
-    /// diagnosis was made from it. A report opened with no log at all always
-    /// quotes the program's last log, diagnosed or not: its diagnosis, if
-    /// any, came from that log.
-    func testUndiagnosedMissingLogFallsBack() {
+    /// Only a report without a diagnosis falls back to the program's last
+    /// log, whether its opening log is gone or was never given. A diagnosed
+    /// report quotes no other log, since it could be another run's.
+    func testOnlyUndiagnosedReportsFallBack() {
         let opened = root.appending(path: "gone.log")
         let newer = root.appending(path: "newer.log")
 
-        XCTAssertEqual(
-            DiagnosticExporter.reportLogFileURL(openedWith: opened, diagnosed: false, fallback: newer), newer
-        )
-        for diagnosed in [true, false] {
-            XCTAssertEqual(
-                DiagnosticExporter.reportLogFileURL(openedWith: nil, diagnosed: diagnosed, fallback: newer), newer,
-                "no opening log, diagnosed: \(diagnosed)"
-            )
+        XCTAssertEqual(openingLog(opened, diagnosed: false, fallback: newer), newer)
+        XCTAssertEqual(openingLog(nil, diagnosed: false, fallback: newer), newer)
+        XCTAssertNil(openingLog(nil, diagnosed: true, fallback: newer))
+    }
+
+    /// The log a report is opened with usually comes from the program's
+    /// recorded path, which travels with the bottle, so it gets the same
+    /// checks: a `.log` in the logs folder that ran in this bottle.
+    func testOpeningLogMustBeThisBottlesWhiskyLog() throws {
+        let newer = root.appending(path: "newer.log")
+        let elsewhere = root.appending(path: "elsewhere")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let outside = elsewhere.appending(path: "outside.log")
+        let notALog = root.appending(path: "secret.txt")
+        let otherBottle = root.appending(path: "other.log")
+        let good = root.appending(path: "good.log")
+        try writeLog(outside)
+        try writeLog(notALog)
+        try writeLog(otherBottle, bottle: URL(filePath: "/tmp/Bottles/B"))
+        try writeLog(good)
+
+        for bad in [outside, notALog, otherBottle, root.appending(path: "elsewhere/../elsewhere/outside.log")] {
+            XCTAssertNil(openingLog(bad, diagnosed: true, fallback: newer), bad.path)
+            XCTAssertEqual(openingLog(bad, diagnosed: false, fallback: newer), newer, bad.path)
         }
+        XCTAssertNil(openingLog(good, diagnosed: true, fallback: newer, bottleURL: nil))
+        XCTAssertEqual(openingLog(good, diagnosed: true, fallback: newer), good)
     }
 }
 

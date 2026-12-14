@@ -198,7 +198,8 @@ extension ReportProblemSheet {
         let fallback = DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
         guard isOpeningProgram else { return fallback }
         return DiagnosticExporter.reportLogFileURL(
-            openedWith: initial.logFileURL, diagnosed: initial.diagnosis != nil, fallback: fallback
+            openedWith: initial.logFileURL, diagnosed: initial.diagnosis != nil, fallback: fallback,
+            bottleURL: selectedProgram?.bottle.url
         )
     }
 

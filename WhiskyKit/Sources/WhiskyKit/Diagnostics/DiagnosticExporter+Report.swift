@@ -104,12 +104,32 @@ extension DiagnosticExporter {
     }
 
     /// The log for a report opened from one run, while that run's program is
-    /// picked: the run's own log while it exists. Once it is gone, none when
-    /// a diagnosis was made from it, since another run's log would contradict
-    /// that diagnosis; otherwise `fallback`, the program's last log.
-    public static func reportLogFileURL(openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?) -> URL? {
-        guard let openedLog else { return fallback }
-        if FileManager.default.fileExists(atPath: openedLog.path(percentEncoded: false)) {
+    /// picked: the run's own log while it exists. A report with a diagnosis
+    /// quotes no other log, whether its log is gone or was never given, since
+    /// another run's log would contradict that diagnosis. A report without
+    /// one falls back to `fallback`, the program's last log.
+    ///
+    /// The run's log is held to the same checks as the program's recorded
+    /// log: a `.log` file in Whisky's logs folder whose header says it ran in
+    /// the bottle at `bottleURL`. It usually comes from that recorded path,
+    /// which travels with the bottle, so it must not point a report at any
+    /// other file.
+    public static func reportLogFileURL(
+        openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL?
+    ) -> URL? {
+        reportLogFileURL(
+            openedWith: openedLog, diagnosed: diagnosed, fallback: fallback,
+            bottleURL: bottleURL, logsFolder: Wine.logsFolder
+        )
+    }
+
+    static func reportLogFileURL(
+        openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL?, logsFolder: URL
+    ) -> URL? {
+        guard let openedLog else { return diagnosed ? nil : fallback }
+        if let bottleURL,
+           isWhiskyLog(openedLog, in: logsFolder),
+           logRan(openedLog, inBottleAt: bottleURL) {
             return openedLog
         }
         return diagnosed ? nil : fallback

@@ -43,6 +43,11 @@ struct DiagnosticsPickerSheet: View {
     @State private var showDiagnosticsResult = false
     @State private var resultDiagnosis: CrashDiagnosis?
     @State private var resultLogText: String = ""
+    /// The log `resultDiagnosis` was made from, so a report quotes that run.
+    @State private var resultLogURL: URL?
+    /// The program that was analyzed, so the result names the run it shows
+    /// even if the pickers change while it is analyzed.
+    @State private var resultProgram: Program?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -55,6 +60,7 @@ struct DiagnosticsPickerSheet: View {
                     Text(bottle.settings.name).tag(bottle as Bottle?)
                 }
             }
+            .disabled(isAnalyzing)
 
             if let bottle = selectedBottle {
                 Picker("Program", selection: $selectedProgram) {
@@ -63,6 +69,7 @@ struct DiagnosticsPickerSheet: View {
                         Text(program.name).tag(program as Program?)
                     }
                 }
+                .disabled(isAnalyzing)
             }
 
             HStack {
@@ -91,15 +98,16 @@ struct DiagnosticsPickerSheet: View {
             selectedProgram = nil
         }
         .sheet(isPresented: $showDiagnosticsResult) {
-            if let diagnosis = resultDiagnosis, let program = selectedProgram {
+            if let diagnosis = resultDiagnosis, let program = resultProgram {
                 DiagnosticsView(
                     diagnosis: diagnosis,
                     logText: resultLogText,
                     programName: program.name,
-                    bottleName: selectedBottle?.settings.name ?? "",
+                    bottleName: program.bottle.settings.name,
                     timestamp: Date(),
-                    applyBottle: selectedBottle,
-                    applyProgramURL: program.url
+                    applyBottle: program.bottle,
+                    applyProgramURL: program.url,
+                    reportLogFileURL: resultLogURL
                 )
                 .frame(minWidth: 600, minHeight: 400)
             }
@@ -118,6 +126,8 @@ struct DiagnosticsPickerSheet: View {
                 return
             }
             resultDiagnosis = diagnosis
+            resultProgram = program
+            resultLogURL = logURL
             resultLogText = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
             isAnalyzing = false
             showDiagnosticsResult = true

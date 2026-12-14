@@ -16,6 +16,8 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+// swiftlint:disable file_length
+
 @testable import WhiskyKit
 import XCTest
 
@@ -226,6 +228,102 @@ final class DiagnosticReportExportTests: XCTestCase {
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(link, in: logs), "a link out of the folder")
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "gone.log"), in: logs))
         XCTAssertFalse(DiagnosticExporter.isWhiskyLog(logs.appending(path: "../secret.log"), in: logs))
+    }
+
+    /// A log's parent folder always ends in a slash, and Whisky's logs folder,
+    /// `~/Library/Logs/<bundle id>`, never does. The test above passes only
+    /// because its temporary folder sits under `/var`, a link, and resolving
+    /// it rebuilds both paths with a slash; real logs never matched (#382).
+    ///
+    /// The paths here are plain on purpose: real logs live under `/Users`
+    /// with no link on the way, which is the case that failed, so these
+    /// assertions fail without the fix. The linked case is checked below.
+    func testLogsFolderMatchesWithOrWithoutTrailingSlash() throws {
+        let folder = URL(filePath: "/Users/someone/Library/Logs/com.example", directoryHint: .notDirectory)
+        let recorded = URL(filePath: "/Users/someone/Library/Logs/com.example/2026-12-13T20:08:04.989Z.log")
+
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(recorded.deletingLastPathComponent(), folder))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(folder, recorded.deletingLastPathComponent()))
+        XCTAssertFalse(DiagnosticExporter.isSameFolder(folder.deletingLastPathComponent(), folder))
+        XCTAssertFalse(DiagnosticExporter.isSameFolder(
+            URL(filePath: "/Users/someone/Library/Logs/com.example.other/"), folder
+        ))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(URL(filePath: "/"), URL(filePath: "/")))
+
+        // A logs folder reached through a link still matches its real folder.
+        let real = root.appending(path: "real-logs")
+        let link = root.appending(path: "linked-logs", directoryHint: .notDirectory)
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let linkedLog = real.appending(path: "2026-12-13T20:08:04.989Z.log")
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(linkedLog.deletingLastPathComponent(), link))
+        XCTAssertTrue(DiagnosticExporter.isSameFolder(link, linkedLog.deletingLastPathComponent()))
+    }
+}
+
+// MARK: - The log of a diagnosed run
+
+extension DiagnosticReportExportTests {
+    private static let openedBottle = URL(filePath: "/tmp/Bottles/A")
+
+    private func openingLog(
+        _ opened: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL? = openedBottle
+    ) -> URL? {
+        DiagnosticExporter.reportLogFileURL(
+            openedWith: opened, diagnosed: diagnosed, fallback: fallback, bottleURL: bottleURL, logsFolder: root
+        )
+    }
+
+    private func writeLog(_ url: URL, bottle: URL = openedBottle) throws {
+        try "Bottle Name: A\nBottle URL: \(bottle.path)\n\nbody".write(to: url, atomically: true, encoding: .utf8)
+    }
+
+    /// A report opened from a diagnosis quotes that run's log, and never
+    /// another run's once it is gone, because the diagnosis describes it.
+    func testDiagnosedRunKeepsItsOwnLogOrNone() throws {
+        let opened = root.appending(path: "diagnosed.log")
+        let newer = root.appending(path: "newer.log")
+        try writeLog(opened)
+
+        XCTAssertEqual(openingLog(opened, diagnosed: true, fallback: newer), opened)
+        try FileManager.default.removeItem(at: opened)
+        XCTAssertNil(openingLog(opened, diagnosed: true, fallback: newer))
+    }
+
+    /// Only a report without a diagnosis falls back to the program's last
+    /// log, whether its opening log is gone or was never given. A diagnosed
+    /// report quotes no other log, since it could be another run's.
+    func testOnlyUndiagnosedReportsFallBack() {
+        let opened = root.appending(path: "gone.log")
+        let newer = root.appending(path: "newer.log")
+
+        XCTAssertEqual(openingLog(opened, diagnosed: false, fallback: newer), newer)
+        XCTAssertEqual(openingLog(nil, diagnosed: false, fallback: newer), newer)
+        XCTAssertNil(openingLog(nil, diagnosed: true, fallback: newer))
+    }
+
+    /// The log a report is opened with usually comes from the program's
+    /// recorded path, which travels with the bottle, so it gets the same
+    /// checks: a `.log` in the logs folder that ran in this bottle.
+    func testOpeningLogMustBeThisBottlesWhiskyLog() throws {
+        let newer = root.appending(path: "newer.log")
+        let elsewhere = root.appending(path: "elsewhere")
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+        let outside = elsewhere.appending(path: "outside.log")
+        let notALog = root.appending(path: "secret.txt")
+        let otherBottle = root.appending(path: "other.log")
+        let good = root.appending(path: "good.log")
+        try writeLog(outside)
+        try writeLog(notALog)
+        try writeLog(otherBottle, bottle: URL(filePath: "/tmp/Bottles/B"))
+        try writeLog(good)
+
+        for bad in [outside, notALog, otherBottle, root.appending(path: "elsewhere/../elsewhere/outside.log")] {
+            XCTAssertNil(openingLog(bad, diagnosed: true, fallback: newer), bad.path)
+            XCTAssertEqual(openingLog(bad, diagnosed: false, fallback: newer), newer, bad.path)
+        }
+        XCTAssertNil(openingLog(good, diagnosed: true, fallback: newer, bottleURL: nil))
+        XCTAssertEqual(openingLog(good, diagnosed: true, fallback: newer), good)
     }
 }
 

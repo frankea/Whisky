@@ -65,6 +65,9 @@ struct ReportProblemSheet: View {
     @State var includeCrashReport = false
     /// The log `report` quotes, so the ZIP uses that same file.
     @State var reportLogURL: URL?
+    /// Why the picked program has no log to quote, whatever the log toggle
+    /// says, or `nil` when it has one or no program is picked.
+    @State var missingLogNotice: LocalizedStringKey?
     /// The export Open on GitHub or Save ZIP started, so Cancel can stop it.
     @State var exportTask: Task<Void, Never>?
 
@@ -195,6 +198,17 @@ extension ReportProblemSheet {
                     Text("report.includeLog.detail")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                    // Whisky records a log only for programs it starts, so a
+                    // game started from Steam has none of its own (#382).
+                    // Shown only for the program it was built for, not while a
+                    // newly picked one is still being looked at.
+                    if let missingLogNotice, reportInputs?.programURL == selectedProgram?.url,
+                       reportInputs?.bottleURL == selectedBottle?.url {
+                        Text(missingLogNotice)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             if recentCrashReport != nil {
@@ -338,16 +352,7 @@ extension ReportProblemSheet {
 
     /// The diagnosis belongs to the program it was made for.
     var diagnosis: CrashDiagnosis? {
-        selectedProgram?.url == initial.program?.url ? initial.diagnosis : nil
-    }
-
-    /// The log to quote: the one the report was opened with, the program's
-    /// last log, or the newest log when no program is picked.
-    var logFileURL: URL? {
-        if selectedProgram?.url == initial.program?.url, let url = initial.logFileURL {
-            return url
-        }
-        return DiagnosticExporter.reportLogFileURL(for: selectedProgram, in: selectedBottle)
+        isOpeningProgram ? initial.diagnosis : nil
     }
 
     func rebuildReport() async {
@@ -355,7 +360,8 @@ extension ReportProblemSheet {
         try? await Task.sleep(for: .milliseconds(200))
         guard !Task.isCancelled else { return }
         let built = inputs
-        let logURL = includeLog ? logFileURL : nil
+        let availableLog = logFileURL
+        let logURL = includeLog ? availableLog : nil
         let tail = await ProblemReport.readLogTail(logURL)
         let header = await ProblemReport.readLogHeader(logURL)
         guard !Task.isCancelled else { return }
@@ -377,6 +383,10 @@ extension ReportProblemSheet {
             logHeader: header
         )
         reportLogURL = logURL
+        let openedWithLog = isOpeningProgram && initial.logFileURL != nil
+        missingLogNotice = Self.missingLogNotice(
+            for: selectedProgram, availableLog: availableLog, openedWithLog: openedWithLog
+        )
         reportInputs = built
     }
 }

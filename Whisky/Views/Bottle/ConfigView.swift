@@ -210,7 +210,8 @@ struct ConfigView: View {
                 bottleName: bottle.settings.name,
                 timestamp: presentation.program.settings.lastDiagnosisDate ?? Date(),
                 applyBottle: bottle,
-                applyProgramURL: presentation.program.url
+                applyProgramURL: presentation.program.url,
+                reportLogFileURL: presentation.logFileURL
             )
             .frame(minWidth: 600, minHeight: 400)
         }
@@ -524,7 +525,8 @@ extension ConfigView {
             crashPresentation = BottleDiagnosisPresentation(
                 diagnosis: diagnosis,
                 program: program,
-                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
+                logText: (try? String(contentsOf: logURL, encoding: .utf8)) ?? "",
+                logFileURL: logURL
             )
         }
     }
@@ -544,6 +546,8 @@ struct BottleDiagnosisPresentation: Identifiable {
     let diagnosis: CrashDiagnosis
     let program: Program
     let logText: String
+    /// The log the diagnosis was made from, so a report quotes that run.
+    let logFileURL: URL
 }
 
 // swiftlint:enable file_length

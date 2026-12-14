@@ -103,13 +103,43 @@ func makeVideoProcessorShim(at libraryFolder: URL, marker: String = "interposer"
     return shim
 }
 
-/// Assembles Apple's `redist/lib` payload layout under `libRoot`.
+/// Builds `<name>.framework` in `external` with Apple's versioned layout,
+/// which the validation's layout check expects.
+func makeFakeFramework(named name: String, in external: URL, version: String?) throws {
+    let fileManager = FileManager.default
+    let framework = external.appending(path: "\(name).framework")
+    let sealed = framework.appending(path: "Versions").appending(path: "A")
+    let resources = sealed.appending(path: "Resources")
+    try fileManager.createDirectory(at: resources, withIntermediateDirectories: true)
+    try Data("fake framework binary".utf8).write(to: sealed.appending(path: name))
+    let links = [
+        "Versions/Current": "A",
+        name: "Versions/Current/\(name)",
+        "Resources": "Versions/Current/Resources"
+    ]
+    for (link, destination) in links {
+        try fileManager.createSymbolicLink(
+            atPath: framework.appending(path: link).path(percentEncoded: false),
+            withDestinationPath: destination
+        )
+    }
+    if let version {
+        let plist: [String: Any] = ["CFBundleShortVersionString": version]
+        let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        try data.write(to: resources.appending(path: "Info.plist"))
+    }
+}
+
+/// Assembles Apple's `redist/lib` payload layout under `libRoot`. With
+/// `withCrossArchitecture`, it has the `CrossArchitecture.framework` that
+/// GPTK 4.0 beta 4 adds beside D3DMetal.
 func makePayload(
     at libRoot: URL,
     version: String? = "4.0b2",
     builtinForwarders: Bool = true,
     omitting: Set<String> = [],
-    unixEntriesAsFiles: Bool = false
+    unixEntriesAsFiles: Bool = false,
+    withCrossArchitecture: Bool = false
 ) throws {
     let fileManager = FileManager.default
     let peDir = libRoot.appending(path: "wine").appending(path: "x86_64-windows")
@@ -128,29 +158,10 @@ func makePayload(
     }
 
     if !omitting.contains("D3DMetal.framework") {
-        let framework = external.appending(path: "D3DMetal.framework")
-        let resources = framework.appending(path: "Versions").appending(path: "A").appending(path: "Resources")
-        try fileManager.createDirectory(at: resources, withIntermediateDirectories: true)
-        try Data("fake framework binary".utf8).write(
-            to: framework.appending(path: "Versions").appending(path: "A").appending(path: "D3DMetal")
-        )
-        // Apple's versioned layout, which the validation's layout check expects.
-        let links = [
-            "Versions/Current": "A",
-            "D3DMetal": "Versions/Current/D3DMetal",
-            "Resources": "Versions/Current/Resources"
-        ]
-        for (link, destination) in links {
-            try fileManager.createSymbolicLink(
-                atPath: framework.appending(path: link).path(percentEncoded: false),
-                withDestinationPath: destination
-            )
-        }
-        if let version {
-            let plist: [String: Any] = ["CFBundleShortVersionString": version]
-            let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-            try data.write(to: resources.appending(path: "Info.plist"))
-        }
+        try makeFakeFramework(named: "D3DMetal", in: external, version: version)
+    }
+    if withCrossArchitecture {
+        try makeFakeFramework(named: "CrossArchitecture", in: external, version: version)
     }
 
     for name in GPTKImporter.unixLibraryNames where !omitting.contains(name) {

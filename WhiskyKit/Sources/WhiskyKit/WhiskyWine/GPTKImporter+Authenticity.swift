@@ -25,6 +25,14 @@ struct GPTKAppleCode: Sendable {
     let name: String
     /// The identifier Apple signs it as.
     let identifier: String
+    /// Whether a payload may leave it out. Older payloads lack code that
+    /// later betas add, but anything present is held to Apple's signature.
+    var isOptional = false
+
+    /// Whether it is a framework bundle rather than a single Mach-O file.
+    var isFramework: Bool {
+        name.hasSuffix(".framework")
+    }
 }
 
 /// The checks on the Mach-O half of a payload: the shared library and the
@@ -36,11 +44,27 @@ extension GPTKImporter {
     /// Apple gives each a designated requirement of `identifier "<id>" and
     /// anchor apple`, with the same identifiers on GPTK 2.0 and 4.0b2. The
     /// unix bridge entries are symlinks to the shared library, so checking it
-    /// covers them.
+    /// covers them. GPTK 4.0 beta 4 adds `CrossArchitecture.framework` beside
+    /// D3DMetal (#455); earlier payloads don't have it.
     static let appleSignedCode = [
         GPTKAppleCode(name: "libd3dshared.dylib", identifier: "com.apple.libd3dshared"),
-        GPTKAppleCode(name: "D3DMetal.framework", identifier: "com.apple.D3DMetal")
+        GPTKAppleCode(name: "D3DMetal.framework", identifier: "com.apple.D3DMetal"),
+        GPTKAppleCode(
+            name: "CrossArchitecture.framework",
+            identifier: "com.apple.CrossArchitecture",
+            isOptional: true
+        )
     ]
+
+    /// The Apple code in `external/` the payload must have or does have:
+    /// every required item, plus each optional one that is present.
+    static func appleCode(inExternal external: URL) -> [GPTKAppleCode] {
+        appleSignedCode.filter { code in
+            !code.isOptional || FileManager.default.fileExists(
+                atPath: external.appending(path: code.name).path(percentEncoded: false)
+            )
+        }
+    }
 
     /// Whether the code object at `url` (a Mach-O file or a bundle) carries a
     /// valid Apple signature for `identifier`.
@@ -108,17 +132,17 @@ extension GPTKImporter {
     /// elsewhere:
     ///
     /// - `external/` is a real folder holding the shared library as a regular
-    ///   file and the framework as a real folder. A symlink in any of those
-    ///   places would be copied as a link and leave the deployed tree
-    ///   pointing outside it.
-    /// - The framework root holds `Versions` and symlinks to their namesakes
+    ///   file and each framework in ``appleSignedCode`` as a real folder. A
+    ///   symlink in any of those places would be copied as a link and leave
+    ///   the deployed tree pointing outside it.
+    /// - Each framework's root holds `Versions` and symlinks to their namesakes
     ///   in the current version (`D3DMetal` and `Resources`; GPTK 2.0 adds a
     ///   `Headers` link with nothing behind it). This is the rule codesign's
     ///   strict mode applies to a framework root.
-    /// - `Versions` holds `A` and the `Current` link to it. Strict mode
+    /// - Its `Versions` holds `A` and the `Current` link to it. Strict mode
     ///   accepts any number of version folders, which is how a
     ///   `Versions/Resources` folder gets past it.
-    /// - `Versions/A` holds only regular files and real folders, all the way
+    /// - Its `Versions/A` holds only regular files and real folders, all the way
     ///   down. The seal refuses a link in place of a sealed resource, but the
     ///   signature check follows a linked main executable. So does the
     ///   loader, which then resolves D3DMetal's `@loader_path` rpaths beside
@@ -128,31 +152,48 @@ extension GPTKImporter {
     /// Finder's `.DS_Store` is allowed at each level: nothing loads it, and
     /// strict mode allows it in the framework root and in `Versions` too.
     static func unsealedItem(inExternal external: URL) -> String? {
-        let framework = external.appending(path: "D3DMetal.framework")
-        let versions = framework.appending(path: "Versions")
-        let sealed = versions.appending(path: "A")
         let attributes = try? FileManager.default.attributesOfItem(atPath: external.path(percentEncoded: false))
         guard attributes?[.type] as? FileAttributeType == .typeDirectory else {
             return "external"
         }
-        return firstUnexpectedItem(in: external, at: "external") { name, type, _ in
-            switch name {
-            case "libd3dshared.dylib": type == .typeRegular
-            case "D3DMetal.framework": type == .typeDirectory
-            default: false
-            }
-        } ?? firstUnexpectedItem(in: framework, at: "external/D3DMetal.framework") { name, type, link in
+        let known = Dictionary(uniqueKeysWithValues: appleSignedCode.map { ($0.name, $0) })
+        let unexpected = firstUnexpectedItem(in: external, at: "external") { name, type, _ in
+            guard let code = known[name] else { return false }
+            return type == (code.isFramework ? .typeDirectory : .typeRegular)
+        }
+        return unexpected ?? appleCode(inExternal: external).lazy
+            .filter(\.isFramework)
+            .compactMap { unsealedItem(inFramework: external.appending(path: $0.name), at: "external/\($0.name)") }
+            .first
+    }
+
+    /// The first item in a framework bundle that lies outside Apple's layout
+    /// (see ``unsealedItem(inExternal:)``), as `path/...`, or `nil`.
+    ///
+    /// The root's links are matched by destination, which `Versions/Current`
+    /// then has to back: without it they all dangle, so its absence is
+    /// refused by name too. A root link may still name something the version
+    /// lacks (GPTK 2.0's `Headers`), since that leads nowhere outside it.
+    private static func unsealedItem(inFramework framework: URL, at path: String) -> String? {
+        let versions = framework.appending(path: "Versions")
+        let sealed = versions.appending(path: "A")
+        let current = versions.appending(path: "Current")
+        let currentType = (try? FileManager.default.attributesOfItem(
+            atPath: current.path(percentEncoded: false)
+        ))?[.type] as? FileAttributeType
+        return firstUnexpectedItem(in: framework, at: path) { name, type, link in
             if name == "Versions" {
                 return type == .typeDirectory
             }
             return link == "Versions/Current/\(name)" || link == "Versions/A/\(name)"
-        } ?? firstUnexpectedItem(in: versions, at: "external/D3DMetal.framework/Versions") { name, type, link in
+        } ?? firstUnexpectedItem(in: versions, at: "\(path)/Versions") { name, type, link in
             switch name {
             case "A": type == .typeDirectory
             case "Current": link == "A"
             default: false
             }
-        } ?? firstLinkOrSpecialFile(under: sealed, at: "external/D3DMetal.framework/Versions/A")
+        } ?? (currentType == .typeSymbolicLink ? nil : "\(path)/Versions/Current")
+            ?? firstLinkOrSpecialFile(under: sealed, at: "\(path)/Versions/A")
     }
 
     /// The first item in `folder` or anywhere below it that is neither a

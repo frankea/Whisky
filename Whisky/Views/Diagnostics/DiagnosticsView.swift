@@ -38,8 +38,9 @@ struct DiagnosticsView: View {
     /// ``RemediationExecutor`` are added to its remediation history, which
     /// the diagnostic export can include.
     var applyProgramURL: URL?
-    /// The log the diagnosis was made from, for Report This Problem. The
-    /// program's last log is used when this is `nil`.
+    /// The log the diagnosis was made from, for Report This Problem. Every
+    /// caller passes it: without it the report quotes no log, since any other
+    /// log could be another run's.
     var reportLogFileURL: URL?
 
     @Environment(\.dismiss) private var dismiss

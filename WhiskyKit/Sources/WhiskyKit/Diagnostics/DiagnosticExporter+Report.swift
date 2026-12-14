@@ -103,6 +103,38 @@ extension DiagnosticExporter {
         newestFile(in: folder) { $0.pathExtension.lowercased() == "log" }?.url
     }
 
+    /// The log for a report opened from one run, while that run's program is
+    /// picked: the run's own log while it exists. A report with a diagnosis
+    /// quotes no other log, whether its log is gone or was never given, since
+    /// another run's log would contradict that diagnosis. A report without
+    /// one falls back to `fallback`, the program's last log.
+    ///
+    /// The run's log is held to the same checks as the program's recorded
+    /// log: a `.log` file in Whisky's logs folder whose header says it ran in
+    /// the bottle at `bottleURL`. It usually comes from that recorded path,
+    /// which travels with the bottle, so it must not point a report at any
+    /// other file.
+    public static func reportLogFileURL(
+        openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL?
+    ) -> URL? {
+        reportLogFileURL(
+            openedWith: openedLog, diagnosed: diagnosed, fallback: fallback,
+            bottleURL: bottleURL, logsFolder: Wine.logsFolder
+        )
+    }
+
+    static func reportLogFileURL(
+        openedWith openedLog: URL?, diagnosed: Bool, fallback: URL?, bottleURL: URL?, logsFolder: URL
+    ) -> URL? {
+        guard let openedLog else { return diagnosed ? nil : fallback }
+        if let bottleURL,
+           isWhiskyLog(openedLog, in: logsFolder),
+           logRan(openedLog, inBottleAt: bottleURL) {
+            return openedLog
+        }
+        return diagnosed ? nil : fallback
+    }
+
     /// The log a report should quote: the program's last run for a report
     /// about a program, the bottle's newest log for a report about a bottle,
     /// or the newest log Whisky wrote when neither is picked.
@@ -179,11 +211,25 @@ extension DiagnosticExporter {
     static func isWhiskyLog(_ url: URL, in folder: URL) -> Bool {
         let resolved = url.resolvingSymlinksInPath()
         guard resolved.pathExtension.lowercased() == "log",
-              resolved.deletingLastPathComponent().standardizedFileURL.path(percentEncoded: false)
-              == folder.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false),
+              isSameFolder(resolved.deletingLastPathComponent(), folder),
               let values = try? resolved.resourceValues(forKeys: [.isRegularFileKey])
         else { return false }
         return values.isRegularFile == true
+    }
+
+    /// Whether two URLs name the same folder once links are resolved. A
+    /// folder's path ends in a slash or not depending on how its URL was made
+    /// (a log's parent always has one, `Wine.logsFolder` never does), so the
+    /// slash is left out of the comparison.
+    static func isSameFolder(_ lhs: URL, _ rhs: URL) -> Bool {
+        func folderPath(_ url: URL) -> String {
+            var path = url.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false)
+            while path.count > 1, path.hasSuffix("/") {
+                path.removeLast()
+            }
+            return path
+        }
+        return folderPath(lhs) == folderPath(rhs)
     }
 
     /// The most recently modified regular file in `folder` that `matches`.

@@ -75274,6 +75274,38 @@
         }
       }
     },
+    "report.includeLog.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program has no log yet, because Whisky only records one for programs it starts itself. If you start it from Steam or another launcher, report on that launcher instead, or pick no program to include the bottle's newest log."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program has no log yet, because Whisky only records one for programs it starts itself. If you start it from Steam or another launcher, report on that launcher instead, or pick no program to include the bottle's newest log."
+          }
+        }
+      }
+    },
+    "report.includeLog.unavailable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program's last log can't be included: it was moved or deleted, or it isn't from this bottle. Run the program from Whisky again to record a new one, or pick no program to include the bottle's newest log."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This program's last log can't be included: it was moved or deleted, or it isn't from this bottle. Run the program from Whisky again to record a new one, or pick no program to include the bottle's newest log."
+          }
+        }
+      }
+    },
     "report.includeNames" : {
       "localizations" : {
         "en" : {

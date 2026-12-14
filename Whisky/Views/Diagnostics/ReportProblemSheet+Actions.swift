@@ -185,9 +185,11 @@ extension ReportProblemSheet {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    /// Whether the picked program is the one the report was opened about.
+    /// Whether the picked bottle and program are the ones the report was
+    /// opened about. Both count: a report opened with no program keeps its
+    /// diagnosis only while its bottle is still picked.
     var isOpeningProgram: Bool {
-        selectedProgram?.url == initial.program?.url
+        selectedProgram?.url == initial.program?.url && selectedBottle?.url == initial.bottle?.url
     }
 
     /// The log to quote: the one the report was opened with, the program's

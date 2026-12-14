@@ -79,7 +79,7 @@
       "subtitle": "Innersloth",
       "store": "steam",
       "steamAppId": 945360,
-      "rating": "unverified",
+      "rating": "works",
       "exeNames": [
         "Among Us.exe"
       ],
@@ -103,14 +103,15 @@
           "whenToUse": "Recommended community-tested configuration",
           "rationale": [
             "DXVK shadow-volume rendering glitch causes weird halo over the player",
-            "D3DMetal renders shadows cleanly for this Unity title"
+            "D3DMetal renders shadows cleanly for this Unity title",
+            "Shader Cache off: with it on, the shadow glitch from upstream whisky-app/whisky#1123 can come back"
           ],
           "settings": {
             "graphicsBackend": "d3dMetal",
             "dxvk": false,
             "dxvkAsync": false,
             "enhancedSync": "msync",
-            "shaderCacheEnabled": true,
+            "shaderCacheEnabled": false,
             "avxEnabled": false,
             "sequoiaCompatMode": false
           },
@@ -127,13 +128,20 @@
           }
         }
       ],
-      "notes": [],
-      "knownIssues": [],
+      "notes": [
+        "Reported working on a MacBook Air M1 (8 GB) with macOS 27 and Whisky 3.10.5, using the Recommended backend with Shader Cache off"
+      ],
+      "knownIssues": [
+        {
+          "description": "A few pixels can briefly stay behind when the picture changes, clearing within about half a second",
+          "severity": "minor"
+        }
+      ],
       "provenance": {
         "source": "community-reference",
-        "author": "Whisky Community",
-        "lastUpdated": "2026-04-30T00:00:00Z",
-        "referenceURL": "https://github.com/whisky-app/whisky/issues/1123"
+        "author": "neonmodder123",
+        "lastUpdated": "2026-12-14T00:00:00Z",
+        "referenceURL": "https://github.com/frankea/Whisky/issues/460"
       }
     },
     {

@@ -99,6 +99,61 @@ final class BottleLocationValidationTests: XCTestCase {
         XCTAssertEqual(BottleLocationValidation.validate(at: link, minimumFreeBytes: 0), .valid)
     }
 
+    func testFallbackOffersSettingsDefaultForAnotherLocation() {
+        let settingsDefault = tempDir.appendingPathComponent("Settings Bottles")
+        let builtIn = tempDir.appendingPathComponent("Bottles")
+        let refused = tempDir.appendingPathComponent("SteamSetup.exe")
+
+        let fallback = BottleLocationValidation.fallbackLocation(
+            insteadOf: refused, configuredDefault: settingsDefault, builtInDefault: builtIn
+        )
+        XCTAssertEqual(fallback, settingsDefault)
+    }
+
+    func testFallbackOffersBuiltInFolderWhenSettingsDefaultIsRefused() {
+        // The Settings default is itself the refused location (e.g. an
+        // unplugged drive), so Whisky's own Bottles folder is offered instead.
+        let settingsDefault = tempDir.appendingPathComponent("Unplugged Drive")
+        let builtIn = tempDir.appendingPathComponent("Bottles")
+
+        let fallback = BottleLocationValidation.fallbackLocation(
+            insteadOf: settingsDefault, configuredDefault: settingsDefault, builtInDefault: builtIn
+        )
+        XCTAssertEqual(fallback, builtIn)
+    }
+
+    func testFallbackMatchesSettingsDefaultDespiteTrailingSlash() {
+        let settingsDefault = URL(filePath: tempDir.appendingPathComponent("Drive").path + "/")
+        let refused = tempDir.appendingPathComponent("Drive")
+        let builtIn = tempDir.appendingPathComponent("Bottles")
+
+        let fallback = BottleLocationValidation.fallbackLocation(
+            insteadOf: refused, configuredDefault: settingsDefault, builtInDefault: builtIn
+        )
+        XCTAssertEqual(fallback, builtIn)
+    }
+
+    func testFallbackOffersBuiltInFolderWithoutSettingsDefault() {
+        let builtIn = tempDir.appendingPathComponent("Bottles")
+        let refused = tempDir.appendingPathComponent("SteamSetup.exe")
+
+        let fallback = BottleLocationValidation.fallbackLocation(
+            insteadOf: refused, configuredDefault: nil, builtInDefault: builtIn
+        )
+        XCTAssertEqual(fallback, builtIn)
+    }
+
+    func testNoFallbackWhenBuiltInFolderIsRefused() {
+        let builtIn = tempDir.appendingPathComponent("Bottles")
+
+        XCTAssertNil(BottleLocationValidation.fallbackLocation(
+            insteadOf: builtIn, configuredDefault: nil, builtInDefault: builtIn
+        ))
+        XCTAssertNil(BottleLocationValidation.fallbackLocation(
+            insteadOf: builtIn, configuredDefault: builtIn, builtInDefault: builtIn
+        ))
+    }
+
     func testInsufficientSpaceWhenFloorExceedsCapacity() {
         let result = BottleLocationValidation.validate(at: tempDir, minimumFreeBytes: .max)
 

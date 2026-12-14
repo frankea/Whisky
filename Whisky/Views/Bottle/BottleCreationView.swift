@@ -112,10 +112,13 @@ struct BottleCreationView: View {
                 if case .accessDenied = issue, let settings = Self.filesAndFoldersSettingsURL {
                     Button("create.location.openPrivacySettings") { openURL(settings) }
                 }
-                if newBottleURL.standardizedFileURL != Self.defaultLocation.standardizedFileURL {
+                if let fallback = BottleLocationValidation.fallbackLocation(
+                    insteadOf: newBottleURL,
+                    configuredDefault: Self.configuredDefaultLocation
+                ) {
                     Button("create.location.useDefault") {
-                        newBottleURL = Self.defaultLocation
-                        locationIssue = validate(newBottleURL)
+                        newBottleURL = fallback
+                        locationIssue = validate(fallback)
                     }
                 }
                 Button("create.location.checkAgain") { locationIssue = validate(newBottleURL) }
@@ -130,9 +133,14 @@ struct BottleCreationView: View {
     }
 
     /// The location a new bottle starts with: the one chosen in Settings, or
-    /// Whisky's own Bottles folder. Offered again when another one is refused.
+    /// Whisky's own Bottles folder.
     private static var defaultLocation: URL {
-        UserDefaults.standard.url(forKey: "defaultBottleLocation") ?? BottleData.defaultBottleDir
+        configuredDefaultLocation ?? BottleData.defaultBottleDir
+    }
+
+    /// The default bottle location chosen in Settings, if any.
+    private static var configuredDefaultLocation: URL? {
+        UserDefaults.standard.url(forKey: "defaultBottleLocation")
     }
 
     /// Nothing can re-present the consent prompt once it has been answered, so

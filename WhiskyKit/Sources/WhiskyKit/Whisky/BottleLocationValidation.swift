@@ -100,6 +100,28 @@ public enum BottleLocationValidation {
         return .valid
     }
 
+    /// The location to offer when `refused` can't be used: the default chosen
+    /// in Settings, unless that is the location being refused, and then
+    /// Whisky's own Bottles folder. `nil` when the refused location already is
+    /// Whisky's own folder, so there is nothing better to offer.
+    ///
+    /// - Parameters:
+    ///   - refused: The location that failed validation.
+    ///   - configuredDefault: The default bottle location from Settings, if set.
+    ///   - builtInDefault: Whisky's own Bottles folder. Injectable for tests.
+    public static func fallbackLocation(
+        insteadOf refused: URL,
+        configuredDefault: URL?,
+        builtInDefault: URL = BottleData.defaultBottleDir
+    ) -> URL? {
+        let candidates = [configuredDefault, builtInDefault].compactMap(\.self)
+        return candidates.first { !isSameLocation($0, refused) }
+    }
+
+    private static func isSameLocation(_ lhs: URL, _ rhs: URL) -> Bool {
+        trimmedPath(lhs.standardizedFileURL) == trimmedPath(rhs.standardizedFileURL)
+    }
+
     /// Walks up from `url` to the first existing path, so writability and
     /// capacity can be probed even when the chosen path does not exist yet.
     ///

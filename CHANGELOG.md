@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `whisky run` passes single-dash program options such as `-applaunch 730`
+  or `-cef-disable-gpu` to the program. The command line parser read them
+  as groups of run's own short flags, so an option holding an `h` printed
+  run's help instead of launching, and one holding a `c` failed with an
+  unknown-option error, unless it came after a bare `--`.
 - Importing Game Porting Toolkit 4.0 beta 4 works again. Its payload adds
   Apple's `CrossArchitecture.framework` beside D3DMetal, which the import
   refused as an item Apple's signature doesn't cover. The framework is now

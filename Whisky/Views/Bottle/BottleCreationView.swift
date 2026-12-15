@@ -24,8 +24,7 @@ struct BottleCreationView: View {
 
     @State private var newBottleName: String = ""
     @State private var newBottleVersion: WinVersion = .win10
-    @State private var newBottleURL: URL = UserDefaults.standard.url(forKey: "defaultBottleLocation")
-        ?? BottleData.defaultBottleDir
+    @State private var newBottleURL: URL = Self.defaultLocation
     @State private var nameValid: Bool = false
     @State private var locationIssue: BottleLocationValidation.ValidationResult?
 
@@ -113,6 +112,15 @@ struct BottleCreationView: View {
                 if case .accessDenied = issue, let settings = Self.filesAndFoldersSettingsURL {
                     Button("create.location.openPrivacySettings") { openURL(settings) }
                 }
+                if let fallback = BottleLocationValidation.fallbackLocation(
+                    insteadOf: newBottleURL,
+                    configuredDefault: Self.configuredDefaultLocation
+                ) {
+                    Button("create.location.useDefault") {
+                        newBottleURL = fallback
+                        locationIssue = validate(fallback)
+                    }
+                }
                 Button("create.location.checkAgain") { locationIssue = validate(newBottleURL) }
             }
         }
@@ -122,6 +130,17 @@ struct BottleCreationView: View {
     private func validate(_ url: URL) -> BottleLocationValidation.ValidationResult? {
         let result = BottleLocationValidation.validate(at: url)
         return result == .valid ? nil : result
+    }
+
+    /// The location a new bottle starts with: the one chosen in Settings, or
+    /// Whisky's own Bottles folder.
+    private static var defaultLocation: URL {
+        configuredDefaultLocation ?? BottleData.defaultBottleDir
+    }
+
+    /// The default bottle location chosen in Settings, if any.
+    private static var configuredDefaultLocation: URL? {
+        UserDefaults.standard.url(forKey: "defaultBottleLocation")
     }
 
     /// Nothing can re-present the consent prompt once it has been answered, so
@@ -143,6 +162,27 @@ struct BottleCreationView: View {
             return
         }
         locationIssue = issue
+    }
+}
+
+/// Why a bottle location was refused, phrased for the user, or `nil` when it is
+/// usable. Shared so the creation sheet and the failure alert cannot drift.
+func bottleLocationRefusal(_ result: BottleLocationValidation.ValidationResult) -> String? {
+    switch result {
+    case .valid:
+        nil
+    case let .notADirectory(path):
+        String(format: String(localized: "bottle.creation.preflight.notADirectory"), path)
+    case let .notWritable(path):
+        String(format: String(localized: "bottle.creation.preflight.notWritable"), path)
+    case let .accessDenied(path):
+        String(format: String(localized: "bottle.creation.preflight.accessDenied"), path)
+    case let .insufficientSpace(available, required):
+        String(
+            format: String(localized: "bottle.creation.preflight.insufficientSpace"),
+            ByteCountFormatter.string(fromByteCount: available, countStyle: .file),
+            ByteCountFormatter.string(fromByteCount: required, countStyle: .file)
+        )
     }
 }
 

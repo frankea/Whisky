@@ -21663,6 +21663,22 @@
         }
       }
     },
+    "bottle.creation.preflight.notADirectory" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a file, not a folder. A bottle needs a folder: pick one you can modify, such as one inside your home folder. To install a program, create the bottle first, then use Run... in it."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is a file, not a folder. A bottle needs a folder: pick one you can modify, such as one inside your home folder. To install a program, create the bottle first, then use Run... in it."
+          }
+        }
+      }
+    },
     "bottle.creation.preflight.notWritable" : {
       "localizations" : {
         "ar" : {
@@ -42953,6 +42969,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法使用此位置"
+          }
+        }
+      }
+    },
+    "create.location.useDefault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Default Location"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Default Location"
           }
         }
       }

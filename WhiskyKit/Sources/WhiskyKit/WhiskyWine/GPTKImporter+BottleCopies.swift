@@ -64,8 +64,8 @@ extension GPTKImporter {
     ///
     /// No other copy is created, so which bottles have a MetalFX placeholder,
     /// say, stays ``Wine/applyMetalFX(bottle:backend:libraryFolder:)``'s call.
-    /// The one exception is the video processor's placeholder while the
-    /// interposer is in, the same one launch seeds into every bottle.
+    /// The exception is each installed interposer's renamed placeholder, which
+    /// its shim cannot work without.
     /// Nothing happens without a runtime to compare against, and nothing while
     /// a deploy, import or removal holds the runtime: launches run on the main
     /// actor and must not wait for one, and the next launch catches up.
@@ -131,11 +131,11 @@ extension GPTKImporter {
                 logger.error("Kept the bottle's \(name, privacy: .public), the runtime is missing Wine's own copy")
             }
         }
-        // A bottle whose d3d12.dll just became the interposer needs the
-        // placeholder that lets it reach Apple's DLL, which launch seeds only
-        // when the app starts.
-        if isVideoProcessorInstalled(inLibraryFolder: folder) {
-            seedVideoDevicePlaceholder(inBottle: bottle, fromLibraryFolder: folder)
+        // A bottle whose d3d12.dll or dxgi.dll just became an interposer needs
+        // the placeholder that lets the shim reach the renamed DLL: without it
+        // the loader never looks in the builtin directory for that name.
+        for interposer in interposers where isInstalled(interposer, inLibraryFolder: folder) {
+            seedPlaceholder(for: interposer, inBottle: bottle, fromLibraryFolder: folder)
         }
         return changed
     }

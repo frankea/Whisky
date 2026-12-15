@@ -122,9 +122,15 @@ struct GPTKBottleCopiesTests {
         let d3d12 = system32(of: bottle).appending(path: "d3d12.dll")
         let shim = GPTKImporter.shim(for: GPTKImporter.videoProcessorInterposer, inLibraryFolder: runtime)
         #expect(try Data(contentsOf: d3d12) == Data(contentsOf: shim))
-        // and the placeholder the interposer reaches Apple's DLL through
-        let renamed = fixture.peDir(of: runtime).appending(path: GPTKImporter.videoProcessorInterposer.renamedName)
-        #expect(try Data(contentsOf: fixture.placeholder(in: bottle)) == Data(contentsOf: renamed))
+        // and the placeholders each interposer reaches the renamed DLL through
+        for interposer in GPTKImporter.interposers {
+            let slot = system32(of: bottle).appending(path: interposer.slotName)
+            let shim = GPTKImporter.shim(for: interposer, inLibraryFolder: runtime)
+            #expect(try Data(contentsOf: slot) == Data(contentsOf: shim))
+            let renamed = fixture.peDir(of: runtime).appending(path: interposer.renamedName)
+            let placeholder = system32(of: bottle).appending(path: interposer.renamedName)
+            #expect(try Data(contentsOf: placeholder) == Data(contentsOf: renamed))
+        }
     }
 
     @Test("A native DLL under one of the names is left alone", arguments: ["d3d12.dll", "d3dmt.dll", "nvngx.dll"])

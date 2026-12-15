@@ -41,6 +41,13 @@ extension GPTKImporter {
         + [nvapiBridgeName, metalFXBridgeName]
         + interposers.map(\.renamedName)
 
+    /// The names only a payload puts in the runtime: Wine ships no `nvngx.dll`
+    /// and no renamed interposer target, so a runtime without one of these has
+    /// had it taken out. Wine ships the forwarders and an `nvapi64.dll` of its
+    /// own, so a runtime missing one of those is incomplete, say from a deploy
+    /// that stopped halfway, and a bottle's copy is all that still works.
+    static let payloadOnlyCopyNames: Set<String> = Set([metalFXBridgeName] + interposers.map(\.renamedName))
+
     /// Brings `bottle`'s copies of the payload's DLLs in line with the runtime,
     /// the way a prefix update would.
     ///
@@ -51,8 +58,9 @@ extension GPTKImporter {
     ///
     /// - A copy whose name the runtime has as a builtin becomes the runtime's
     ///   file, when it differs.
-    /// - A copy whose name the runtime has no file for is removed. Nothing in
-    ///   the runtime backs it any more, and the loader would run it as it is.
+    /// - A copy of a payload-only name the runtime has no file for is removed.
+    ///   Nothing in the runtime backs it any more, and the loader would run it
+    ///   as it is. A copy of a name Wine ships stays when the runtime lacks it.
     ///
     /// No other copy is created, so which bottles have a MetalFX placeholder,
     /// say, stays ``Wine/applyMetalFX(bottle:backend:libraryFolder:)``'s call.
@@ -110,7 +118,7 @@ extension GPTKImporter {
                     let failed = "Replacing the bottle's \(name) failed"
                     logger.error("\(failed, privacy: .public): \(error.localizedDescription)")
                 }
-            } else {
+            } else if payloadOnlyCopyNames.contains(name) {
                 do {
                     try fileManager.removeItem(at: copy)
                     changed.append(name)
@@ -119,6 +127,8 @@ extension GPTKImporter {
                     let failed = "Removing the bottle's \(name) failed"
                     logger.error("\(failed, privacy: .public): \(error.localizedDescription)")
                 }
+            } else {
+                logger.error("Kept the bottle's \(name, privacy: .public), the runtime is missing Wine's own copy")
             }
         }
         // A bottle whose d3d12.dll just became the interposer needs the

@@ -161,6 +161,25 @@ struct GPTKBottleCopiesTests {
         #expect(try Data(contentsOf: nvapi) == current)
     }
 
+    @Test("A copy of a DLL Wine ships stays when the runtime is missing it", arguments: ["d3d12.dll", "nvapi64.dll"])
+    func keepsWhatTheRuntimeShouldHave(name: String) throws {
+        let (runtime, bottle) = try makeBottleLeftBehind()
+        try? FileManager.default.removeItem(at: fixture.peDir(of: runtime).appending(path: name))
+        #expect(!fixture.exists(fixture.peDir(of: runtime).appending(path: name)))
+        let copy = system32(of: bottle).appending(path: name)
+        if !fixture.exists(copy) {
+            try fakePE(builtin: true).write(to: copy)
+        }
+        let before = try Data(contentsOf: copy)
+
+        let changed = refresh(bottle, fromLibraryFolder: runtime)
+
+        #expect(!changed.contains(name))
+        #expect(try Data(contentsOf: copy) == before)
+        // the interposer's renamed copy still goes: Wine never ships one
+        #expect(!fixture.exists(system32(of: bottle).appending(path: "d3dmt.dll")))
+    }
+
     @Test("A copy is never created where the bottle has none")
     func createsNothing() throws {
         let (runtime, bottle) = try makeBottleLeftBehind()
@@ -186,13 +205,24 @@ struct GPTKBottleCopiesTests {
     @Test("Nothing happens while the runtime is being changed")
     func waitsForTheRuntime() throws {
         let (runtime, bottle) = try makeBottleLeftBehind()
+        // The lock is recursive, so it has to be held on another thread, and
+        // the refresh only runs once that thread is known to hold it.
+        let held = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let released = DispatchSemaphore(value: 0)
         let holder = Thread {
             GPTKImporter.mutationLock.lock()
-            Thread.sleep(forTimeInterval: 1)
+            held.signal()
+            release.wait()
             GPTKImporter.mutationLock.unlock()
+            released.signal()
         }
         holder.start()
-        Thread.sleep(forTimeInterval: 0.2)
+        held.wait()
+        defer {
+            release.signal()
+            released.wait()
+        }
 
         #expect(GPTKImporter.refreshPayloadCopies(inBottle: bottle, fromLibraryFolder: runtime).isEmpty)
         #expect(fixture.exists(system32(of: bottle).appending(path: "d3dmt.dll")))

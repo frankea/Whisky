@@ -188,6 +188,29 @@ struct GPTKBottleCopiesTests {
         #expect(fixture.exists(d3dmt) == GPTKImporter.forwarderDLLNames.contains(name))
     }
 
+    @Test("An interposer's renamed DLL stays while the bottle's slot cannot follow the runtime")
+    func keepsTheShimsTarget() throws {
+        let (runtime, bottle) = try makeBottleLeftBehind()
+        let fileManager = FileManager.default
+        let d3d12 = system32(of: bottle).appending(path: "d3d12.dll")
+        let dxgi = system32(of: bottle).appending(path: "dxgi.dll")
+        // d3d12's write fails; the runtime's dxgi is not a builtin to copy
+        try fileManager.setAttributes([.immutable: true], ofItemAtPath: d3d12.path(percentEncoded: false))
+        defer {
+            try? fileManager.setAttributes([.immutable: false], ofItemAtPath: d3d12.path(percentEncoded: false))
+        }
+        let runtimeDXGI = fixture.peDir(of: runtime).appending(path: "dxgi.dll")
+        try fileManager.removeItem(at: runtimeDXGI)
+        try fakePE(builtin: false).write(to: runtimeDXGI)
+
+        let changed = refresh(bottle, fromLibraryFolder: runtime)
+
+        #expect(changed.isEmpty)
+        #expect(fixture.exists(system32(of: bottle).appending(path: "d3dmt.dll")))
+        #expect(fixture.exists(system32(of: bottle).appending(path: "dxgm.dll")))
+        #expect(try Data(contentsOf: dxgi) != Data(contentsOf: runtimeDXGI))
+    }
+
     @Test("A copy is never created where the bottle has none")
     func createsNothing() throws {
         let (runtime, bottle) = try makeBottleLeftBehind()

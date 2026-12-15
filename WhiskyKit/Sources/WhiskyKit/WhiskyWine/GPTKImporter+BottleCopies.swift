@@ -113,7 +113,8 @@ extension GPTKImporter {
                 if Wine.carriesBuiltinMarker(runtimeFile), replaceCopy(copy, with: runtimeFile, named: name) {
                     changed.append(name)
                 }
-            } else if runtimeIsWhole, payloadOnlyCopyNames.contains(name) {
+            } else if runtimeIsWhole, payloadOnlyCopyNames.contains(name),
+                      !slotStillNeeds(name, system32: system32, peDir: peDir) {
                 do {
                     try fileManager.removeItem(at: copy)
                     changed.append(name)
@@ -146,6 +147,25 @@ extension GPTKImporter {
             logger.error("The runtime is missing \(names, privacy: .public), so no bottle DLL was removed")
             return false
         }
+        return true
+    }
+
+    /// Whether an interposer's renamed DLL has to stay in the bottle: its slot
+    /// still holds a builtin that is not the runtime's, because replacing it
+    /// failed or the runtime's file is not a builtin, and that copy may be the
+    /// shim that forwards to it.
+    private static func slotStillNeeds(_ name: String, system32: URL, peDir: URL) -> Bool {
+        guard let interposer = interposers.first(where: { $0.renamedName == name }) else { return false }
+        let slot = system32.appending(path: interposer.slotName)
+        guard FileManager.default.fileExists(atPath: slot.path(percentEncoded: false)),
+              Wine.carriesBuiltinMarker(slot),
+              !FileManager.default.contentsEqual(
+                  atPath: slot.path(percentEncoded: false),
+                  andPath: peDir.appending(path: interposer.slotName).path(percentEncoded: false)
+              )
+        else { return false }
+        let kept = "Kept the bottle's \(name), its \(interposer.slotName) is not the runtime's"
+        logger.error("\(kept, privacy: .public)")
         return true
     }
 

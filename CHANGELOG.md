@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- D3D12 games start again in bottles that were set up while Game Porting
+  Toolkit 4.0 beta 2 was installed, after importing a newer beta. Those
+  bottles kept their own copies of beta 2's D3D12 and NVIDIA DLLs, which
+  failed with `d3dmt.dll err=1114` once beta 2 was gone. Each launch now
+  brings a bottle's copies of the toolkit's DLLs in line with the installed
+  one. Thanks to [@AeyXD] for the diagnosis ([#463]).
+
 ## [3.10.6] - 2026-12-14 (App)
 
 ### Changed
@@ -1825,7 +1833,9 @@ up to date.
 [#451]: https://github.com/frankea/Whisky/issues/451
 [#455]: https://github.com/frankea/Whisky/issues/455
 [#460]: https://github.com/frankea/Whisky/issues/460
+[#463]: https://github.com/frankea/Whisky/issues/463
 [@adurham]: https://github.com/adurham
+[@AeyXD]: https://github.com/AeyXD
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim
 [@ellomehllo]: https://github.com/ellomehllo

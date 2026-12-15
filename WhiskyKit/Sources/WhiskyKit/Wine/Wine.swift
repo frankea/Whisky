@@ -1483,6 +1483,13 @@ public class Wine {
     private static func prepareBackendPrefix(
         _ backend: GraphicsBackend, bottle: Bottle, dxmtFolder: URL = Wine.dxmtFolder
     ) throws {
+        // Before any backend writes its own files: the bottle's copies of the
+        // GPTK payload's DLLs can be from a payload the runtime has since
+        // dropped, and nothing else would ever replace them (#463).
+        GPTKImporter.refreshPayloadCopies(
+            inBottle: bottle.url, fromLibraryFolder: WhiskyWineInstaller.libraryFolder
+        )
+
         switch backend {
         case .dxmt:
             try enableDXMT(payloadRoot: dxmtFolder, prefixRoot: bottle.url)

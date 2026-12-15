@@ -60,7 +60,8 @@ extension GPTKImporter {
     ///   file, when it differs.
     /// - A copy of a payload-only name the runtime has no file for is removed.
     ///   Nothing in the runtime backs it any more, and the loader would run it
-    ///   as it is. A copy of a name Wine ships stays when the runtime lacks it.
+    ///   as it is. A copy of a name Wine ships stays when the runtime lacks it,
+    ///   and while a forwarder is missing from the runtime nothing is removed.
     ///
     /// No other copy is created, so which bottles have a MetalFX placeholder,
     /// say, stays ``Wine/applyMetalFX(bottle:backend:libraryFolder:)``'s call.
@@ -97,6 +98,7 @@ extension GPTKImporter {
               fileManager.fileExists(atPath: system32.path(percentEncoded: false))
         else { return [] }
 
+        let runtimeIsWhole = hasEveryForwarder(peDir)
         var changed: [String] = []
         for name in bottleCopyNames {
             let copy = system32.appending(path: name)
@@ -108,17 +110,10 @@ extension GPTKImporter {
             if fileManager.fileExists(atPath: runtimeFile.path(percentEncoded: false)) {
                 // A runtime file that is not a builtin is not what a prefix
                 // update would copy, so it is not this method's to copy either.
-                guard Wine.carriesBuiltinMarker(runtimeFile) else { continue }
-                do {
-                    if try fileManager.installFileIfContentDiffers(at: copy, from: runtimeFile) {
-                        changed.append(name)
-                        logger.info("Replaced the bottle's stale \(name, privacy: .public) with the runtime's")
-                    }
-                } catch {
-                    let failed = "Replacing the bottle's \(name) failed"
-                    logger.error("\(failed, privacy: .public): \(error.localizedDescription)")
+                if Wine.carriesBuiltinMarker(runtimeFile), replaceCopy(copy, with: runtimeFile, named: name) {
+                    changed.append(name)
                 }
-            } else if payloadOnlyCopyNames.contains(name) {
+            } else if runtimeIsWhole, payloadOnlyCopyNames.contains(name) {
                 do {
                     try fileManager.removeItem(at: copy)
                     changed.append(name)
@@ -127,8 +122,6 @@ extension GPTKImporter {
                     let failed = "Removing the bottle's \(name) failed"
                     logger.error("\(failed, privacy: .public): \(error.localizedDescription)")
                 }
-            } else {
-                logger.error("Kept the bottle's \(name, privacy: .public), the runtime is missing Wine's own copy")
             }
         }
         // A bottle whose d3d12.dll or dxgi.dll just became an interposer needs
@@ -138,5 +131,38 @@ extension GPTKImporter {
             seedPlaceholder(for: interposer, inBottle: bottle, fromLibraryFolder: folder)
         }
         return changed
+    }
+
+    /// Whether `peDir` holds every forwarder Wine ships. One missing means an
+    /// incomplete runtime, say from a deploy that stopped halfway, and nothing
+    /// is removed from a bottle then: its copies may be all that still lets
+    /// D3D load, and an interposer kept in a bottle needs its renamed DLL.
+    private static func hasEveryForwarder(_ peDir: URL) -> Bool {
+        let missing = forwarderDLLNames.filter {
+            !FileManager.default.fileExists(atPath: peDir.appending(path: $0).path(percentEncoded: false))
+        }
+        guard missing.isEmpty else {
+            let names = missing.joined(separator: ", ")
+            logger.error("The runtime is missing \(names, privacy: .public), so no bottle DLL was removed")
+            return false
+        }
+        return true
+    }
+
+    /// Makes `copy` the runtime's file when they differ.
+    ///
+    /// - Returns: Whether the copy was replaced.
+    private static func replaceCopy(_ copy: URL, with runtimeFile: URL, named name: String) -> Bool {
+        do {
+            guard try FileManager.default.installFileIfContentDiffers(at: copy, from: runtimeFile) else {
+                return false
+            }
+            logger.info("Replaced the bottle's stale \(name, privacy: .public) with the runtime's")
+            return true
+        } catch {
+            let failed = "Replacing the bottle's \(name) failed"
+            logger.error("\(failed, privacy: .public): \(error.localizedDescription)")
+            return false
+        }
     }
 }

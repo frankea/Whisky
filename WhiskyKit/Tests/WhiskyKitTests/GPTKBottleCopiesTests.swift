@@ -182,8 +182,10 @@ struct GPTKBottleCopiesTests {
 
         #expect(!changed.contains(name))
         #expect(try Data(contentsOf: copy) == before)
-        // the interposer's renamed copy still goes: Wine never ships one
-        #expect(!fixture.exists(system32(of: bottle).appending(path: "d3dmt.dll")))
+        // The renamed copy goes once the runtime is whole, and stays while a
+        // forwarder is missing: the bottle's d3d12 shim still forwards to it.
+        let d3dmt = system32(of: bottle).appending(path: "d3dmt.dll")
+        #expect(fixture.exists(d3dmt) == GPTKImporter.forwarderDLLNames.contains(name))
     }
 
     @Test("A copy is never created where the bottle has none")

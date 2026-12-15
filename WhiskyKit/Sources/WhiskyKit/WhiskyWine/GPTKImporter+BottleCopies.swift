@@ -114,7 +114,7 @@ extension GPTKImporter {
                     changed.append(name)
                 }
             } else if runtimeIsWhole, payloadOnlyCopyNames.contains(name),
-                      !slotStillNeeds(name, system32: system32, peDir: peDir) {
+                      !slotStillNeeds(name, system32: system32, libraryFolder: folder) {
                 do {
                     try fileManager.removeItem(at: copy)
                     changed.append(name)
@@ -150,21 +150,25 @@ extension GPTKImporter {
         return true
     }
 
-    /// Whether an interposer's renamed DLL has to stay in the bottle: its slot
-    /// still holds a builtin that is not the runtime's, because replacing it
-    /// failed or the runtime's file is not a builtin, and that copy may be the
-    /// shim that forwards to it.
-    private static func slotStillNeeds(_ name: String, system32: URL, peDir: URL) -> Bool {
+    /// Whether an interposer's renamed DLL has to stay in the bottle although
+    /// the runtime has none. The bottle's slot is a builtin that may be the
+    /// shim forwarding to it: one that is not the runtime's, because replacing
+    /// it failed or the runtime's file is not a builtin, or one that is, while
+    /// the runtime's slot is the interposer itself and the runtime has lost
+    /// the renamed DLL beside it.
+    private static func slotStillNeeds(_ name: String, system32: URL, libraryFolder folder: URL) -> Bool {
         guard let interposer = interposers.first(where: { $0.renamedName == name }) else { return false }
         let slot = system32.appending(path: interposer.slotName)
+        let runtimeSlot = folder.appending(path: "Wine").appending(path: "lib").appending(path: "wine")
+            .appending(path: "x86_64-windows").appending(path: interposer.slotName)
         guard FileManager.default.fileExists(atPath: slot.path(percentEncoded: false)),
-              Wine.carriesBuiltinMarker(slot),
-              !FileManager.default.contentsEqual(
-                  atPath: slot.path(percentEncoded: false),
-                  andPath: peDir.appending(path: interposer.slotName).path(percentEncoded: false)
-              )
+              Wine.carriesBuiltinMarker(slot)
         else { return false }
-        let kept = "Kept the bottle's \(name), its \(interposer.slotName) is not the runtime's"
+        let slotIsRuntimes = FileManager.default.contentsEqual(
+            atPath: slot.path(percentEncoded: false), andPath: runtimeSlot.path(percentEncoded: false)
+        )
+        guard !slotIsRuntimes || isInstalled(interposer, inLibraryFolder: folder) else { return false }
+        let kept = "Kept the bottle's \(name), its \(interposer.slotName) still needs it"
         logger.error("\(kept, privacy: .public)")
         return true
     }

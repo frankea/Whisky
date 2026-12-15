@@ -211,6 +211,24 @@ struct GPTKBottleCopiesTests {
         #expect(try Data(contentsOf: dxgi) != Data(contentsOf: runtimeDXGI))
     }
 
+    @Test("An interposer's renamed DLL stays while the runtime has the shim but has lost the DLL")
+    func keepsTheTargetTheRuntimeLost() throws {
+        let (_, runtime) = try fixture.makePreGateDeploy(version: GPTKInterposerFixture.validatedVersion)
+        let bottle = try fixture.makeBottle()
+        try updatePrefix(bottle, from: runtime)
+        for interposer in GPTKImporter.interposers {
+            #expect(GPTKImporter.isInstalled(interposer, inLibraryFolder: runtime))
+            try FileManager.default.removeItem(at: fixture.peDir(of: runtime).appending(path: interposer.renamedName))
+        }
+
+        let changed = refresh(bottle, fromLibraryFolder: runtime)
+
+        #expect(changed.isEmpty)
+        for interposer in GPTKImporter.interposers {
+            #expect(fixture.exists(system32(of: bottle).appending(path: interposer.renamedName)))
+        }
+    }
+
     @Test("A copy is never created where the bottle has none")
     func createsNothing() throws {
         let (runtime, bottle) = try makeBottleLeftBehind()

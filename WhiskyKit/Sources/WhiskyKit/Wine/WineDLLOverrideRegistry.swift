@@ -173,6 +173,8 @@ public extension Wine {
     ///   express overrides for an executable whose name is not known.
     /// - Parameter descendantExecutables: The executable names the overrides
     ///   belong to when they apply to descendants.
+    /// - Parameter descendantExecutableURLs: Where those executables are, so a
+    ///   later launch can rewrite one the user tunes (``GameDLLOverrideRecord``).
     /// - Parameter ownSettingsExecutables: Descendants that keep their own
     ///   settings, written ahead of the descendants' overrides.
     /// - Parameter descendantLaunchers: Launchers the descendants start on their
@@ -183,6 +185,8 @@ public extension Wine {
     ///   is D3DMetal's, passed on to every composition written here.
     /// - Parameter rockstarLayout: What Rockstar's `Launcher.exe` gets, when its
     ///   entries are written; `nil` reads the runtime (``RockstarD3DLayout``).
+    /// - Parameter launchesGame: Whether a direct launch's executable renders
+    ///   as a game rather than a launcher or front end; `nil` inspects it.
     /// - Parameter writer: What performs the registry write.
     @MainActor
     static func applyDLLOverrides(
@@ -191,11 +195,13 @@ public extension Wine {
         wineEnvironment: inout [String: String],
         applyToDescendants: Bool,
         descendantExecutables: [String] = [],
+        descendantExecutableURLs: [URL] = [],
         ownSettingsExecutables: [URL] = [],
         descendantLaunchers: [LauncherType] = [],
         recommendedBackend: GraphicsBackend? = nil,
         builtinD3D12IsD3DMetal: Bool = GPTKImporter.isDeployed(),
         rockstarLayout: RockstarD3DLayout? = nil,
+        launchesGame: Bool? = nil,
         writer: DLLOverrideWriter = { try await syncDLLOverrides(bottle: $0, scopes: $1) }
     ) async throws {
         let resolveRockstarLayout = { rockstarLayout ?? .resolve(payloadDeployed: builtinD3D12IsD3DMetal) }
@@ -204,6 +210,10 @@ public extension Wine {
         )["WINEDLLOVERRIDES"] ?? ""
         var scopes = DLLOverrideScopes(bottle: bottleOverrides)
         let launcher = LauncherType.detect(from: url)
+        let games = GameEntries(
+            bottle: bottle, bottleOverrides: bottleOverrides,
+            recommendedBackend: recommendedBackend, builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal
+        )
         let launcherSet = { (userOverrides: ProgramOverrides?) in
             launcherDLLOverrides(
                 bottle: bottle, userOverrides: userOverrides,
@@ -238,7 +248,8 @@ public extension Wine {
             scopes.add(helperExecutables(for: url), disablingNVAPI(in: own))
             // The launched executable needs its own entry too: AppDefaults is per
             // executable and children do not inherit it.
-            scopes.add([url.lastPathComponent], own)
+            let isGame = launchesGame ?? (launcher == nil && DXVKSteering.inspect(executable: url) == nil)
+            games.add(launched: url, own, isGame: isGame, to: &scopes)
         }
 
         // Steam's own processes, whatever this launch is. Something other than
@@ -264,63 +275,18 @@ public extension Wine {
         // The game's plan, in the entries of the executables it runs as. After
         // Steam's own, which a game executable never displaces.
         if let gamePlan {
-            for (executable, own) in ownSettingsDLLOverrides(
-                for: ownSettingsExecutables, bottle: bottle,
-                recommendedBackend: recommendedBackend, builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal
-            ) {
-                scopes.add([executable], own)
-            }
-            scopes.add(descendantExecutables, gamePlan)
+            games.add(ownSettings: ownSettingsExecutables, to: &scopes)
+            games.add(plan: gamePlan, executables: descendantExecutables, at: descendantExecutableURLs, to: &scopes)
         }
 
         if !chainExecutables(for: launcher, descendantLaunchers: descendantLaunchers, bottleURL: bottle.url).isEmpty {
             addRockstarChainScopes(to: &scopes, layout: resolveRockstarLayout, launcherSet: launcherSet)
         }
         releaseRockstarRenderer(in: &scopes, bottleURL: bottle.url)
+        // Last, so a game entry this launch writes is never taken back.
+        games.addStaleEntries(to: &scopes)
 
-        try await writer(bottle, scopes.entries)
-    }
-
-    /// The scopes one launch writes, each executable at most once: the first
-    /// set given for an executable wins, compared without case as Wine does.
-    struct DLLOverrideScopes {
-        private(set) var entries: [(scope: DLLOverrideScope, overrides: String)]
-        private var taken: Set<String> = []
-
-        init(bottle overrides: String) {
-            entries = [(scope: .bottle, overrides: overrides)]
-        }
-
-        mutating func add(_ executables: [String], _ overrides: String) {
-            for executable in executables
-                where Self.isKeySegment(executable) && taken.insert(executable.lowercased()).inserted {
-                entries.append((scope: .program(executable), overrides: overrides))
-            }
-        }
-
-        /// Adds a key of settings (``DLLOverrideScope/ownedValueNames``) once, and nothing else.
-        mutating func add(settings scope: DLLOverrideScope, _ values: String) {
-            guard scope.ownedValueNames != nil, !entries.contains(where: { $0.scope == scope }) else { return }
-            entries.append((scope: scope, overrides: values))
-        }
-
-        /// Whether `executable` already has its set, compared without case.
-        func contains(_ executable: String) -> Bool {
-            taken.contains(executable.lowercased())
-        }
-
-        /// Whether the name can go into an `AppDefaults` key header. A macOS
-        /// file name can hold a line break, which ends the header early in
-        /// the `.reg` document: Wine drops it, and that program's values land
-        /// in the key before it. A backslash would make a subkey. Neither can
-        /// be a Windows image name, so no process would match the entry. Only
-        /// control codes count, not format characters: a zero-width non-joiner
-        /// is an ordinary part of Persian words, and a file name with one is a
-        /// real program.
-        static func isKeySegment(_ executable: String) -> Bool {
-            !executable.isEmpty && !executable.contains("\\")
-                && !executable.unicodeScalars.contains { $0.properties.generalCategory == .control }
-        }
+        try await games.write(scopes, writer: writer)
     }
 
     /// The DLL overrides a launcher's own processes run with: the bottle's set

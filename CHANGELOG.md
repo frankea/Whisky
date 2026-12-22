@@ -14,6 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   failed with `d3dmt.dll err=1114` once beta 2 was gone. Each launch now
   brings a bottle's copies of the toolkit's DLLs in line with the installed
   one. Thanks to [@AeyXD] for the diagnosis ([#463]).
+- A game started from Steam's own window now follows the bottle's graphics
+  backend after you change it. Whisky writes a game's DLL overrides
+  only when it starts the game itself, so a game last started from the
+  Library kept the old backend's overrides, and ran on DXVK after the
+  bottle moved to D3DMetal. Every launch in the bottle now takes back the
+  overrides Whisky wrote for a game whose backend, Recommended choice or
+  applied Game Configuration has changed since, and rewrites them for a
+  game whose own settings you changed. Thanks to [@glimmercharger] for the
+  report ([#470]).
 
 ## [3.10.6] - 2026-12-14 (App)
 
@@ -1834,6 +1843,7 @@ up to date.
 [#455]: https://github.com/frankea/Whisky/issues/455
 [#460]: https://github.com/frankea/Whisky/issues/460
 [#463]: https://github.com/frankea/Whisky/issues/463
+[#470]: https://github.com/frankea/Whisky/issues/470
 [@adurham]: https://github.com/adurham
 [@AeyXD]: https://github.com/AeyXD
 [@daydalek]: https://github.com/daydalek
@@ -1841,6 +1851,7 @@ up to date.
 [@ellomehllo]: https://github.com/ellomehllo
 [@EwoudVV]: https://github.com/EwoudVV
 [@furknataman]: https://github.com/furknataman
+[@glimmercharger]: https://github.com/glimmercharger
 [@jaxjixmix]: https://github.com/jaxjixmix
 [@Legatia]: https://github.com/Legatia
 [@neonmodder123]: https://github.com/neonmodder123

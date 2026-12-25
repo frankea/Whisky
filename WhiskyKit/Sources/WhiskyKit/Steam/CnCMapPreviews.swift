@@ -25,8 +25,42 @@ import zlib
 public struct CnCMapPreviews: Sendable {
     private let updates: [String: Int]
 
-    public static func directory(in bottle: URL) -> URL {
-        bottle.appending(path: "drive_c/users/crossover/Documents/CnCRemastered/Custom_Map_Previews")
+    public struct Cache: Hashable, Sendable {
+        public let bottle: URL
+        let directory: URL
+
+        // Whisky can link one profile name to another. Select the physical
+        // profile and never follow a redirected Documents directory.
+        public static func find(in bottle: URL) async throws -> Self? {
+            let users = bottle.appending(path: "drive_c/users")
+            let profiles = try FileManager.default.contentsOfDirectory(
+                at: users, includingPropertiesForKeys: nil, options: .skipsHiddenFiles
+            )
+            let preferred = WinePrefixValidation.detectWineUsername(in: users)
+            let ordered = profiles.sorted { left, right in
+                if left.lastPathComponent == preferred { return right.lastPathComponent != preferred }
+                if right.lastPathComponent == preferred { return false }
+                return left.path < right.path
+            }
+            for profile in ordered where profile.lastPathComponent != "Public" {
+                let directory = profile.appending(path: "Documents/CnCRemastered/Custom_Map_Previews")
+                let folder = open(directory.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
+                if folder >= 0 {
+                    close(folder)
+                    return Self(bottle: bottle, directory: directory)
+                }
+                let code = errno
+                if code != ENOENT, code != ENOTDIR, code != ELOOP {
+                    throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
+                }
+            }
+            return nil
+        }
+    }
+
+    public struct Pass: Sendable {
+        public fileprivate(set) var changed = 0
+        public fileprivate(set) var failed = 0
     }
 
     public static func load() async throws -> Self {
@@ -83,21 +117,29 @@ public struct CnCMapPreviews: Sendable {
         updates = dates
     }
 
-    public func repair(in bottle: URL) async throws -> Int {
-        let directory = Self.directory(in: bottle)
+    public func repair(in cache: Cache) async throws -> Pass {
+        let directory = cache.directory
         let folder = open(directory.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW_ANY | O_CLOEXEC)
-        guard folder >= 0 else { throw CocoaError(.fileReadNoSuchFile) }
+        guard folder >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
         defer { close(folder) }
-        var changed = 0
+        var pass = Pass()
         for name in try FileManager.default.contentsOfDirectory(atPath: directory.path) {
             try Task.checkCancellation()
             guard let seconds = updates[name] else { continue }
             let file = openat(folder, name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
-            guard file >= 0 else { continue }
+            guard file >= 0 else {
+                let code = errno
+                if code != ENOENT, code != ELOOP { pass.failed += 1 }
+                continue
+            }
             defer { close(file) }
-            if try Self.align(file, to: seconds) { changed += 1 }
+            do {
+                if try Self.align(file, to: seconds) { pass.changed += 1 }
+            } catch {
+                pass.failed += 1
+            }
         }
-        return changed
+        return pass
     }
 
     private static func align(_ file: Int32, to seconds: Int) throws -> Bool {

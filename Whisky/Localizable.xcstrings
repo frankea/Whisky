@@ -28441,6 +28441,22 @@
         }
       }
     },
+    "cnc.repair.pending %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previews that failed on the last pass: %lld"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previews that failed on the last pass: %lld"
+          }
+        }
+      }
+    },
     "config.audio.advanced" : {
       "localizations" : {
         "ar" : {

@@ -29,6 +29,7 @@ enum BottleStage {
 
 struct BottleView: View {
     @ObservedObject var bottle: Bottle
+    @State private var previewCache: CnCMapPreviews.Cache?
     @State private var path = NavigationPath()
     @State private var programLoading: Bool = false
     @State private var showWinetricksSheet: Bool = false
@@ -83,7 +84,9 @@ struct BottleView: View {
                         Label("tab.gameConfigs", systemImage: "gamecontroller")
                     }
                     .accessibilityIdentifier("nav.gameConfigurations")
-                    MapPreviewRepair(bottle: bottle.url).id(bottle.url)
+                    if let previewCache, previewCache.bottle == bottle.url {
+                        MapPreviewRepair(cache: previewCache).id(previewCache)
+                    }
                 }
                 .formStyle(.grouped)
                 .scrollDisabled(true)
@@ -102,6 +105,7 @@ struct BottleView: View {
             }
             .task(id: bottle.url) {
                 trackedProcessCount = ProcessRegistry.shared.getProcessCount(for: bottle)
+                await observePreviewCache(in: bottle.url)
             }
             .onReceive(NotificationCenter.default.publisher(for: ProcessRegistry.didChangeNotification)) { note in
                 guard note.userInfo?[ProcessRegistry.bottleURLKey] as? URL == bottle.url else { return }
@@ -199,6 +203,19 @@ struct BottleView: View {
 }
 
 extension BottleView {
+    private func observePreviewCache(in url: URL) async {
+        while !Task.isCancelled {
+            do {
+                let cache = try await CnCMapPreviews.Cache.find(in: url)
+                guard !Task.isCancelled else { return }
+                if previewCache != cache { previewCache = cache }
+            } catch {
+                // Keep the current selection during transient access failures.
+            }
+            try? await Task.sleep(for: .seconds(5))
+        }
+    }
+
     /// Rescans the bottle and pins the programs of shortcuts that installers
     /// added since the last check (see ``StartMenuShortcutSync``).
     private func updateStartMenu() async {
@@ -212,41 +229,55 @@ extension BottleView {
 
 /// A short, user-initiated session covers downloads while browsing User Maps.
 private struct MapPreviewRepair: View {
-    let bottle: URL
+    let cache: CnCMapPreviews.Cache
     @State private var active = false
     @State private var failed = false
     @State private var repaired = 0
+    @State private var pending = 0
 
     var body: some View {
-        if FileManager.default.fileExists(atPath: CnCMapPreviews.directory(in: bottle).path) {
-            VStack(alignment: .leading, spacing: 4) {
-                Toggle("cnc.repair", isOn: $active)
-                Text("cnc.repair.help")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if failed {
-                    Text("cnc.repair.failed").foregroundStyle(.red)
-                } else if active || repaired > 0 {
-                    Text("cnc.repair.count \(repaired)")
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("cnc.repair", isOn: $active)
+            Text("cnc.repair.help")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            if active || repaired > 0 {
+                Text("cnc.repair.count \(repaired)")
             }
-            .task(id: active) {
-                guard active else { return }
-                failed = false
-                repaired = 0
-                do {
-                    let catalog = try await CnCMapPreviews.load()
-                    let end = ContinuousClock.now + .seconds(120)
-                    repeat {
-                        repaired += try await catalog.repair(in: bottle)
-                        try await Task.sleep(for: .seconds(1))
-                    } while ContinuousClock.now < end
-                } catch {
-                    guard !Task.isCancelled else { return }
-                    failed = true
-                }
-                active = false
+            if pending > 0 {
+                Text("cnc.repair.pending \(pending)").foregroundStyle(.orange)
+            }
+            if failed {
+                Text("cnc.repair.failed").foregroundStyle(.red)
             }
         }
+        .task(id: active) {
+            guard active, !Task.isCancelled else { return }
+            await runRepair()
+        }
+    }
+
+    private func runRepair() async {
+        failed = false
+        repaired = 0
+        pending = 0
+        do {
+            let catalog = try await CnCMapPreviews.load()
+            let end = ContinuousClock.now + .seconds(120)
+            var interval = 1
+            repeat {
+                let pass = try await catalog.repair(in: cache)
+                try Task.checkCancellation()
+                repaired += pass.changed
+                pending = pass.failed
+                // New previews arrive as the player pages through User Maps.
+                interval = pass.changed > 0 ? 1 : min(interval * 2, 5)
+                try await Task.sleep(until: min(end, .now + .seconds(interval)), clock: .continuous)
+            } while ContinuousClock.now < end
+        } catch {
+            guard !Task.isCancelled else { return }
+            failed = true
+        }
+        if !Task.isCancelled { active = false }
     }
 }

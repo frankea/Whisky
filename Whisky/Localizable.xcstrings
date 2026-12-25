@@ -28377,6 +28377,70 @@
         }
       }
     },
+    "cnc.repair" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair C&C Remastered map previews"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repair C&C Remastered map previews"
+          }
+        }
+      }
+    },
+    "cnc.repair.count %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previews repaired: %lld"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previews repaired: %lld"
+          }
+        }
+      }
+    },
+    "cnc.repair.failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the EA catalog or repair the preview cache. Try again."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the EA catalogue or repair the preview cache. Try again."
+          }
+        }
+      }
+    },
+    "cnc.repair.help" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads EA’s public map catalog and adjusts preview dates for two minutes. Keep this bottle selected while browsing User Maps."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads EA’s public map catalogue and adjusts preview dates for two minutes. Keep this bottle selected while browsing User Maps."
+          }
+        }
+      }
+    },
     "config.audio.advanced" : {
       "localizations" : {
         "ar" : {

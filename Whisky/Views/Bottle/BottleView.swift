@@ -83,6 +83,7 @@ struct BottleView: View {
                         Label("tab.gameConfigs", systemImage: "gamecontroller")
                     }
                     .accessibilityIdentifier("nav.gameConfigurations")
+                    MapPreviewRepair(bottle: bottle.url).id(bottle.url)
                 }
                 .formStyle(.grouped)
                 .scrollDisabled(true)
@@ -205,6 +206,47 @@ extension BottleView {
         if StartMenuShortcutSync.sync(bottle: bottle, wineUsername: bottle.wineUsername) {
             // Pins outside Program Files only show up once the list is rebuilt.
             await bottle.updateInstalledPrograms()
+        }
+    }
+}
+
+/// A short, user-initiated session covers downloads while browsing User Maps.
+private struct MapPreviewRepair: View {
+    let bottle: URL
+    @State private var active = false
+    @State private var failed = false
+    @State private var repaired = 0
+
+    var body: some View {
+        if FileManager.default.fileExists(atPath: CnCMapPreviews.directory(in: bottle).path) {
+            VStack(alignment: .leading, spacing: 4) {
+                Toggle("cnc.repair", isOn: $active)
+                Text("cnc.repair.help")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if failed {
+                    Text("cnc.repair.failed").foregroundStyle(.red)
+                } else if active || repaired > 0 {
+                    Text("cnc.repair.count \(repaired)")
+                }
+            }
+            .task(id: active) {
+                guard active else { return }
+                failed = false
+                repaired = 0
+                do {
+                    let catalog = try await CnCMapPreviews.load()
+                    let end = ContinuousClock.now + .seconds(120)
+                    repeat {
+                        repaired += try await catalog.repair(in: bottle)
+                        try await Task.sleep(for: .seconds(1))
+                    } while ContinuousClock.now < end
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    failed = true
+                }
+                active = false
+            }
         }
     }
 }

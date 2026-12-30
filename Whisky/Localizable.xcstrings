@@ -704,7 +704,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine 크래시 출력을 분석해 문제 해결 힌트를 제공합니다"
+            "value" : "Wine 충돌 출력을 분석해 문제 해결 힌트를 제공합니다"
           }
         },
         "nl" : {
@@ -969,6 +969,12 @@
             "value" : "Appliquer"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -997,6 +1003,12 @@
             "value" : "Arguments and logs have common secret shapes scrubbed unless sensitive details are included"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "민감한 세부 정보를 포함하도록 설정하지 않는 한 인수와 로그에서 일반적인 비밀 정보 형식은 자동으로 가려집니다"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1019,6 +1031,12 @@
             "value" : "Audio"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1039,6 +1057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dépannage audio…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 문제 해결…"
           }
         },
         "pl" : {
@@ -1410,7 +1434,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle"
+            "value" : "보틀"
           }
         },
         "nl" : {
@@ -3010,7 +3034,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "크래시 진단 기록"
+            "value" : "충돌 진단 기록"
           }
         },
         "nl" : {
@@ -3146,7 +3170,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "크래시 감지됨 — %@"
+            "value" : "충돌 감지됨 — %@"
           }
         },
         "nl" : {
@@ -3225,6 +3249,12 @@
     },
     "Deselect All" : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 선택 해제"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3245,6 +3275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Détails"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 정보"
           }
         },
         "pl" : {
@@ -6317,6 +6353,12 @@
     },
     "Installed components cannot be automatically removed." : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치된 구성 요소는 자동으로 제거할 수 없습니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6339,6 +6381,12 @@
             "value" : "Installation en cours…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 중…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6359,6 +6407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installer…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치…"
           }
         },
         "pl" : {
@@ -6440,7 +6494,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 분석:"
+            "value" : "최근 분석:"
           }
         },
         "nl" : {
@@ -6523,6 +6577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière mise à jour : il y a %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 새로 고침: %@ 전"
           }
         },
         "pl" : {
@@ -7219,7 +7279,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "로케일 재정의:"
+            "value" : "로캘 재정의:"
           }
         },
         "nl" : {
@@ -7515,7 +7575,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle의 런처 유형을 직접 선택합니다"
+            "value" : "이 보틀의 런처 유형을 수동으로 선택합니다"
           }
         },
         "nl" : {
@@ -7774,6 +7834,12 @@
     },
     "No bottles from the original Whisky were found." : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 Whisky에서 생성된 보틀을 찾을 수 없습니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7847,7 +7913,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기록된 크래시 진단이 없습니다"
+            "value" : "기록된 충돌 진단이 없습니다"
           }
         },
         "nl" : {
@@ -8096,6 +8162,12 @@
             "value" : "Non pris en charge"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원되지 않음"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8116,6 +8188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non pris en charge sur macOS"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 지원되지 않음"
           }
         },
         "pl" : {
@@ -8182,6 +8260,12 @@
     },
     "Prefix validation failed. Installation may not succeed. You can proceed anyway." : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프리픽스 유효성 검사에 실패했습니다. 설치가 완료되지 않을 수 있지만 원하면 계속 진행할 수 있습니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8214,6 +8298,12 @@
     },
     "Preserves physical button positions (Cross/Circle) for PlayStation controllers instead of XInput layout (A/B/X/Y)." : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PlayStation 컨트롤러에서 XInput 레이아웃(A/B/X/Y) 대신 물리적 버튼 위치(X/O)를 그대로 유지합니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8378,6 +8468,12 @@
             "value" : "Programs in this bottle, the launcher included, use %@. If the launcher's window stops working, set this back to Auto."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처를 포함해 이 보틀의 모든 프로그램이 %@(을)를 사용합니다. 런처 창이 제대로 작동하지 않으면 이 설정을 ‘자동’으로 되돌리세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8388,6 +8484,12 @@
     },
     "Raw Log Output" : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원시 로그 출력"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9258,6 +9360,12 @@
             "value" : "Run the program to generate a crash diagnosis, or analyse the latest log."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충돌 진단을 생성하려면 프로그램을 실행하거나 최신 로그를 분석하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9414,6 +9522,12 @@
     },
     "Search log…" : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그 검색…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9578,6 +9692,12 @@
             "value" : "Tout sélectionner"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 선택"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9645,7 +9765,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 선택"
+            "value" : "보틀 선택"
           }
         },
         "nl" : {
@@ -9860,6 +9980,12 @@
     },
     "Sets LeftCommandIsCtrl/RightCommandIsCtrl in Wine's Mac driver registry so Cmd+A/C/V/S register inside Wine apps as Ctrl+A/C/V/S." : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine의 Mac 드라이버 레지스트리에 LeftCommandIsCtrl/RightCommandIsCtrl 값을 설정하여 Wine 앱 내에서 Cmd+A/C/V/S 단축키가 Ctrl+A/C/V/S로 인식되도록 합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10290,6 +10416,12 @@
             "value" : "Sets the Windows locale for every program in this bottle, including games a launcher starts. Auto keeps the launcher's default: US English for EA App, Epic Games, Battle.net and Rockstar, and the Mac's own language and region otherwise."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 실행하는 게임을 포함해 이 보틀의 모든 프로그램에 대해 Windows 로캘을 설정합니다. ‘자동’을 선택하면 런처의 기본 설정을 유지하며, EA App, Epic Games, Battle.net, Rockstar의 경우 미국 영어로, 그 외의 경우에는 Mac의 기본 언어 및 지역으로 설정됩니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10300,6 +10432,12 @@
     },
     "Show" : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10456,6 +10594,12 @@
     },
     "Switch to %@…" : {
       "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 전환…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10689,7 +10833,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 프로그램의 크래시 진단 기록이 모두 삭제됩니다."
+            "value" : "이 프로그램의 충돌 진단 기록을 모두 제거합니다."
           }
         },
         "nl" : {
@@ -10930,6 +11074,12 @@
             "value" : "Annuler : %@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 취소: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11165,7 +11315,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세부사항 보기"
+            "value" : "세부 정보 보기"
           }
         },
         "nl" : {
@@ -11678,6 +11828,12 @@
             "value" : "Whisky"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11692,6 +11848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pourquoi"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이유"
           }
         },
         "zh-Hans" : {
@@ -11730,6 +11892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games Launcher switches to DXVK on detection, and every program in it except the launcher itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with Wine's own Direct3D either way, and with the Game Porting Toolkit installed this setting does nothing. Other launchers already run on DXVK under the Recommended backend."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game Porting Toolkit이 없는 경우, 런처가 Rockstar Games Launcher인 보틀은 감지 즉시 DXVK로 전환되며 그래픽 백엔드 설정과 관계없이 런처 자체를 제외한 보틀 내 모든 프로그램이 DXVK로 실행됩니다. 어느 쪽이든 런처는 Wine 자체 Direct3D로 렌더링되며 Game Porting Toolkit이 설치된 경우에는 이 설정이 아무런 영향을 주지 않습니다. 다른 런처들은 ‘권장’ 백엔드 환경에서 이미 DXVK로 실행됩니다."
           }
         }
       }
@@ -12567,7 +12735,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "프로그램을 여는 데 실패했습니다!"
+            "value" : "프로그램을 열지 못했습니다!"
           }
         },
         "nl" : {
@@ -13113,6 +13281,12 @@
             "value" : "Inconnu"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13133,6 +13307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lldch"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld채널"
           }
         },
         "zh-Hans" : {
@@ -13966,6 +14146,12 @@
             "value" : "Error code: %@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오류 코드: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14021,7 +14207,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세부사항"
+            "value" : "세부 정보"
           }
         },
         "pl" : {
@@ -14261,7 +14447,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기술 세부사항"
+            "value" : "기술 정보"
           }
         },
         "nl" : {
@@ -16840,6 +17026,12 @@
             "value" : "No"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아니요"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17040,6 +17232,12 @@
             "value" : "Yes"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17221,6 +17419,12 @@
             "value" : "Unknown"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17244,6 +17448,12 @@
             "value" : "Virtual"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가상"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17264,6 +17474,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Analysing…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "분석 중…"
           }
         },
         "zh-Hans" : {
@@ -17893,6 +18109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check macOS Sound settings and ensure the correct output device is selected"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 사운드 설정을 확인하고 올바른 출력 기기가 선택되어 있는지 확인하십시오"
           }
         },
         "zh-Hans" : {
@@ -19634,7 +19856,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에서 실행 중인 프로세스가 있습니다. 어떻게 하시겠습니까?"
+            "value" : "이 보틀에 실행 중인 프로세스가 있습니다. 어떻게 하시겠습니까?"
           }
         },
         "nl" : {
@@ -20078,7 +20300,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에 대해 기억하기"
+            "value" : "이 보틀에 대해 기억하기"
           }
         },
         "nl" : {
@@ -20226,7 +20448,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 중지"
+            "value" : "보틀 중지"
           }
         },
         "nl" : {
@@ -20374,7 +20596,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 폴더를 생성하지 못했습니다."
+            "value" : "보틀 디렉터리를 만들지 못했습니다."
           }
         },
         "nl" : {
@@ -20522,7 +20744,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 메타데이터를 생성하지 못했습니다."
+            "value" : "보틀 메타데이터를 만들지 못했습니다."
           }
         },
         "nl" : {
@@ -20670,7 +20892,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle을 저장하지 못했습니다."
+            "value" : "보틀을 저장하지 못했습니다."
           }
         },
         "nl" : {
@@ -20818,7 +21040,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine 런타임(WhiskyWine)이 설치되지 않아 Bottle을 초기화할 수 없습니다. 설정을 실행해 다운로드한 뒤 다시 시도하십시오."
+            "value" : "Wine 런타임(WhiskyWine)이 설치되어 있지 않아 보틀을 초기화할 수 없습니다. 설정을 실행하여 다운로드한 후 다시 시도하십시오."
           }
         },
         "nl" : {
@@ -21410,7 +21632,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 생성 실패"
+            "value" : "보틀을 만들 수 없음"
           }
         },
         "nl" : {
@@ -21501,6 +21723,12 @@
             "value" : "macOS is withholding access to %@. Grant Whisky access under System Settings > Privacy & Security > Files and Folders, then try again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에서 %@에 대한 접근을 제한하고 있습니다. 시스템 설정 > 개인정보 보호 및 보안 > 파일 및 폴더에서 Whisky에 접근 권한을 부여한 후 다시 시도하십시오."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21586,7 +21814,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle을 생성할 공간이 부족합니다. 사용 가능: %1$@, 필요: 약 %2$@. 공간을 확보하거나 다른 디스크를 선택하십시오."
+            "value" : "보틀을 만들 여유 공간이 부족합니다. 현재 %1$@(을)를 사용할 수 있지만 약 %2$@(이)가 필요합니다. 공간을 확보하거나 다른 디스크를 선택하십시오."
           }
         },
         "nl" : {
@@ -21882,6 +22110,12 @@
             "value" : "Arresta la bottiglia"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀 중지"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22115,7 +22349,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle들은 디스크에 있지만 라이브러리에는 없습니다: %@. 다시 가져오면 사이드바에 추가되며, 디스크의 내용은 변경되지 않습니다."
+            "value" : "이 보틀들은 디스크에 존재하지만 라이브러리에 없습니다: %@. 다시 가져오면 사이드바에 다시 추가되며 디스크의 내용은 변경되지 않습니다."
           }
         },
         "nl" : {
@@ -22411,7 +22645,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "디스크에서 Bottle을 찾음"
+            "value" : "디스크에서 보틀을 찾음"
           }
         },
         "nl" : {
@@ -22559,7 +22793,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Whisky가 저장된 Bottle 목록을 읽지 못해 새 빈 목록을 만들었습니다. 읽을 수 없던 파일은 “%@”(으)로 옮겼습니다. 디스크의 Bottle 폴더는 삭제되지 않았습니다."
+            "value" : "Whisky에서 저장된 보틀 목록을 읽을 수 없어 새 빈 목록을 만들었습니다. 읽을 수 없는 파일은 ‘%@’(으)로 이동되었습니다. 디스크에 있는 보틀 폴더는 삭제되지 않았습니다."
           }
         },
         "nl" : {
@@ -22707,7 +22941,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 목록을 읽을 수 없음"
+            "value" : "보틀 목록을 읽을 수 없음"
           }
         },
         "nl" : {
@@ -23025,7 +23259,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에서 Wine 프로세스가 실행 중입니다. Bottle을 삭제하기 전에 중지됩니다."
+            "value" : "이 보틀에서 실행 중인 Wine 프로세스가 있습니다. 보틀을 제거하기 전에 해당 프로세스가 중지됩니다."
           }
         },
         "nl" : {
@@ -23321,7 +23555,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle에 실행 중인 프로세스가 있음"
+            "value" : "보틀에 실행 중인 프로세스가 있음"
           }
         },
         "nl" : {
@@ -23765,7 +23999,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 생성"
+            "value" : "보틀 만들기"
           }
         },
         "nl" : {
@@ -24061,7 +24295,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 복제..."
+            "value" : "보틀 복제..."
           }
         },
         "nl" : {
@@ -25541,7 +25775,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "정말로 이 Bottle을 삭제하시겠습니까? 이 행동은 되돌릴 수 없습니다."
+            "value" : "이 보틀을 제거하시겠습니까? 이 작업은 되돌릴 수 없습니다."
           }
         },
         "nl" : {
@@ -25837,7 +26071,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용할 수 없는 이 Bottle을 목록에서 제거"
+            "value" : "사용할 수 없는 이 보틀을 목록에서 제거"
           }
         },
         "nl" : {
@@ -27113,6 +27347,12 @@
             "value" : "Stopped the Wine programs Whisky's last session left running."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 Whisky 세션에서 실행 중이던 Wine 프로그램을 종료했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27432,6 +27672,12 @@
             "value" : "image"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27454,6 +27700,12 @@
             "value" : "other"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27474,6 +27726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "text"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트"
           }
         },
         "zh-Hans" : {
@@ -28503,6 +28761,12 @@
             "value" : "%@ (not connected)"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (연결되지 않음)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28636,6 +28900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Output Device"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출력 기기"
           }
         },
         "zh-Hans" : {
@@ -28773,6 +29043,12 @@
             "value" : "Wine sends sound to this device. If it is not connected, Wine uses the macOS default output."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine이 이 기기로 사운드를 출력합니다. 기기가 연결되어 있지 않으면 Wine은 macOS 기본 출력을 사용합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28793,6 +29069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Device"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기기"
           }
         },
         "zh-Hans" : {
@@ -29844,6 +30126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reset Audio State?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 상태를 초기화하시겠습니까?"
           }
         },
         "zh-Hans" : {
@@ -32914,6 +33202,12 @@
             "value" : "Discord"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discord"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33133,6 +33427,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disabled"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비활성화됨"
           }
         },
         "zh-Hans" : {
@@ -33431,7 +33731,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle의 화면 DPI를 설정해 Windows 텍스트와 인터페이스 요소의 크기를 조절합니다."
+            "value" : "Windows 텍스트 및 인터페이스 요소의 크기를 조절하도록 보틀의 화면 DPI를 설정합니다."
           }
         },
         "nl" : {
@@ -34025,7 +34325,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "DXVK Async"
+            "value" : "DXVK 비동기"
           }
         },
         "nl" : {
@@ -35209,7 +35509,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "향상된 동기 처리"
+            "value" : "향상된 동기화"
           }
         },
         "nl" : {
@@ -35298,6 +35598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How Wine threads wait for each other. MSync and ESync can lower CPU overhead in some games, but only on a Wine runtime built with them. On macOS 15.4 and later, None turns on ESync as well, for stability."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine 스레드가 서로 대기하는 방식을 설정합니다. MSync와 ESync는 일부 게임에서 CPU 오버헤드를 줄일 수 있지만 해당 기능을 포함해 빌드된 Wine 런타임에서만 작동합니다. macOS 15.4 이상에서는 안정성을 위해 ‘없음’을 선택해도 ESync가 함께 활성화됩니다."
           }
         },
         "zh-Hans" : {
@@ -35675,7 +35981,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "끄기"
+            "value" : "없음"
           }
         },
         "nl" : {
@@ -35766,6 +36072,12 @@
             "value" : "The installed Wine runtime does not support MSync or ESync, so this setting can only affect D3DMetal."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치된 Wine 런타임이 MSync 또는 ESync를 지원하지 않으므로 이 설정은 D3DMetal에만 영향을 줄 수 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35800,6 +36112,12 @@
             "value" : "Generazione fotogrammi DLSS"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DLSS 프레임 생성"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35826,6 +36144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off by default. Frame generation reaches MetalFX frame interpolation, which on current macOS can leave the GPU driver unresponsive and end the login session. DLSS upscaling above is unaffected. Some NVIDIA Streamline titles will not start with it off, Deep Rock Galactic among them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본적으로 꺼져 있습니다. 프레임 생성 기능은 MetalFX 프레임 보간으로 연결되며, 현재 macOS에서는 이로 인해 GPU 드라이버가 응답하지 않게 되어 로그인 세션이 강제로 종료될 수 있습니다. 위에 있는 DLSS 업스케일링 설정은 이 문제의 영향을 받지 않습니다. Deep Rock Galactic을 비롯한 일부 NVIDIA Streamline 지원 게임은 이 옵션이 꺼져 있으면 실행되지 않습니다."
           }
         },
         "pl" : {
@@ -36300,6 +36624,12 @@
             "value" : "The installer runs in Terminal. This shows as installed once the runtime is found in the bottle."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 프로그램은 터미널에서 실행됩니다. 보틀에서 런타임이 확인되면 설치됨으로 표시됩니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36328,6 +36658,12 @@
             "value" : "Backend Metal 4"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metal 4 백엔드"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36354,6 +36690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uses Metal 4 command encoding for DirectX 12 titles. Ignored on macOS versions that predate it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DirectX 12 게임에 Metal 4 명령 인코딩을 사용합니다. 이를 지원하지 않는 이전 macOS 버전에서는 무시됩니다."
           }
         },
         "pl" : {
@@ -36396,6 +36738,12 @@
             "value" : "DLSS via MetalFX"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MetalFX를 통한 DLSS"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36422,6 +36770,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maps a game's DLSS to MetalFX upscaling. Only applies when DLSS is also turned on in the game's own settings."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임의 DLSS를 MetalFX 업스케일링에 매핑합니다. 게임 자체 설정에서도 DLSS가 켜져 있는 경우에만 적용됩니다."
           }
         },
         "pl" : {
@@ -37545,7 +37899,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine 프리픽스를 다시 초기화해 누락된 사용자 폴더를 복구합니다"
+            "value" : "누락된 사용자 디렉터리를 복구하기 위해 Wine 프리픽스를 다시 초기화합니다"
           }
         },
         "nl" : {
@@ -39116,6 +39470,12 @@
             "value" : "Stability Diagnostics Report"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안정성 진단 보고서"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39977,6 +40337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (Default)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (기본)"
           }
         },
         "zh-Hans" : {
@@ -42095,6 +42461,12 @@
             "value" : "Unknown Controller"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없는 컨트롤러"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43028,7 +43400,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 이름:"
+            "value" : "보틀 이름:"
           }
         },
         "nl" : {
@@ -43176,7 +43548,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 경로:"
+            "value" : "보틀 경로:"
           }
         },
         "nl" : {
@@ -43324,7 +43696,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새로운 Bottle 생성"
+            "value" : "새 보틀 만들기"
           }
         },
         "nl" : {
@@ -43711,6 +44083,12 @@
             "value" : "cached"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시됨"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43756,6 +44134,12 @@
             "value" : "DirectX 9/10/11 components for older games"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구형 게임을 위한 DirectX 9/10/11 구성 요소"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43777,6 +44161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DirectX Runtime"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DirectX 런타임"
           }
         },
         "zh-Hans" : {
@@ -43823,6 +44213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DirectX Audio"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DirectX 오디오"
           }
         },
         "zh-Hans" : {
@@ -46546,6 +46942,12 @@
             "value" : "Graphics / GPU"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래픽 / GPU"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46638,6 +47040,12 @@
             "value" : "High"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "높음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46684,6 +47092,12 @@
             "value" : "Low"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "낮음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46728,6 +47142,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medium"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중간"
           }
         },
         "zh-Hans" : {
@@ -46797,6 +47217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The diagnostics archive could not be created (ditto exited with status %lld)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진단 아카이브를 만들지 못했습니다. (ditto 종료 상태 코드: %lld)"
           }
         },
         "zh-Hans" : {
@@ -46909,6 +47335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show all"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 표시"
           }
         },
         "zh-Hans" : {
@@ -47044,6 +47476,12 @@
             "value" : "Crash Analysis"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충돌 분석"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47136,6 +47574,12 @@
             "value" : "Normal"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47180,6 +47624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbose"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세"
           }
         },
         "zh-Hans" : {
@@ -47239,6 +47689,12 @@
             "value" : "Duplica"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복제"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47266,6 +47722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Copy"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 복사"
           }
         },
         "zh-Hans" : {
@@ -47370,7 +47832,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 복제"
+            "value" : "보틀 복제"
           }
         },
         "nl" : {
@@ -48642,7 +49104,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 프로그램에 권장되는 구성"
+            "value" : "이 프로그램의 권장 구성"
           }
         },
         "nl" : {
@@ -50462,7 +50924,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막 업데이트"
+            "value" : "최근 업데이트"
           }
         },
         "nl" : {
@@ -51334,7 +51796,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고급 세부사항 보기"
+            "value" : "고급 세부 정보 보기"
           }
         },
         "nl" : {
@@ -51891,6 +52353,12 @@
             "value" : "Remove"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제거"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51911,6 +52379,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game Environment Variables"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 환경 변수"
           }
         },
         "zh-Hans" : {
@@ -53326,6 +53800,12 @@
             "value" : "AVX Support"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AVX 지원"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53645,6 +54125,12 @@
             "value" : "(not installed)"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(설치되지 않음)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53666,6 +54152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(not set)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(설정되지 않음)"
           }
         },
         "zh-Hans" : {
@@ -54658,7 +55150,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "게임 구성을 적용하기 전 상태로 설정이 복원됩니다. 설치된 winetricks 구성 요소는 그대로 남습니다."
+            "value" : "게임 구성을 적용하기 전 상태로 설정이 복원됩니다. 설치된 Winetricks 구성 요소는 그대로 남습니다."
           }
         },
         "nl" : {
@@ -56912,6 +57404,12 @@
             "value" : "Other"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57082,6 +57580,12 @@
             "value" : "macOS %@+"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS %@ 이상"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57102,6 +57606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wine %@+"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine %@ 이상"
           }
         },
         "zh-Hans" : {
@@ -58337,7 +58847,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "깃허브"
+            "value" : "GitHub"
           }
         },
         "nl" : {
@@ -58974,7 +59484,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "모든 Bottle 종료하기"
+            "value" : "모든 보틀 종료"
           }
         },
         "nl" : {
@@ -59553,6 +60063,12 @@
             "value" : "With GPTK installed, the Rockstar Games Launcher draws only with Wine's own Direct3D, not with DXVK. Whisky puts Wine's d3d11.dll in this bottle's system folder and gives Steam and Social Club their own copies of DXVK. It cannot while every program in the bottle loads DXVK, from its Graphics Backend or a DLL override. Turn this off to keep DXVK in the system folder."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPTK가 설치된 경우 Rockstar Games Launcher는 DXVK가 아닌 Wine 자체 Direct3D로만 렌더링됩니다. Whisky는 이 보틀의 시스템 폴더에 Wine의 d3d11.dll을 배치하고 Steam과 Social Club에는 별도의 DXVK 복사본을 제공합니다. 하지만 그래픽 백엔드 설정이나 DLL 재정의로 인해 보틀 내 모든 프로그램이 DXVK를 불러오는 상태에서는 이 작업을 수행할 수 없습니다. 시스템 폴더에 DXVK를 그대로 유지하려면 이 설정을 끄십시오."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59595,6 +60111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not applied: every program in this bottle loads native Direct3D 11 (DXVK or DXMT), from its Graphics Backend or a DLL override. Set Graphics Backend to Recommended, and remove any native d3d11 DLL override."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용되지 않음: 그래픽 백엔드 설정이나 DLL 재정의로 인해 이 보틀의 모든 프로그램이 기본 Direct3D 11(DXVK 또는 DXMT)을 불러오고 있습니다. 그래픽 백엔드를 ‘권장’으로 설정하고 기본 d3d11 DLL 재정의 항목을 제거하십시오."
           }
         },
         "zh-Hans" : {
@@ -60253,6 +60775,12 @@
             "value" : "Compatibility"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "호환성"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -60274,6 +60802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Network"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크"
           }
         },
         "zh-Hans" : {
@@ -60903,7 +61437,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세부사항 보기"
+            "value" : "세부 정보 보기"
           }
         },
         "nl" : {
@@ -61417,6 +61951,12 @@
             "value" : "Custom…"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 지정…"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61665,6 +62205,12 @@
             "value" : "Configura la bottiglia"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀 구성"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61733,6 +62279,12 @@
             "value" : "Jamais exécuté"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 안 함"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61759,6 +62311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launcher"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처"
           }
         },
         "pl" : {
@@ -61841,6 +62399,12 @@
             "value" : "In esecuzione"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 중"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61881,6 +62445,12 @@
             "value" : "Arresta"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중지"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -61913,6 +62483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer l'épingle"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고정 해제"
           }
         },
         "pl" : {
@@ -62187,6 +62763,12 @@
             "value" : "Search programs"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램 검색"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62222,6 +62804,12 @@
           }
         },
         "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steam"
@@ -62267,6 +62855,12 @@
             "value" : "Ordina"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62307,6 +62901,12 @@
             "value" : "Bottiglia"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62345,6 +62945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
           }
         },
         "pl" : {
@@ -62433,6 +63039,12 @@
             "value" : "ライブラリ"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브러리"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62461,6 +63073,12 @@
             "value" : "Command Line"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "커맨드 라인"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62484,6 +63102,12 @@
             "value" : "32-bit"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32비트"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62505,6 +63129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "64-bit"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "64비트"
           }
         },
         "zh-Hans" : {
@@ -62595,6 +63225,12 @@
             "value" : "This program ships Chromium (libcef.dll beside it). If its window stays black, use DXVK for it."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램은 Chromium(같은 위치의 libcef.dll)을 포함하고 있습니다. 창 화면이 계속 검은색으로 표시되면 이 프로그램에 DXVK를 사용하십시오."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62615,6 +63251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This program draws its window with Chromium. If the window stays black, choose DXVK or Recommended."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램은 Chromium으로 창을 그립니다. 창이 계속 검은색으로 표시되면 DXVK 또는 ‘권장’을 선택하세요."
           }
         },
         "zh-Hans" : {
@@ -62639,6 +63281,12 @@
             "value" : "%1$@, DXVK Async %2$@, HUD %3$@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, DXVK 비동기 %2$@, HUD %3$@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62659,6 +63307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use DXVK"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DXVK 사용"
           }
         },
         "zh-Hans" : {
@@ -62793,6 +63447,12 @@
             "value" : "component"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성 요소"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62847,6 +63507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottiglie"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀"
           }
         },
         "pl" : {
@@ -62939,6 +63605,12 @@
             "value" : "Disable Controller Mapping"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컨트롤러 매핑 비활성화"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -62979,6 +63651,12 @@
             "value" : "Disabilita HIDAPI"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIDAPI 비활성화"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63011,6 +63689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motore grafico"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래픽 백엔드"
           }
         },
         "pl" : {
@@ -63061,6 +63745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismiss"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         },
         "zh-Hans" : {
@@ -63241,6 +63931,12 @@
             "value" : "Effacer la console"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콘솔 지우기"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63411,6 +64107,12 @@
             "value" : "Ultima esecuzione"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 실행"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63451,6 +64153,12 @@
             "value" : "Copia i log"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그 복사"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63489,6 +64197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esporta i logs"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그 내보내기"
           }
         },
         "pl" : {
@@ -63643,6 +64357,12 @@
             "value" : "Previous runs"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 실행"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63683,6 +64403,12 @@
             "value" : "In esecuzione"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 중"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63721,6 +64447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Console"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "콘솔"
           }
         },
         "pl" : {
@@ -63791,6 +64523,12 @@
             "value" : "Schermo"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디스플레이"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63853,6 +64591,12 @@
             "value" : "Grafica"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래픽"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63909,6 +64653,12 @@
             "value" : "Input"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63947,6 +64697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prestazioni"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "성능"
           }
         },
         "pl" : {
@@ -64005,6 +64761,12 @@
             "value" : "Reset this program's overrides so it follows the bottle again?"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램이 보틀의 설정을 다시 따르도록 재정의를 초기화하시겠습니까?"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64031,6 +64793,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sync"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화"
           }
         },
         "pl" : {
@@ -64061,6 +64829,12 @@
             "value" : "Program Overrides"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램 재정의"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64087,6 +64861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Winetricks verbs installed in this bottle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보틀에 설치된 Winetricks 요소가 없습니다."
           }
         },
         "pl" : {
@@ -64117,6 +64897,12 @@
             "value" : "Verbs installed in the bottle this program runs in."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램이 실행되는 보틀에 설치된 요소입니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64140,6 +64926,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winetricks"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Winetricks"
@@ -64179,6 +64971,12 @@
             "value" : "Utilisé par ce programme"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램에서 사용됨"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -64205,6 +65003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Overrides the bottle's display settings for this program only."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램에만 보틀의 디스플레이 설정을 재정의합니다."
           }
         },
         "pl" : {
@@ -64292,7 +65096,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 번째 Bottle을 만들어 시작하기"
+            "value" : "시작하려면 첫 번째 보틀을 만드세요"
           }
         },
         "nl" : {
@@ -64588,7 +65392,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "아직 Bottle이 없습니다"
+            "value" : "아직 보틀이 없습니다"
           }
         },
         "nl" : {
@@ -65181,7 +65985,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 불러오기"
+            "value" : "보틀 가져오기"
           }
         },
         "nl" : {
@@ -67402,7 +68206,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "세부사항 보기"
+            "value" : "세부 정보 보기"
           }
         },
         "nl" : {
@@ -67550,7 +68354,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 중지"
+            "value" : "보틀 종료"
           }
         },
         "nl" : {
@@ -69030,7 +69834,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle을 강제 중지하시겠습니까?"
+            "value" : "보틀을 강제 종료하시겠습니까?"
           }
         },
         "nl" : {
@@ -69474,7 +70278,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle을 중지하시겠습니까?"
+            "value" : "보틀을 종료하시겠습니까?"
           }
         },
         "nl" : {
@@ -70532,7 +71336,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체"
+            "value" : "모두"
           }
         },
         "nl" : {
@@ -74352,6 +75156,12 @@
             "value" : "Appliqué : %@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용됨: %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -74555,7 +75365,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 이름 변경"
+            "value" : "보틀 이름 변경"
           }
         },
         "nl" : {
@@ -75090,6 +75900,12 @@
             "value" : "Bottle"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75110,6 +75926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy Report"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서 복사"
           }
         },
         "zh-Hans" : {
@@ -75386,6 +76208,12 @@
             "value" : "None"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75406,6 +76234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open on GitHub"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub에서 열기"
           }
         },
         "zh-Hans" : {
@@ -75474,6 +76308,12 @@
             "value" : "Program"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로그램"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75516,6 +76356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report This Problem…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문제 보고하기…"
           }
         },
         "zh-Hans" : {
@@ -75606,6 +76452,12 @@
             "value" : "Saved %@."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(을)를 저장했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -75670,6 +76522,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report a Problem"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 보고"
           }
         },
         "zh-Hans" : {
@@ -75817,7 +76675,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle:"
+            "value" : "보틀:"
           }
         },
         "nl" : {
@@ -76056,6 +76914,12 @@
             "value" : "Beta Engine"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "베타 엔진"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76098,6 +76962,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install Beta"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "베타 설치"
           }
         },
         "zh-Hans" : {
@@ -76344,6 +77214,12 @@
             "value" : "Installed Engine"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치된 엔진"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76366,6 +77242,12 @@
             "value" : "%@ (beta)"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (베타)"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -76386,6 +77268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not installed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치되지 않음"
           }
         },
         "zh-Hans" : {
@@ -76452,6 +77340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Release Notes"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴리스 노트"
           }
         },
         "zh-Hans" : {
@@ -76606,6 +77500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try Beta Engine…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "베타 엔진 사용해 보기…"
           }
         },
         "zh-Hans" : {
@@ -77502,6 +78402,12 @@
             "value" : "Game Porting Toolkit Imported"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game Porting Toolkit 가져옴"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78047,7 +78953,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기본 Bottle 경로:"
+            "value" : "기본 보틀 경로:"
           }
         },
         "nl" : {
@@ -81303,7 +82209,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "선택 사항이며 기본적으로 꺼져 있습니다. 켜면 Whisky는 첫 실행 흐름에 관한 익명 이벤트 5개(런타임 설치 시작, 성공, 실패(대략적인 이유 포함), 첫 Bottle 생성, 첫 프로그램 실행 시도)를 전송합니다. 개인 정보나 파일 이름, 사용자를 식별할 수 있는 정보는 전송되지 않습니다. 설정에서 언제든지 변경할 수 있습니다."
+            "value" : "선택 사항이며 기본적으로 꺼져 있습니다. 활성화하면 Whisky는 첫 실행 과정을 다루는 5가지 익명 이벤트를 전송합니다. 여기에는 런타임 설치 시작·성공·실패(대략적인 원인 포함), 첫 보틀 생성, 첫 프로그램 실행 시도가 포함됩니다. 개인 데이터, 파일 이름 또는 사용자와 연결된 식별자는 절대 전송되지 않습니다. 이 설정은 언제든지 설정에서 변경할 수 있습니다."
           }
         },
         "nl" : {
@@ -85336,6 +86242,12 @@
             "value" : "Whisky not found"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky를 찾을 수 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -87340,7 +88252,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에는 더 이상 Steam이 설치되어 있지 않습니다."
+            "value" : "이 보틀에는 더 이상 Steam이 설치되어 있지 않습니다."
           }
         },
         "nl" : {
@@ -87638,7 +88550,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "App ID %lld이(가) 설치된 Bottle이 없습니다."
+            "value" : "앱 ID %lld(이)가 설치된 보틀이 없습니다."
           }
         },
         "nl" : {
@@ -87787,7 +88699,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에는 Steam이 설치되어 있지 않습니다."
+            "value" : "이 보틀에는 Steam이 설치되어 있지 않습니다."
           }
         },
         "nl" : {
@@ -88232,7 +89144,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 Bottle에 설치된 Steam 게임이 없습니다."
+            "value" : "이 보틀에 설치된 Steam 게임을 찾을 수 없습니다."
           }
         },
         "nl" : {
@@ -88824,7 +89736,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bottle 설정"
+            "value" : "보틀 구성"
           }
         },
         "nl" : {
@@ -89121,7 +90033,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실행중인 프로세스들"
+            "value" : "실행 중인 프로세스"
           }
         },
         "nl" : {
@@ -90383,6 +91295,12 @@
             "value" : "The program has not been launched since enhanced logging was turned on"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 로깅을 켠 이후로 프로그램이 아직 실행되지 않았습니다"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90475,6 +91393,12 @@
             "value" : "Enhanced diagnostics already active: %@"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 진단이 이미 활성화되었습니다: %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -90496,6 +91420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enhanced diagnostics available for more detailed logging"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 상세한 로그 기록을 위해 상세 진단을 사용할 수 있습니다."
           }
         },
         "zh-Hans" : {
@@ -92164,6 +93094,12 @@
             "value" : "Enable verbose Wine logging (WINEDEBUG) for this program's next run. The detailed log helps diagnose the issue."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 프로그램 실행 시 상세한 Wine 로깅(WINEDEBUG)을 활성화합니다. 상세 로그는 문제를 진단하는 데 도움이 됩니다."
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92430,6 +93366,12 @@
             "value" : "Turn off enhanced logging"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 로깅 끄기"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -92450,6 +93392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Put this program's logging back to what it was before enhanced diagnostics. Enhanced logs are large and slow down every launch."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 진단을 켜기 전의 원래 로깅 설정으로 되돌려 주십시오. 상세 로그는 용량이 크고 프로그램을 실행할 때마다 속도가 느려집니다."
           }
         },
         "zh-Hans" : {
@@ -92654,6 +93602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %d:"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d단계:"
           }
         },
         "pl" : {
@@ -93037,6 +93991,12 @@
           }
         },
         "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@:"
@@ -94191,6 +95151,12 @@
             "value" : "Audio Buffer Size"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 버퍼 크기"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94281,6 +95247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registry value"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레지스트리 값"
           }
         },
         "zh-Hans" : {
@@ -94648,6 +95620,12 @@
             "value" : "No launcher detected"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "감지된 런처 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94740,6 +95718,12 @@
             "value" : "Unknown"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알 수 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94828,6 +95812,12 @@
             "value" : "Enable DXVK Async"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DXVK 비동기 활성화"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94848,6 +95838,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enable Enhanced Sync"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "향상된 동기화 활성화"
           }
         },
         "zh-Hans" : {
@@ -94872,6 +95868,12 @@
             "value" : "Install Winetricks component"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winetricks 구성 요소 설치"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94892,6 +95894,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restart Wine server"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wine 서버 다시 시작"
           }
         },
         "zh-Hans" : {
@@ -94916,6 +95924,12 @@
             "value" : "Enable enhanced diagnostics"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상세 진단 활성화"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94936,6 +95950,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change audio driver"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 드라이버 변경"
           }
         },
         "zh-Hans" : {
@@ -94960,6 +95980,12 @@
             "value" : "Change audio buffer size"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오디오 버퍼 크기 변경"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94980,6 +96006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change registry value"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레지스트리 값 변경"
           }
         },
         "zh-Hans" : {
@@ -95004,6 +96036,12 @@
             "value" : "Switch graphics backend"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래픽 백엔드 전환"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95026,6 +96064,12 @@
             "value" : "Applied"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "적용됨"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95046,6 +96090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실패"
           }
         },
         "zh-Hans" : {
@@ -97311,6 +98361,12 @@
             "value" : "none"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -97702,6 +98758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière mise à jour :"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 업데이트:"
           }
         },
         "pl" : {
@@ -99500,6 +100562,12 @@
             "value" : "Steam, EA App, Epic Games, or Rockstar launcher problems"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steam, EA App, Epic Games, Rockstar launcher 문제"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100270,6 +101338,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sélectionner une bouteille"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보틀 선택"
           }
         },
         "pl" : {
@@ -101102,6 +102176,12 @@
             "value" : "Fermer"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101134,6 +102214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속"
           }
         },
         "pl" : {
@@ -101198,6 +102284,12 @@
             "value" : "Ignorer"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "건너뛰기"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101230,6 +102322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %d"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d단계"
           }
         },
         "pl" : {
@@ -101886,6 +102984,12 @@
             "value" : "Lancer"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101918,6 +103022,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lancer %@?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(을)를 실행하시겠습니까?"
           }
         },
         "pl" : {
@@ -102101,7 +103211,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "셰이더 캐시 초기화"
+            "value" : "셰이더 캐시 지우기"
           }
         },
         "nl" : {
@@ -103929,7 +105039,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용자 프로필 폴더가 없습니다. Wine이 제대로 초기화되지 않았을 수 있습니다."
+            "value" : "사용자 프로필 디렉터리가 없습니다. Wine이 제대로 초기화되지 않았을 수 있습니다."
           }
         },
         "nl" : {
@@ -104373,7 +105483,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wine 프리픽스를 복구하지 못했습니다. Bottle을 다시 생성해 보십시오."
+            "value" : "Wine 프리픽스를 복구하지 못했습니다. 보틀을 다시 만들어 보십시오."
           }
         },
         "nl" : {
@@ -104817,7 +105927,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전체"
+            "value" : "모두"
           }
         },
         "nl" : {
@@ -114417,7 +115527,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설정된 DLL 재정의 없음"
+            "value" : "구성된 DLL 재정의 없음"
           }
         },
         "nl" : {
@@ -116205,7 +117315,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "설치된 프로그램 목록의 각 행에서 설정할 수 있습니다."
+            "value" : "설치된 프로그램 목록의 각 프로그램 항목에서 이 설정을 구성할 수 있습니다."
           }
         },
         "nl" : {
@@ -116354,7 +117464,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "일부 프로그램에 프로그램별 재정의가 적용되어 있습니다."
+            "value" : "일부 프로그램에 대해 프로그램별 재정의가 활성화되어 있습니다."
           }
         },
         "nl" : {
@@ -119930,7 +121040,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "고급 재정의가 적용되어 있습니다. 이를 해제할 때까지 간단 선택기는 표시되지 않습니다."
+            "value" : "고급 재정의가 활성화되어 있습니다. 재정의 설정을 지우기 전까지는 기본 선택기가 숨겨집니다."
           }
         },
         "nl" : {

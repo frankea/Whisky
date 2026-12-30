@@ -88,7 +88,7 @@ struct GameDLLOverrideRecord: Codable, Equatable {
 extension Wine {
     /// The scopes one launch writes, each executable at most once: the first
     /// set given for an executable wins, compared without case as Wine does.
-    struct DLLOverrideScopes {
+    public struct DLLOverrideScopes {
         private(set) var entries: [(scope: DLLOverrideScope, overrides: String)]
         private var taken: Set<String> = []
         /// The game entries among `entries`, by lowercased executable name.
@@ -140,14 +140,38 @@ extension Wine {
         }
     }
 
+    /// The GameDB configuration applied to a bottle, with the executables of
+    /// the game it is for.
+    struct AppliedGameConfiguration: Equatable {
+        /// The applied entry and variant.
+        let id: String
+        /// The lowercased executable names of the applied entry's game.
+        let executables: Set<String>
+    }
+
+    /// The configuration applied to the bottle at `bottleURL`, or `nil` when none is.
+    static func appliedGameConfiguration(
+        bottleURL: URL, entries: () -> [GameDBEntry] = GameDBLoader.loadDefaults
+    ) -> AppliedGameConfiguration? {
+        guard let snapshot = GameConfigSnapshot.load(from: bottleURL) else { return nil }
+        let names = entries().first { $0.id == snapshot.appliedEntryId }?.exeNames ?? []
+        return AppliedGameConfiguration(
+            id: "\(snapshot.appliedEntryId)/\(snapshot.appliedVariantId)",
+            executables: Set(names.map { $0.lowercased() })
+        )
+    }
+
     /// What a game's plan entry is composed from beyond the plan itself: the
     /// bottle's own set (its backend, what Recommended resolves to, its custom
-    /// overrides), the GameDB configuration applied to the bottle, and which
-    /// builtin is behind `d3d12`. A change to any of them can change the plan.
-    static func gamePlanInputs(bottleOverrides: String, bottleURL: URL, builtinD3D12IsD3DMetal: Bool) -> String {
-        let applied = GameConfigSnapshot.load(from: bottleURL)
-            .map { "\($0.appliedEntryId)/\($0.appliedVariantId)" } ?? "none"
-        return "bottle=\(canonicalDLLOverrides(bottleOverrides))|gamedb=\(applied)|d3d12=\(builtinD3D12IsD3DMetal)"
+    /// overrides), the GameDB configuration applied to the bottle when it is
+    /// this game's, and which builtin is behind `d3d12`. A change to any of
+    /// them can change the plan. Another game's configuration cannot: a launch
+    /// uses an applied variant only for the game it belongs to.
+    static func gamePlanInputs(
+        bottleOverrides: String, applied: AppliedGameConfiguration?, executable: String, builtinD3D12IsD3DMetal: Bool
+    ) -> String {
+        let gamedb = applied.flatMap { $0.executables.contains(executable.lowercased()) ? $0.id : nil } ?? "none"
+        return "bottle=\(canonicalDLLOverrides(bottleOverrides))|gamedb=\(gamedb)|d3d12=\(builtinD3D12IsD3DMetal)"
     }
 
     /// What a program's own-settings entry is composed from: the set its
@@ -198,12 +222,12 @@ extension Wine {
     /// - Parameters:
     ///   - scopes: This launch's scopes, which the entries are added after.
     ///   - record: The game entries earlier launches wrote.
-    ///   - planInputs: What a plan entry would be composed from now.
+    ///   - planInputs: What an executable's plan entry would be composed from now.
     ///   - bottleURL: The bottle the entries are in.
     ///   - ownSettings: The set a program's persisted overrides compose, or
     ///     `nil` for one without any, as `ownSettingsDLLOverrides` composes it.
     static func addStaleGameEntryScopes(
-        to scopes: inout DLLOverrideScopes, record: GameDLLOverrideRecord, planInputs: String,
+        to scopes: inout DLLOverrideScopes, record: GameDLLOverrideRecord, planInputs: (String) -> String,
         bottleURL: URL, ownSettings: (URL) -> String?
     ) {
         for key in record.entries.keys.sorted() {
@@ -216,7 +240,7 @@ extension Wine {
                 rewritten.ownSettings = true
                 scopes.add(game: rewritten, own)
                 dllOverrideLogger.info("\(entry.executable, privacy: .public): rewritten from its own settings")
-            } else if entry.ownSettings || entry.inputs != planInputs {
+            } else if entry.ownSettings || entry.inputs != planInputs(entry.executable) {
                 scopes.add([entry.executable], "")
                 dllOverrideLogger.info(
                     "\(entry.executable, privacy: .public): its plan's inputs changed, taking back its entry"
@@ -264,7 +288,7 @@ extension Wine {
     struct GameEntries {
         let bottle: Bottle
         let record: GameDLLOverrideRecord
-        let planInputs: String
+        let planInputs: (String) -> String
         let ownSettings: (URL) -> String?
 
         /// - Parameters:
@@ -277,9 +301,13 @@ extension Wine {
         ) {
             self.bottle = bottle
             record = GameDLLOverrideRecord.load(from: bottle.url)
-            planInputs = gamePlanInputs(
-                bottleOverrides: bottleOverrides, bottleURL: bottle.url, builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal
-            )
+            let applied = appliedGameConfiguration(bottleURL: bottle.url)
+            planInputs = { executable in
+                gamePlanInputs(
+                    bottleOverrides: bottleOverrides, applied: applied, executable: executable,
+                    builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal
+                )
+            }
             ownSettings = { program in
                 ownSettingsDLLOverrides(
                     for: [program], bottle: bottle,
@@ -292,7 +320,7 @@ extension Wine {
         func add(launched url: URL, _ overrides: String, isGame: Bool, to scopes: inout DLLOverrideScopes) {
             let own = isGame ? ownSettings(url) : nil
             guard isGame, let game = gameEntry(
-                url.lastPathComponent, inputs: own.map(ownSettingsInputs) ?? planInputs,
+                url.lastPathComponent, inputs: own.map(ownSettingsInputs) ?? planInputs(url.lastPathComponent),
                 program: url, bottleURL: bottle.url, ownSettings: own != nil
             )
             else {
@@ -321,7 +349,8 @@ extension Wine {
         func add(plan: String, executables: [String], at urls: [URL], to scopes: inout DLLOverrideScopes) {
             for executable in executables {
                 let program = urls.first { $0.lastPathComponent.lowercased() == executable.lowercased() }
-                if let game = gameEntry(executable, inputs: planInputs, program: program, bottleURL: bottle.url) {
+                let inputs = planInputs(executable)
+                if let game = gameEntry(executable, inputs: inputs, program: program, bottleURL: bottle.url) {
                     scopes.add(game: game, plan)
                 } else {
                     scopes.add([executable], plan)

@@ -234,6 +234,21 @@ final class StaleGameDLLOverrideTests {
         expectNoBackend(registry.values(gameKey), "after the configuration was applied")
     }
 
+    @Test("Another game's GameDB configuration applied to the bottle keeps a game's plan entry")
+    func otherGamesConfigurationKeepsPlan() async throws {
+        let bottle = try makeBottle(.d3dMetal)
+        var plan = ProgramOverrides()
+        plan.graphicsBackend = .dxvk
+        try await libraryLaunch(bottle, plan: plan)
+
+        try GameConfigSnapshot.save(
+            GameConfigSnapshot(appliedEntryId: "aoe2-de", appliedVariantId: "dxvk-+-microsoft-runtime"),
+            to: bottle.url
+        )
+        try await directLaunch(steam(in: bottle), bottle)
+        expectDXVK(registry.values(gameKey), "after another game's configuration was applied")
+    }
+
     // MARK: - Own settings
 
     @Test("A game tuned in the Programs tab since its Library launch is rewritten from its own settings")

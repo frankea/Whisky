@@ -27,6 +27,7 @@ import Testing
 /// runtime pinned.
 @Suite("Stale game DLL override entries")
 @MainActor
+// swiftlint:disable:next type_body_length
 final class StaleGameDLLOverrideTests {
     private let tempRoot: URL
     private let registry = SimulatedRegistry()
@@ -311,6 +312,19 @@ final class StaleGameDLLOverrideTests {
 
         try await directLaunch(steam(in: bottle), bottle)
         expectNoBackend(registry.values(gameKey), "after the next launch")
+    }
+
+    @Test("A record that cannot be saved fails the launch before the registry is written")
+    func unsavedRecordWritesNothing() async throws {
+        let bottle = try makeBottle(.dxvk)
+        // A folder where the record goes, so saving it fails.
+        try FileManager.default.createDirectory(
+            at: bottle.url.appending(path: ".dll-override-games.plist"), withIntermediateDirectories: true
+        )
+        await #expect(throws: (any Error).self) {
+            try await self.libraryLaunch(bottle)
+        }
+        #expect(registry.values(gameKey).isEmpty)
     }
 
     @Test("Rockstar's chain executables are never recorded as games")

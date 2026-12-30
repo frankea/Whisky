@@ -256,7 +256,9 @@ extension Wine {
     }
 
     /// Records this launch's game entries before they are written, and writes
-    /// them, putting the record back if the write fails.
+    /// them, putting the record back if the write fails. A record that cannot
+    /// be saved fails the launch before anything is written, as a failed write
+    /// does: an entry written without its record could never be taken back.
     ///
     /// Before rather than after the write: a launch decides from the record
     /// what is stale, and the per-bottle sync imports in the order launches
@@ -273,7 +275,8 @@ extension Wine {
             do {
                 try written.save(to: bottle.url)
             } catch {
-                dllOverrideLogger.error("Could not record the game entries written: \(error.localizedDescription)")
+                dllOverrideLogger.error("Could not record the game entries to write: \(error.localizedDescription)")
+                throw error
             }
         }
         do {

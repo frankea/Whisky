@@ -544,12 +544,12 @@ public class Wine {
             for: url, bottle: bottle,
             wineEnvironment: &wineEnvironment,
             applyToDescendants: overridesApplyToDescendants,
-            descendantExecutables: descendantExecutables,
+            descendantExecutables: descendantExecutables, descendantExecutableURLs: descendantExecutableURLs,
             ownSettingsExecutables: ownSettingsExecutables,
             descendantLaunchers: descendantLaunchers,
             recommendedBackend: recommendedBackend,
             builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal,
-            rockstarLayout: rockstarLayout,
+            rockstarLayout: rockstarLayout, launchesGame: launcher == nil && steering == nil,
             writer: overrideWriter
         )
 

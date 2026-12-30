@@ -270,6 +270,30 @@ final class StaleGameDLLOverrideTests {
         expectNoBackend(registry.values(gameKey), "with its settings cleared")
     }
 
+    @Test("A program outside the bottle keeps the entry its own settings wrote when another program launches")
+    func ownSettingsOutsideBottleStays() async throws {
+        let bottle = try makeBottle(.d3dMetal)
+        let outside = tempRoot.appending(path: "Downloads/\(game)")
+        try FileManager.default.createDirectory(
+            at: outside.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try Data("MZ".utf8).write(to: outside)
+        var overrides = ProgramOverrides()
+        overrides.graphicsBackend = .dxvk
+        try Program(url: outside, bottle: bottle, peFile: nil).settings.overrides = overrides
+        _ = try await Wine.prepareProgramLaunch(
+            at: outside, bottle: bottle, programOverrides: overrides, recommendedBackend: .d3dMetal,
+            builtinD3D12IsD3DMetal: true, overrideWriter: writer, importer: { _, _ in },
+            rockstarRuntime: .unavailable(in: tempRoot)
+        )
+        expectDXVK(registry.values(gameKey), "from its own settings")
+        #expect(recordedGame(bottle) == nil)
+
+        try await directLaunch(steam(in: bottle), bottle)
+        expectDXVK(registry.values(gameKey), "after another program's launch")
+    }
+
     // MARK: - Record
 
     @Test("A failed write puts the record back, so the next launch still takes the entry back")

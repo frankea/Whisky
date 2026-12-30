@@ -196,15 +196,21 @@ extension Wine {
     }
 
     /// The game entry for an executable written with `overrides`, or `nil` for
-    /// one that is not a game's: the Rockstar chain keeps its own entries.
+    /// one that is not recorded: the Rockstar chain keeps its own entries, and
+    /// an own-settings entry needs a program in the bottle, since a later
+    /// launch reads those settings back from there to tell whether they changed.
     static func gameEntry(
         _ executable: String, inputs: String, program: URL?, bottleURL: URL, ownSettings: Bool = false
     ) -> GameDLLOverrideRecord.Entry? {
         guard !LauncherType.rockstar.chainExecutables.contains(where: { $0.lowercased() == executable.lowercased() })
         else { return nil }
+        let path = program.flatMap { gameProgramPath($0, bottleURL: bottleURL) }
+        guard path != nil || !ownSettings else { return nil }
         return GameDLLOverrideRecord.Entry(
-            executable: executable, inputs: inputs,
-            program: program.flatMap { gameProgramPath($0, bottleURL: bottleURL) }, ownSettings: ownSettings
+            executable: executable,
+            inputs: inputs,
+            program: path,
+            ownSettings: ownSettings
         )
     }
 

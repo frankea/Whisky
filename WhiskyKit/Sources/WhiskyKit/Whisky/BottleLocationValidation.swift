@@ -24,17 +24,22 @@ import Foundation
 /// initializes the prefix, so an unusable location surfaces a clear, actionable
 /// error up front instead of a cryptic late Wine failure (issue #61).
 ///
-/// Only the two checks that confidently and directly predict failure are
-/// enforced: whether the location can be written to (a probe write), and
-/// whether the volume has enough free space. Ownership is intentionally *not*
-/// checked — the bottle prefix is a freshly created subdirectory owned by the
-/// current user regardless of the parent's owner, so the probe write is the
-/// accurate predictor of whether creation will succeed.
+/// Only the checks that confidently and directly predict failure are
+/// enforced: whether the location is a folder at all, whether it can be
+/// written to (a probe write), and whether the volume has enough free space.
+/// Ownership is intentionally *not* checked — the bottle prefix is a freshly
+/// created subdirectory owned by the current user regardless of the parent's
+/// owner, so the probe write is the accurate predictor of whether creation
+/// will succeed.
 public enum BottleLocationValidation {
     /// The outcome of validating a prospective bottle location.
     public enum ValidationResult: Equatable, Sendable {
         /// The location is usable.
         case valid
+        /// The location, or the nearest part of it that exists, is a file rather
+        /// than a folder, such as an installer picked as the bottle path. `path`
+        /// is that file, so the message names what the user actually picked.
+        case notADirectory(path: String)
         /// Neither the location nor its nearest existing parent can be written to.
         case notWritable(path: String)
         /// A mounted, consent-gated volume refused the write with a permission
@@ -68,6 +73,12 @@ public enum BottleLocationValidation {
         let ancestor = nearestExistingDirectory(for: url, fileManager: fileManager)
         let path = url.path(percentEncoded: false)
 
+        // A file can never hold a bottle, and the write probe below would only
+        // report it as unwritable, which sends the user looking at permissions.
+        if !isDirectory(ancestor, fileManager: fileManager) {
+            return .notADirectory(path: trimmedPath(ancestor))
+        }
+
         switch probeWrite(in: ancestor, fileManager: fileManager) {
         case .succeeded:
             break
@@ -89,12 +100,34 @@ public enum BottleLocationValidation {
         return .valid
     }
 
+    /// The location to offer when `refused` can't be used: the default chosen
+    /// in Settings, unless that is the location being refused, and then
+    /// Whisky's own Bottles folder. `nil` when the refused location already is
+    /// Whisky's own folder, so there is nothing better to offer.
+    ///
+    /// - Parameters:
+    ///   - refused: The location that failed validation.
+    ///   - configuredDefault: The default bottle location from Settings, if set.
+    ///   - builtInDefault: Whisky's own Bottles folder. Injectable for tests.
+    public static func fallbackLocation(
+        insteadOf refused: URL,
+        configuredDefault: URL?,
+        builtInDefault: URL = BottleData.defaultBottleDir
+    ) -> URL? {
+        let candidates = [configuredDefault, builtInDefault].compactMap(\.self)
+        return candidates.first { !isSameLocation($0, refused) }
+    }
+
+    private static func isSameLocation(_ lhs: URL, _ rhs: URL) -> Bool {
+        trimmedPath(lhs.standardizedFileURL) == trimmedPath(rhs.standardizedFileURL)
+    }
+
     /// Walks up from `url` to the first existing path, so writability and
     /// capacity can be probed even when the chosen path does not exist yet.
     ///
     /// The first existing path may be a regular file (a malformed location); the
-    /// caller's write probe then fails and yields `.notWritable` rather than
-    /// silently validating the file's parent.
+    /// caller then reports `.notADirectory` rather than silently validating the
+    /// file's parent.
     static func nearestExistingDirectory(for url: URL, fileManager: FileManager) -> URL {
         var candidate = url.resolvingSymlinksInPath()
         while !exists(candidate, fileManager: fileManager) {
@@ -113,11 +146,26 @@ public enum BottleLocationValidation {
     /// file, and `deletingLastPathComponent()` introduces trailing slashes — so
     /// strip them before testing existence to detect file components correctly.
     private static func exists(_ url: URL, fileManager: FileManager) -> Bool {
+        fileManager.fileExists(atPath: trimmedPath(url))
+    }
+
+    /// Whether `url` exists and is a directory, following symlinks. A path that
+    /// does not exist at all (only possible when even "/" is missing) counts as
+    /// a directory here, so the write probe reports it instead.
+    private static func isDirectory(_ url: URL, fileManager: FileManager) -> Bool {
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: trimmedPath(url), isDirectory: &isDirectory) else { return true }
+        return isDirectory.boolValue
+    }
+
+    /// The path without trailing slashes, which `fileExists(atPath:)` needs to
+    /// see a regular file.
+    private static func trimmedPath(_ url: URL) -> String {
         var path = url.path(percentEncoded: false)
         while path.count > 1, path.hasSuffix("/") {
             path.removeLast()
         }
-        return fileManager.fileExists(atPath: path)
+        return path
     }
 
     /// Why a write probe did not succeed, kept apart so a refusal can be told

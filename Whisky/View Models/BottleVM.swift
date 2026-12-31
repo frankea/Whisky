@@ -54,25 +54,6 @@ enum BottleCreationError: LocalizedError, Equatable {
     }
 }
 
-/// Why a bottle location was refused, phrased for the user, or `nil` when it is
-/// usable. Shared so the creation sheet and the failure alert cannot drift.
-func bottleLocationRefusal(_ result: BottleLocationValidation.ValidationResult) -> String? {
-    switch result {
-    case .valid:
-        nil
-    case let .notWritable(path):
-        String(format: String(localized: "bottle.creation.preflight.notWritable"), path)
-    case let .accessDenied(path):
-        String(format: String(localized: "bottle.creation.preflight.accessDenied"), path)
-    case let .insufficientSpace(available, required):
-        String(
-            format: String(localized: "bottle.creation.preflight.insufficientSpace"),
-            ByteCountFormatter.string(fromByteCount: available, countStyle: .file),
-            ByteCountFormatter.string(fromByteCount: required, countStyle: .file)
-        )
-    }
-}
-
 private let bottleVMLogger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "com.franke.Whisky",
     category: "BottleVM"

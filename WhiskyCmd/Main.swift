@@ -65,6 +65,19 @@ struct Whisky: AsyncParsableCommand {
              Uninstall.self */
         ]
     )
+
+    /// Parses the command line with `run`'s program arguments behind a `--`,
+    /// so a single-dash program option such as `-applaunch` reaches the
+    /// program instead of being read as run's short flags.
+    static func main() async {
+        let arguments = ProgramArgumentSeparator.separate(
+            Array(CommandLine.arguments.dropFirst()),
+            subcommand: "run",
+            positionalCount: 2,
+            ownFlags: Run.ownFlags
+        )
+        await main(arguments)
+    }
 }
 
 extension Whisky {
@@ -243,10 +256,10 @@ extension Whisky {
             output to the terminal in real time. Use --tail-log to follow the \
             Wine log file.
 
-            Options the program itself takes (for example --disable-gpu) are \
-            passed through as written. If a program option has the same name \
-            as one of run's own options, put it after a bare -- separator: \
-            whisky run MyBottle app.exe -- --follow
+            Options the program itself takes (for example --disable-gpu or \
+            -applaunch 730) are passed through as written. If a program option \
+            has the same name as one of run's own options, put it after a bare \
+            -- separator: whisky run MyBottle app.exe -- --follow
             """
         )
 
@@ -260,9 +273,10 @@ extension Whisky {
         @Argument(help: "Path to the Windows executable")
         var path: String
 
-        /// .allUnrecognized keeps run's own flags working anywhere on the
-        /// command line while options the parser doesn't know (--disable-gpu)
-        /// flow through to the program instead of erroring. A program flag
+        /// `Whisky.main()` moves every word after the path that isn't one of
+        /// ``ownFlags`` behind a `--`, so run's own flags work anywhere on the
+        /// command line while program options, single-dash ones such as
+        /// `-applaunch` included, reach the program as written. A program flag
         /// that collides with one of run's flag names still needs the `--`
         /// terminator to reach the program.
         @Argument(parsing: .allUnrecognized, help: "Additional arguments to pass to the program")
@@ -277,11 +291,16 @@ extension Whisky {
         @Flag(name: .long, help: "Follow the Wine log file after launch")
         var tailLog: Bool = false
 
+        /// Every spelling of run's own flags, help included: the words after
+        /// the path that `Whisky.main()` leaves to run instead of the program.
+        static let ownFlags: Set<String> = ["-c", "--command", "--follow", "--tail-log", "-h", "--help"]
+
         @MainActor
         mutating func run() async throws {
             // .allUnrecognized captures the -- terminator itself instead of
-            // consuming it the way default parsing does. Drop the first one
-            // so `run B app.exe -- --follow` hands the program --follow, not
+            // consuming it the way default parsing does, and `Whisky.main()`
+            // puts one before the program's arguments. Drop the first one so
+            // `run B app.exe -- --follow` hands the program --follow, not
             // `-- --follow`; any later -- stays, as it always has.
             if let terminator = args.firstIndex(of: "--") {
                 args.remove(at: terminator)
